@@ -1,12 +1,12 @@
 import {
-	Collection,
-	Entity,
-	Enum,
-	ManyToOne,
-	OneToMany,
-	Property,
-	type Rel,
-	Unique,
+  Collection,
+  Entity,
+  Enum,
+  ManyToOne,
+  OneToMany,
+  Property,
+  type Rel,
+  Unique,
 } from "@mikro-orm/core";
 import { AppBaseEntity } from "./base.entity";
 import { User } from "./user.entity";
@@ -19,53 +19,53 @@ export enum EventStatus {
 
 @Entity({ tableName: "events" })
 export class Event extends AppBaseEntity {
-	@ManyToOne(() => User)
+	@ManyToOne(() => User, { fieldName: "organizer_id" })
 	organizer!: Rel<User>;
 
-	@Property()
+	@Property({ type: "string" })
 	name!: string;
 
 	@Property({ type: "text", nullable: true })
 	description?: string;
 
-	@Property()
+	@Property({ type: "string" })
 	@Unique()
 	slug!: string;
 
-	@Property({ nullable: true })
+	@Property({ nullable: true, type: "string" })
 	logoUrl?: string;
 
-	@Property({ nullable: true })
+	@Property({ nullable: true, type: "string" })
 	bannerUrl?: string;
 
 	@Property({ type: "json", nullable: true })
 	customColors?: Record<string, string>;
 
-	@Property()
+	@Property({ type: "date" })
 	votingOpenAt!: Date;
 
-	@Property()
+	@Property({ type: "date" })
 	votingCloseAt!: Date;
 
-	@Property({ nullable: true })
+	@Property({ type: "Date", nullable: true })
 	ceremonyAt?: Date;
 
-	@Enum(() => EventStatus)
+	@Enum({ type: "string", items: () => EventStatus })
 	status: EventStatus = EventStatus.DRAFT;
 
-	@Property({ default: false })
+	@Property({ type: "boolean", default: false })
 	allowPublicResults: boolean = false;
 
-	@Property({ default: false })
+	@Property({ type: "boolean", default: false })
 	requireAccount: boolean = false;
 
-	@Property({ default: false })
+	@Property({ type: "boolean", default: false })
 	juryEnabled: boolean = false;
 
-	@Property({ default: 50 })
+	@Property({ type: "number", default: 50 })
 	juryWeight: number = 50;
 
-	@Property()
+	@Property({ type: "number" })
 	creditsCost!: number;
 
 	@OneToMany("Category", "event")

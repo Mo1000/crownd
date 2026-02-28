@@ -12,22 +12,22 @@ import { Event } from "./event.entity";
 
 @Entity({ tableName: "nominees" })
 export class Nominee extends AppBaseEntity {
-	@ManyToOne(() => Category)
+	@ManyToOne(() => Category, { fieldName: "category_id" })
 	category!: Rel<Category>;
 
-	@ManyToOne(() => Event)
+	@ManyToOne(() => Event, { fieldName: "event_id" })
 	event!: Rel<Event>;
 
-	@Property()
+	@Property({ type: "string" })
 	name!: string;
 
 	@Property({ type: "text", nullable: true })
 	bio?: string;
 
-	@Property({ nullable: true })
+	@Property({ type: "string", nullable: true })
 	photoUrl?: string;
 
-	@Property({ default: true })
+	@Property({ type: "boolean", default: true })
 	isActive: boolean = true;
 
 	@OneToMany("Vote", "nominee")

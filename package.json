@@ -13,7 +13,13 @@
     "format": "biome format",
     "lint": "biome lint",
     "check": "biome check",
-    "deploy": "pnpm run build && wrangler deploy"
+    "deploy": "pnpm run build && wrangler deploy",
+    "migration:seed": "tsx node_modules/.bin/mikro-orm migration:up && tsx node_modules/.bin/mikro-orm seeder:run --class=CustomSeeder",
+    "migrate": "tsx node_modules/.bin/mikro-orm migration:up",
+    "migration:create": "tsx node_modules/.bin/mikro-orm migration:create",
+    "migration:down": "tsx node_modules/.bin/mikro-orm migration:down",
+    "migration:fresh": "tsx node_modules/.bin/mikro-orm migration:fresh",
+    "migration:pending": "tsx node_modules/.bin/mikro-orm migration:pending"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.13.8",
@@ -46,6 +52,8 @@
     "@content-collections/markdown": "^0.1.4",
     "@content-collections/mdx": "^0.2.2",
     "@content-collections/vite": "^0.2.8",
+    "@mikro-orm/cli": "^6.6.7",
+    "@mikro-orm/migrations": "^6.6.7",
     "@tailwindcss/typography": "^0.5.16",
     "@tanstack/devtools-vite": "^0.3.11",
     "@testing-library/dom": "^10.4.0",
@@ -56,6 +64,8 @@
     "@vitejs/plugin-react": "^5.0.4",
     "jsdom": "^27.0.0",
     "remark-gfm": "^4.0.1",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
     "typescript": "^5.7.2",
     "vite": "^7.1.7",
     "vite-tsconfig-paths": "^5.1.4",

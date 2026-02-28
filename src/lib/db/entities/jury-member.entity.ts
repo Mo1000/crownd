@@ -4,15 +4,15 @@ import { Event } from "./event.entity";
 
 @Entity({ tableName: "jury_members" })
 export class JuryMember extends AppBaseEntity {
-	@ManyToOne(() => Event)
+	@ManyToOne(() => Event, { fieldName: "event_id" })
 	event!: Rel<Event>;
 
-	@Property()
+	@Property({ type: "string" })
 	email!: string;
 
-	@Property()
+	@Property({ type: "string" })
 	token!: string;
 
-	@Property({ default: false })
+	@Property({ type: "boolean", default: false })
 	hasVoted: boolean = false;
 }

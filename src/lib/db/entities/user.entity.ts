@@ -15,23 +15,23 @@ export enum UserRole {
 
 @Entity({ tableName: "users" })
 export class User extends AppBaseEntity {
-	@Property()
+	@Property({ type: "string" })
 	@Unique()
 	email!: string;
 
-	@Property({ hidden: true })
+	@Property({ type: "string", hidden: true })
 	passwordHash!: string;
 
-	@Property()
+	@Property({ type: "string" })
 	name!: string;
 
-	@Enum(() => UserRole)
+	@Enum({ items: () => UserRole, type: "string" })
 	role: UserRole = UserRole.ORGANIZER;
 
-	@Property({ default: 0 })
+	@Property({ type: "number", default: 0 })
 	creditBalance: number = 0;
 
-	@Property({ default: true })
+	@Property({ type: "boolean", default: true })
 	isActive: boolean = true;
 
 	@OneToMany("Event", "organizer")

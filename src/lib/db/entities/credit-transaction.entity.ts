@@ -10,21 +10,21 @@ export enum CreditTransactionType {
 
 @Entity({ tableName: "credit_transactions" })
 export class CreditTransaction extends AppBaseEntity {
-	@ManyToOne(() => User)
+	@ManyToOne(() => User, { fieldName: "organizer_id" })
 	organizer!: Rel<User>;
 
-	@Property()
+	@Property({ type: "number" })
 	amount!: number;
 
-	@Property()
+	@Property({ type: "number" })
 	creditCount!: number;
 
-	@Enum(() => CreditTransactionType)
+	@Enum({ type: "string", items: () => CreditTransactionType })
 	type!: CreditTransactionType;
 
 	@Property({ type: "text", nullable: true })
 	description?: string;
 
-	@Property({ nullable: true })
+	@Property({ type: "string", nullable: true })
 	paymentRef?: string;
 }

@@ -17,28 +17,28 @@ export enum VoteType {
 
 @Entity({ tableName: "categories" })
 export class Category extends AppBaseEntity {
-	@ManyToOne(() => Event)
+	@ManyToOne(() => Event, { fieldName: "event_id" })
 	event!: Rel<Event>;
 
-	@Property()
+	@Property({ type: "string" })
 	name!: string;
 
 	@Property({ type: "text", nullable: true })
 	description?: string;
 
-	@Property({ nullable: true })
+	@Property({ type: "string", nullable: true })
 	emoji?: string;
 
-	@Property({ default: true })
+	@Property({ type: "boolean", default: true })
 	isActive: boolean = true;
 
-	@Property({ default: 0 })
+	@Property({ type: "number", default: 0 })
 	order: number = 0;
 
-	@Enum(() => VoteType)
+	@Enum({ type: "string", items: () => VoteType })
 	voteType: VoteType = VoteType.FREE;
 
-	@Property({ nullable: true })
+	@Property({ type: "number", nullable: true })
 	pricePerVote?: number;
 
 	@OneToMany("Nominee", "category")

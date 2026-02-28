@@ -7,33 +7,33 @@ import { VoteTransaction } from "./vote-transaction.entity";
 
 @Entity({ tableName: "votes" })
 export class Vote extends AppBaseEntity {
-	@ManyToOne(() => Nominee)
+	@ManyToOne(() => Nominee, { fieldName: "nominee_id" })
 	nominee!: Rel<Nominee>;
 
-	@ManyToOne(() => Category)
+	@ManyToOne(() => Category, { fieldName: "category_id" })
 	category!: Rel<Category>;
 
-	@ManyToOne(() => Event)
+	@ManyToOne(() => Event, { fieldName: "event_id" })
 	event!: Rel<Event>;
 
-	@Property({ nullable: true })
+	@Property({ type: "string", nullable: true })
 	voterEmail?: string;
 
-	@Property({ nullable: true })
+	@Property({ type: "string", nullable: true })
 	voterPhone?: string;
 
-	@Property({ default: 1 })
+	@Property({ type: "number", default: 1 })
 	voteCount: number = 1;
 
-	@Property({ default: false })
+	@Property({ type: "boolean", default: false })
 	isPaid: boolean = false;
 
-	@ManyToOne(() => VoteTransaction, { nullable: true })
+	@ManyToOne(() => VoteTransaction, { fieldName: "transaction_id", nullable: true })
 	transaction?: Rel<VoteTransaction>;
 
-	@Property({ nullable: true })
+	@Property({ type: "string", nullable: true })
 	ipAddress?: string;
 
-	@Property({ nullable: true })
+	@Property({ type: "string", nullable: true })
 	userAgent?: string;
 }

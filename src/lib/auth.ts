@@ -5,7 +5,7 @@ import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { mikroOrmAdapter } from "better-auth-mikro-orm";
 import "dotenv/config";
 import mikroOrmConfig from "./db/mikro-orm.config";
-
+import { jwt } from 'better-auth/plugins';
 // Initialize MikroORM synchronously for Better Auth
 const orm = MikroORM.initSync(mikroOrmConfig);
 
@@ -61,7 +61,7 @@ const authConfig: BetterAuthOptions = {
 		"https://admin.crownd.io",
 	],
 	database: mikroOrmAdapter(orm),
-	plugins: [tanstackStartCookies()],
+	plugins: [tanstackStartCookies(),  jwt(),],
 };
 
 export const auth = betterAuth(authConfig);

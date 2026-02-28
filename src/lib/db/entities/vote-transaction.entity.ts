@@ -25,43 +25,43 @@ export enum PaymentStatus {
 
 @Entity({ tableName: "vote_transactions" })
 export class VoteTransaction extends AppBaseEntity {
-	@ManyToOne(() => Event)
+	@ManyToOne(() => Event, { fieldName: "event_id" })
 	event!: Rel<Event>;
 
-	@ManyToOne(() => Nominee)
+	@ManyToOne(() => Nominee, { fieldName: "nominee_id" })
 	nominee!: Rel<Nominee>;
 
-	@ManyToOne(() => Category)
+	@ManyToOne(() => Category, { fieldName: "category_id" })
 	category!: Rel<Category>;
 
-	@Property()
+	@Property({ type: "string" })
 	voterEmail!: string;
 
-	@Property({ nullable: true })
+	@Property({ type: "string", nullable: true })
 	voterPhone?: string;
 
-	@Property()
+	@Property({ type: "number" })
 	voteCount!: number;
 
-	@Property()
+	@Property({ type: "number" })
 	unitPrice!: number;
 
-	@Property()
+	@Property({ type: "number" })
 	totalAmount!: number;
 
-	@Property()
+	@Property({ type: "number" })
 	crowndCommission!: number;
 
-	@Property()
+	@Property({ type: "number" })
 	netAmount!: number;
 
-	@Enum(() => PaymentMethod)
+	@Enum({ type: "string", items: () => PaymentMethod })
 	paymentMethod!: PaymentMethod;
 
-	@Enum(() => PaymentStatus)
+	@Enum({ type: "string", items: () => PaymentStatus })
 	paymentStatus: PaymentStatus = PaymentStatus.PENDING;
 
-	@Property({ nullable: true })
+	@Property({ type: "string", nullable: true })
 	paymentRef?: string;
 
 	@OneToMany("Vote", "transaction")
