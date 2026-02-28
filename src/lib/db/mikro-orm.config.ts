@@ -14,7 +14,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 export default defineConfig({
-  // allowGlobalContext: true,
+  allowGlobalContext: true,
   preferReadReplicas: true,
   driver: PostgreSqlDriver,
   clientUrl: process.env.DATABASE_URL,
