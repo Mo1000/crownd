@@ -9,7 +9,12 @@ import { Nominee } from "./entities/nominee.entity";
 import { User } from "./entities/user.entity";
 import { Vote } from "./entities/vote.entity";
 import { VoteTransaction } from "./entities/vote-transaction.entity";
+import dotenv from "dotenv";
 
+
+
+
+dotenv.config();
 export default defineConfig({
 	driver: PostgreSqlDriver,
 	clientUrl: process.env.DATABASE_URL,
