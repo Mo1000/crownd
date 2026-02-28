@@ -2,7 +2,7 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { authClient } from "#/lib/auth-client";
 
-export const Route = createFileRoute("/(auth)/register")({
+export const Route = createFileRoute("/auth/register")({
 	beforeLoad: async ({ context: _context }) => {
 		const session = await authClient.getSession();
 		if (session) {
@@ -19,7 +19,7 @@ function RegisterPage() {
 		email: "",
 		password: "",
 		confirmPassword: "",
-	});
+	})
 	const [error, setError] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
 
@@ -27,8 +27,8 @@ function RegisterPage() {
 		setFormData((prev) => ({
 			...prev,
 			[e.target.name]: e.target.value,
-		}));
-	};
+		}))
+	}
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -37,12 +37,12 @@ function RegisterPage() {
 		// Validation
 		if (formData.password !== formData.confirmPassword) {
 			setError("Les mots de passe ne correspondent pas");
-			return;
+			return
 		}
 
 		if (formData.password.length < 8) {
 			setError("Le mot de passe doit contenir au moins 8 caractères");
-			return;
+			return
 		}
 
 		setIsLoading(true);
@@ -52,11 +52,11 @@ function RegisterPage() {
 				email: formData.email,
 				password: formData.password,
 				name: formData.name,
-			});
+			})
 
 			if (result.error) {
 				setError(result.error.message || "Registration failed");
-				return;
+				return
 			}
 
 			// Redirect to dashboard after successful registration
@@ -67,7 +67,7 @@ function RegisterPage() {
 		} finally {
 			setIsLoading(false);
 		}
-	};
+	}
 
 	return (
 		<div className="min-h-screen flex items-center justify-center bg-[#0A0A0A] py-12">
@@ -189,5 +189,5 @@ function RegisterPage() {
 				</div>
 			</div>
 		</div>
-	);
+	)
 }

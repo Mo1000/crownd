@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { authClient } from "#/lib/auth-client";
 import { UserRole } from "#/lib/db/entities";
 
-export const Route = createFileRoute("/(admin)/dashboard")({
+export const Route = createFileRoute("/admin/dashboard")({
 	beforeLoad: async ({ context: _context }) => {
 		const session = await authClient.getSession();
 
@@ -10,14 +10,14 @@ export const Route = createFileRoute("/(admin)/dashboard")({
 			throw redirect({
 				to: "/login",
 				search: { redirect: "/admin/dashboard" },
-			});
+			})
 		}
 
 		const user = session.user as {
 			role: string;
 			name: string;
 			email: string;
-		};
+		}
 
 		if (user.role !== UserRole.ADMIN) {
 			throw redirect({ to: "/" });
@@ -161,5 +161,5 @@ function AdminDashboard() {
 				</div>
 			</main>
 		</div>
-	);
+	)
 }

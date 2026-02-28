@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { authClient } from "#/lib/auth-client";
 import { UserRole } from "#/lib/db/entities";
 
-export const Route = createFileRoute("/(organizer)/dashboard")({
+export const Route = createFileRoute("/dashboard")({
 	beforeLoad: async ({ context: _context }) => {
 		const session = await authClient.getSession();
 
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/(organizer)/dashboard")({
 			throw redirect({
 				to: "/login",
 				search: { redirect: "/dashboard" },
-			});
+			})
 		}
 
 		const user = session.user as {
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/(organizer)/dashboard")({
 			creditBalance: number;
 			name: string;
 			email: string;
-		};
+		}
 
 		if (user.role !== UserRole.ORGANIZER) {
 			throw redirect({ to: "/" });
@@ -134,5 +134,5 @@ function OrganizerDashboard() {
 				</div>
 			</main>
 		</div>
-	);
+	)
 }

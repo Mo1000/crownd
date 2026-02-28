@@ -2,7 +2,7 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { authClient } from "#/lib/auth-client";
 
-export const Route = createFileRoute("/(auth)/login")({
+export const Route = createFileRoute("/auth/login")({
 	beforeLoad: async ({ context: _context }) => {
 		const session = await authClient.getSession();
 		if (session) {
@@ -28,11 +28,11 @@ function LoginPage() {
 			const result = await authClient.signIn.email({
 				email,
 				password,
-			});
+			})
 
 			if (result.error) {
 				setError(result.error.message || "Login failed");
-				return;
+				return
 			}
 
 			// Redirect to dashboard after successful login
@@ -43,7 +43,7 @@ function LoginPage() {
 		} finally {
 			setIsLoading(false);
 		}
-	};
+	}
 
 	return (
 		<div className="min-h-screen flex items-center justify-center bg-[#0A0A0A]">
@@ -124,5 +124,5 @@ function LoginPage() {
 				</div>
 			</div>
 		</div>
-	);
+	)
 }
