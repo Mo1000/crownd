@@ -1,323 +1,504 @@
-# CLAUDE.md — Crownd
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 > Ce fichier est le contexte complet du projet Crownd.
-> Lis-le entièrement avant d'écrire la moindre ligne de code.
+> Lis-le entierement avant d'ecrire la moindre ligne de code.
+
+---
+
+## DEVELOPMENT COMMANDS
+
+### Setup
+```bash
+pnpm install
+pnpm dlx @better-auth/cli secret  # Generate BETTER_AUTH_SECRET
+```
+
+### Development
+```bash
+pnpm dev              # Start dev server on port 3000
+pnpm build            # Build for production
+pnpm preview          # Preview production build
+```
+
+### Testing & Quality
+```bash
+pnpm test             # Run tests with Vitest
+pnpm lint             # Lint with Biome
+pnpm format           # Format with Biome
+pnpm check            # Run Biome checks (lint + format)
+```
+
+### Deployment
+```bash
+pnpm deploy           # Build and deploy to Cloudflare
+```
+
+### UI Components
+```bash
+pnpm dlx shadcn@latest add [component]  # Add shadcn/ui components
+# Example: pnpm dlx shadcn@latest add button
+```
+
+### Database (MikroORM)
+```bash
+pnpm dlx mikro-orm migration:create   # Create new migration
+pnpm dlx mikro-orm migration:up       # Run migrations
+pnpm dlx mikro-orm schema:update      # Update schema (dev only)
+```
+
+---
+
+## PROJET STATUS
+
+**Status actuel:** Phase d'initialisation
+
+### Configure et fonctionnel
+- TanStack Start (React 19) avec SSR
+- Tailwind CSS v4
+- Better Auth (configuration de base)
+- Cloudflare Workers deployment
+- Biome (linting/formatting)
+- MikroORM avec PostgreSQL (base entity cree)
+- Theme toggle (dark/light)
+- TanStack Query + Devtools
+
+### A implementer (MVP)
+- Schema DB complet (entities MikroORM)
+- Routes metier (organisateur, admin, votant)
+- Integration paiements (Fedapay/PayDunya)
+- Systeme de votes
+- Dashboard organisateur
+- Interface Super Admin
+- Interface votant publique
 
 ---
 
 ## 1. QUI SOMMES-NOUS
 
-**Smarttco** est une entreprise tech basée à Cotonou, Bénin.
+**Smarttco** est une entreprise tech basee a Cotonou, Benin.
 Tagline : *"Innover pour l'Afrique, Impacter le Monde."*
 
-Équipe core :
-- **Amos Ahounou** — CEO & Founder
-- **Raymond Bocovo** — CMO
-- **Juliana Otenia** — COO
-- **Wylisse Santos** — CTO
+Equipe core :
+- **Amos Ahounou** - CEO & Founder
+- **Raymond Bocovo** - CMO
+- **Juliana Otenia** - COO
+- **Wylisse Santos** - CTO
 
 ---
 
 ## 2. LE PRODUIT : CROWND
 
-**Crownd** est une plateforme SaaS multi-événements de vote et de récompenses pour l'Afrique de l'Ouest.
+**Crownd** est une plateforme SaaS multi-evenements de vote et de recompenses pour l'Afrique de l'Ouest.
 
 - **Tagline** : *"Crown your champions"* / *"Couronnez vos champions"*
 - **Domaine cible** : `crownd.io`
 - **Admin** : `admin.crownd.io`
-- **Marché prioritaire** : Awards musicaux/culturels — Bénin, Togo, Côte d'Ivoire, Sénégal
+- **Marche prioritaire** : Awards musicaux/culturels - Benin, Togo, Cote d'Ivoire, Senegal
 
-### Problème résolu
-Avant Crownd, organiser un vote en ligne pour un événement africain = bricoler Google Forms ou des outils non adaptés, sans paiement local, sans gestion des catégories, sans résultats en temps réel.
+### Probleme resolu
+Avant Crownd, organiser un vote en ligne pour un evenement africain = bricoler Google Forms ou des outils non adaptes, sans paiement local, sans gestion des categories, sans resultats en temps reel.
 
 ### Ce que Crownd fait
-Tout organisateur peut créer un événement de vote, configurer ses catégories et nominés, activer des votes gratuits ou payants via Mobile Money, et suivre les résultats en direct — sans ligne de code.
+Tout organisateur peut creer un evenement de vote, configurer ses categories et nomines, activer des votes gratuits ou payants via Mobile Money, et suivre les resultats en direct - sans ligne de code.
 
 ---
 
 ## 3. LES TROIS ACTEURS
 
 ### 3.1 Super Admin (Smarttco)
-- Accès : `admin.crownd.io`
-- Voit TOUT : tous les organisateurs, tous les événements, toutes les transactions
-- Peut : activer/suspendre des organisateurs, attribuer des crédits manuellement, configurer les taux de commission et les prix des packs de crédits, exporter des rapports globaux
-- Identité visuelle : badge violet `Super Admin`, avatar ⚡, nom "Amos Ahounou"
+- Acces : `admin.crownd.io`
+- Voit TOUT : tous les organisateurs, tous les evenements, toutes les transactions
+- Peut : activer/suspendre des organisateurs, attribuer des credits manuellement, configurer les taux de commission et les prix des packs de credits, exporter des rapports globaux
+- Identite visuelle : badge violet `Super Admin`, avatar lightning, nom "Amos Ahounou"
 
 ### 3.2 Organisateur
-- Accès : `app.crownd.io`
+- Acces : `app.crownd.io`
 - S'inscrit seul (email + password, pas de validation manuelle requise)
-- Peut gérer plusieurs événements simultanés selon ses crédits disponibles
-- Voit uniquement ses propres données (isolation stricte)
-- Reçoit une notification quand son solde passe sous 15 crédits
+- Peut gerer plusieurs evenements simultanes selon ses credits disponibles
+- Voit uniquement ses propres donnees (isolation stricte)
+- Recoit une notification quand son solde passe sous 15 credits
 
 ### 3.3 Votant (Public)
-- Pas de compte requis par défaut (l'organisateur peut l'activer)
-- Accède via URL publique : `crownd.io/[event-slug]`
-- Expérience 100% mobile-first
-- Peut voter dans plusieurs catégories d'un même événement
+- Pas de compte requis par defaut (l'organisateur peut l'activer)
+- Accede via URL publique : `crownd.io/[event-slug]`
+- Experience 100% mobile-first
+- Peut voter dans plusieurs categories d'un meme evenement
 
 ---
 
-## 4. MODÈLE ÉCONOMIQUE
+## 4. MODELE ECONOMIQUE
 
-### Système de crédits
-Les organisateurs achètent des crédits, les crédits sont consommés à la création d'événements.
+### Systeme de credits
+Les organisateurs achetent des credits, les credits sont consommes a la creation d'evenements.
 
-**Coût de création d'un événement :**
-| Option | Crédits |
+**Cout de creation d'un evenement :**
+| Option | Credits |
 |--------|---------|
-| Base (création événement) | 10 |
-| Votes payants activés | +5 |
-| Système jury activé | +3 |
-| Page personnalisée (logo/couleurs) | +2 |
-| Export résultats (Excel/CSV) | +2 |
+| Base (creation evenement) | 10 |
+| Votes payants actives | +5 |
+| Systeme jury active | +3 |
+| Page personnalisee (logo/couleurs) | +2 |
+| Export resultats (Excel/CSV) | +2 |
 
-**Pack de crédits (exemple configuré par le Super Admin) :**
-- 50 crédits = 5 000 FCFA
+**Pack de credits (exemple configure par le Super Admin) :**
+- 50 credits = 5 000 FCFA
 
 ### Commissions sur votes payants
-- Taux configurable par le Super Admin (défaut : 10%)
-- Prélevé automatiquement sur chaque transaction de pack de votes
-- Crownd collecte → déduit commission → reverse le net à l'organisateur après clôture de l'événement
+- Taux configurable par le Super Admin (defaut : 10%)
+- Preleve automatiquement sur chaque transaction de pack de votes
+- Crownd collecte -> deduit commission -> reverse le net a l'organisateur apres cloture de l'evenement
 
 ### Sources de revenus Crownd (Smarttco)
-1. Vente de packs de crédits (100% Crownd)
+1. Vente de packs de credits (100% Crownd)
 2. Commission sur votes payants (% configurable)
 
 ---
 
-## 5. FONCTIONNALITÉS DÉTAILLÉES
+## 5. FONCTIONNALITES DETAILLEES
 
-### 5.1 Création d'événement (Wizard 5 étapes)
+### 5.1 Creation d'evenement (Wizard 5 etapes)
 
-**Étape 1 — Infos générales**
+**Etape 1 - Infos generales**
 - Nom, description
-- Date ouverture votes, date clôture, date cérémonie
-- Logo + bannière (upload)
-- URL personnalisée : `crownd.io/[slug]`
+- Date ouverture votes, date cloture, date ceremonie
+- Logo + banniere (upload)
+- URL personnalisee : `crownd.io/[slug]`
 
-**Étape 2 — Catégories**
-- Création libre (pas de liste prédéfinie)
-- Champs : nom, description, icône/emoji, statut
-- Drag & drop pour réordonner
-- Activation/désactivation individuelle
+**Etape 2 - Categories**
+- Creation libre (pas de liste predefinie)
+- Champs : nom, description, icone/emoji, statut
+- Drag & drop pour reordonner
+- Activation/desactivation individuelle
 
-**Étape 3 — Nominés**
-- Par catégorie : nom, photo, biographie courte
+**Etape 3 - Nomines**
+- Par categorie : nom, photo, biographie courte
 - Import CSV possible
-- Modification après lancement autorisée
+- Modification apres lancement autorisee
 
-**Étape 4 — Paramètres de vote**
-- Votes par personne : 1 / N / Illimité (packs)
+**Etape 4 - Parametres de vote**
+- Votes par personne : 1 / N / Illimite (packs)
 - Gratuit ou payant
 - Compte requis : Non / Requis / Optionnel
-- Identification votant : Email / Téléphone / Les deux
-- Jury : Oui/Non + % pondération jury vs public
-- Résultats publics en temps réel : Oui / Non / Après clôture seulement
+- Identification votant : Email / Telephone / Les deux
+- Jury : Oui/Non + % ponderation jury vs public
+- Resultats publics en temps reel : Oui / Non / Apres cloture seulement
 
-**Étape 5 — Récapitulatif & validation**
-- Coût total en crédits détaillé
-- Si crédits suffisants → bouton "Créer" → déduction immédiate
-- Si insuffisants → message clair + bouton "Recharger"
+**Etape 5 - Recapitulatif & validation**
+- Cout total en credits detaille
+- Si credits suffisants -> bouton "Creer" -> deduction immediate
+- Si insuffisants -> message clair + bouton "Recharger"
 
-### 5.2 Packs de votes (Système de paiement votant)
+### 5.2 Packs de votes (Systeme de paiement votant)
 
-Les votants n'achètent pas des votes à l'unité, ils achètent des **packs**.
+Les votants n'achetent pas des votes a l'unite, ils achetent des **packs**.
 
 **Flux :**
-1. Votant sélectionne un nominé
-2. Modal s'ouvre avec sélecteur de packs (5 / 10 / 20 / 50 votes, ou input custom)
-3. Calcul automatique affiché : `N votes × Prix unitaire = Total FCFA`
+1. Votant selectionne un nomine
+2. Modal s'ouvre avec selecteur de packs (5 / 10 / 20 / 50 votes, ou input custom)
+3. Calcul automatique affiche : `N votes x Prix unitaire = Total FCFA`
 4. Choix du paiement : MTN Mobile Money ou Moov Money
-5. Paiement confirmé → votes enregistrés instantanément
+5. Paiement confirme -> votes enregistres instantanement
 6. Email/SMS de confirmation
 
-**Règles :**
-- Un votant peut acheter plusieurs packs pour le même nominé (cumulatif)
-- Un votant peut voter dans plusieurs catégories
+**Regles :**
+- Un votant peut acheter plusieurs packs pour le meme nomine (cumulatif)
+- Un votant peut voter dans plusieurs categories
 - L'organisateur configure le prix unitaire par vote en FCFA
 
-### 5.3 Système anti-fraude
-- Email obligatoire minimum (1 email = 1 vote gratuit par catégorie)
+### 5.3 Systeme anti-fraude
+- Email obligatoire minimum (1 email = 1 vote gratuit par categorie)
 - OTP SMS optionnel configurable
-- Rate limiting automatique (max requêtes/IP/minute)
+- Rate limiting automatique (max requetes/IP/minute)
 - CAPTCHA si comportement suspect
 - Logs complets (timestamp, IP, device) pour chaque vote
 
-### 5.4 Système jury
-- Organisateur invite des jurés par email
-- Pondération configurable : ex. 40% jury / 60% public
-- Résultats finaux = score pondéré
+### 5.4 Systeme jury
+- Organisateur invite des jures par email
+- Ponderation configurable : ex. 40% jury / 60% public
+- Resultats finaux = score pondere
 
 ---
 
 ## 6. STACK TECHNIQUE
 
+### Configuration Actuelle
 ```
-Frontend   : TanStack Start (React) — SSR
+Frontend   : TanStack Start (React 19) - SSR/ISR
 Styling    : Tailwind CSS v4
+Deployment : Cloudflare Workers
+Auth       : Better Auth
+ORM        : MikroORM
 DB         : PostgreSQL
-ORM        : Drizzle ORM
-Auth       : Mieux Auth
-Paiements  : Fedapay ou PayDunya (agrégateur MTN + Moov)
+Linting    : Biome (remplace ESLint + Prettier)
+Testing    : Vitest + Testing Library
+Icons      : Lucide React
+UI         : shadcn/ui
+```
+
+### A Integrer (MVP)
+```
+Paiements  : Fedapay ou PayDunya (agregateur MTN + Moov)
 Images     : Cloudinary ou AWS S3 + CDN
-Cache      : Redis (stats temps réel, rate limiting)
+Cache      : Redis (stats temps reel, rate limiting)
 Emails     : Resend
 ```
 
-### Architecture multi-tenant
-- Isolation par colonne (`organizerId` sur chaque table) pour la v1
-- Migration vers schémas PostgreSQL séparés si la plateforme scale
+### Path Aliases
+```typescript
+// Deux alias disponibles:
+import { x } from '#/lib/utils'   // Prefere (defini dans package.json)
+import { x } from '@/lib/utils'   // Alternative
+```
 
-### Sécurité
-- HTTPS obligatoire
-- Passwords : bcrypt (salt factor ≥ 12)
-- JWT : access token 15min, refresh token 7j
-- Rate limiting sur toutes les routes publiques (votes, auth)
-- Validation stricte côté serveur sur tous les inputs
+### Biome Configuration
+- **Format:** Tabs (pas spaces)
+- **Quotes:** Double quotes pour JavaScript/TypeScript
+- **Import organization:** Automatique
+- Fichiers exclus: `routeTree.gen.ts`, `styles.css`
+
+### TypeScript Configuration
+- `experimentalDecorators: true` (pour MikroORM)
+- `emitDecoratorMetadata: true` (pour MikroORM)
 
 ---
 
 ## 7. STRUCTURE DU PROJET
 
+### Structure Actuelle
 ```
 crownd/
-├── CLAUDE.md                    ← CE FICHIER
-├── app/
+├── CLAUDE.md
+├── src/
 │   ├── routes/
-│   │   ├── __root.tsx
-│   │   ├── index.tsx            ← Landing page publique
-│   │   ├── (auth)/
-│   │   │   ├── login.tsx
-│   │   │   └── register.tsx
-│   │   ├── (organizer)/         ← Dashboard organisateur
-│   │   │   ├── dashboard/
-│   │   │   │   └── index.tsx
-│   │   │   ├── events/
-│   │   │   │   ├── index.tsx
-│   │   │   │   ├── new.tsx      ← Wizard création
-│   │   │   │   └── $eventId/
-│   │   │   │       ├── index.tsx
-│   │   │   │       ├── categories.tsx
-│   │   │   │       ├── nominees.tsx
-│   │   │   │       └── settings.tsx
-│   │   │   ├── credits.tsx
-│   │   │   └── revenue.tsx
-│   │   ├── (admin)/             ← Super Admin Smarttco
-│   │   │   ├── dashboard/
-│   │   │   │   └── index.tsx
-│   │   │   ├── organizers/
-│   │   │   │   ├── index.tsx
-│   │   │   │   └── $organizerId.tsx
-│   │   │   ├── events/
-│   │   │   │   └── index.tsx
-│   │   │   ├── credits/
-│   │   │   │   └── index.tsx
-│   │   │   └── settings/
-│   │   │       └── index.tsx
-│   │   └── (public)/            ← Interface votant
-│   │       └── $eventSlug/
-│   │           ├── index.tsx    ← Page événement
-│   │           ├── $categoryId.tsx  ← Nominés
-│   │           └── confirm.tsx  ← Confirmation vote
+│   │   ├── __root.tsx           <- Root layout + theme script
+│   │   ├── index.tsx            <- Landing page
+│   │   ├── about.tsx
+│   │   ├── blog.index.tsx       <- Template (a remplacer)
+│   │   ├── blog.$slug.tsx       <- Template (a remplacer)
+│   │   └── api/auth/$.ts        <- Better Auth endpoints
 │   ├── components/
-│   │   ├── ui/                  ← Composants de base réutilisables
-│   │   │   ├── Button.tsx
-│   │   │   ├── Badge.tsx
-│   │   │   ├── Toggle.tsx
-│   │   │   ├── Modal.tsx
-│   │   │   └── Input.tsx
-│   │   ├── layout/
-│   │   │   ├── OrganizerSidebar.tsx
-│   │   │   ├── AdminSidebar.tsx
-│   │   │   └── PublicNav.tsx
-│   │   ├── dashboard/           ← Composants dashboard organisateur
-│   │   ├── admin/               ← Composants super admin
-│   │   ├── vote/                ← Composants interface votant
-│   │   │   ├── EventHero.tsx
-│   │   │   ├── CategoryList.tsx
-│   │   │   ├── NomineeGrid.tsx
-│   │   │   └── VotePackModal.tsx
-│   │   └── wizard/              ← Wizard création événement
+│   │   ├── Header.tsx
+│   │   ├── Footer.tsx
+│   │   ├── ThemeToggle.tsx
+│   │   └── Mdx*.tsx             <- Templates MDX
 │   ├── lib/
 │   │   ├── db/
-│   │   │   ├── schema.ts        ← Schéma Drizzle
-│   │   │   └── index.ts
-│   │   ├── auth.ts              ← Config Mieux Auth
-│   │   ├── payments.ts          ← Fedapay/PayDunya
-│   │   └── utils.ts
-│   └── styles/
-│       └── globals.css
-├── drizzle/
-│   └── migrations/
-└── public/
+│   │   │   └── entities/
+│   │   │       └── base.entity.ts  <- Entity de base MikroORM
+│   │   ├── auth.ts              <- Better Auth config
+│   │   ├── auth-client.ts
+│   │   ├── utils.ts
+│   │   ├── site.ts
+│   │   └── seo.ts
+│   ├── integrations/
+│   │   ├── better-auth/
+│   │   └── tanstack-query/
+│   ├── router.tsx
+│   └── styles.css
+├── content/                      <- Content Collections (blog)
+├── public/
+├── wrangler.jsonc               <- Cloudflare config
+├── biome.json
+├── vite.config.ts
+└── tsconfig.json
+```
+
+### Structure Cible (a creer)
+```
+src/
+├── routes/
+│   ├── __root.tsx
+│   ├── index.tsx                <- Landing page publique
+│   ├── (auth)/
+│   │   ├── login.tsx
+│   │   └── register.tsx
+│   ├── (organizer)/             <- Dashboard organisateur
+│   │   ├── dashboard.tsx
+│   │   ├── events/
+│   │   │   ├── index.tsx
+│   │   │   ├── new.tsx          <- Wizard creation
+│   │   │   └── $eventId/
+│   │   │       ├── index.tsx
+│   │   │       ├── categories.tsx
+│   │   │       ├── nominees.tsx
+│   │   │       └── settings.tsx
+│   │   ├── credits.tsx
+│   │   └── revenue.tsx
+│   ├── (admin)/                 <- Super Admin Smarttco
+│   │   ├── dashboard.tsx
+│   │   ├── organizers/
+│   │   │   ├── index.tsx
+│   │   │   └── $organizerId.tsx
+│   │   ├── events.tsx
+│   │   ├── credits.tsx
+│   │   └── settings.tsx
+│   └── (public)/                <- Interface votant
+│       └── $eventSlug/
+│           ├── index.tsx        <- Page evenement
+│           ├── $categoryId.tsx  <- Nomines
+│           └── confirm.tsx      <- Confirmation vote
+├── components/
+│   ├── ui/                      <- shadcn/ui components
+│   ├── layout/
+│   │   ├── OrganizerSidebar.tsx
+│   │   ├── AdminSidebar.tsx
+│   │   └── PublicNav.tsx
+│   ├── dashboard/               <- Composants dashboard organisateur
+│   ├── admin/                   <- Composants super admin
+│   ├── vote/                    <- Composants interface votant
+│   │   ├── EventHero.tsx
+│   │   ├── CategoryList.tsx
+│   │   ├── NomineeGrid.tsx
+│   │   └── VotePackModal.tsx
+│   └── wizard/                  <- Wizard creation evenement
+└── lib/
+    ├── db/
+    │   ├── entities/
+    │   │   ├── base.entity.ts
+    │   │   ├── user.entity.ts
+    │   │   ├── event.entity.ts
+    │   │   ├── category.entity.ts
+    │   │   ├── nominee.entity.ts
+    │   │   ├── vote.entity.ts
+    │   │   ├── vote-transaction.entity.ts
+    │   │   ├── credit-transaction.entity.ts
+    │   │   └── jury-member.entity.ts
+    │   ├── mikro-orm.config.ts
+    │   └── index.ts
+    ├── auth.ts
+    ├── payments.ts              <- Fedapay/PayDunya
+    └── utils.ts
 ```
 
 ---
 
-## 8. SCHÉMA BASE DE DONNÉES (Drizzle)
+## 8. SCHEMA BASE DE DONNEES (MikroORM Entities)
 
 ```typescript
-// Tables principales
+// Base entity (existe deja)
+@Entity()
+export abstract class AppBaseEntity extends BaseEntity {
+  @PrimaryKey()
+  id!: number;
 
-// users — organisateurs et super admins
-users {
-  id, email, passwordHash, name, role: 'organizer' | 'admin',
-  creditBalance, isActive, createdAt, updatedAt
+  @Property({ version: true, nullable: true })
+  version?: number;
+
+  @Property({ onCreate: () => new Date() })
+  createdAt: Date = new Date();
+
+  @Property({ nullable: true, onUpdate: () => new Date() })
+  updatedAt?: Date;
+}
+
+// users - organisateurs et super admins
+@Entity()
+export class User extends AppBaseEntity {
+  @Property() email!: string;
+  @Property() passwordHash!: string;
+  @Property() name!: string;
+  @Enum(() => UserRole) role!: 'organizer' | 'admin';
+  @Property({ default: 0 }) creditBalance!: number;
+  @Property({ default: true }) isActive!: boolean;
 }
 
 // events
-events {
-  id, organizerId, name, description, slug,
-  logoUrl, bannerUrl, customColors,
-  votingOpenAt, votingCloseAt, ceremonyAt,
-  status: 'draft' | 'active' | 'closed',
-  allowPublicResults, requireAccount,
-  juryEnabled, juryWeight,
-  creditsCost, createdAt, updatedAt
+@Entity()
+export class Event extends AppBaseEntity {
+  @ManyToOne(() => User) organizer!: User;
+  @Property() name!: string;
+  @Property({ type: 'text', nullable: true }) description?: string;
+  @Property({ unique: true }) slug!: string;
+  @Property({ nullable: true }) logoUrl?: string;
+  @Property({ nullable: true }) bannerUrl?: string;
+  @Property({ type: 'json', nullable: true }) customColors?: object;
+  @Property() votingOpenAt!: Date;
+  @Property() votingCloseAt!: Date;
+  @Property({ nullable: true }) ceremonyAt?: Date;
+  @Enum(() => EventStatus) status!: 'draft' | 'active' | 'closed';
+  @Property({ default: false }) allowPublicResults!: boolean;
+  @Property({ default: false }) requireAccount!: boolean;
+  @Property({ default: false }) juryEnabled!: boolean;
+  @Property({ default: 50 }) juryWeight!: number;
+  @Property() creditsCost!: number;
 }
 
 // categories
-categories {
-  id, eventId, name, description, emoji,
-  isActive, order, voteType: 'free' | 'paid',
-  pricePerVote, createdAt
+@Entity()
+export class Category extends AppBaseEntity {
+  @ManyToOne(() => Event) event!: Event;
+  @Property() name!: string;
+  @Property({ nullable: true }) description?: string;
+  @Property({ nullable: true }) emoji?: string;
+  @Property({ default: true }) isActive!: boolean;
+  @Property({ default: 0 }) order!: number;
+  @Enum(() => VoteType) voteType!: 'free' | 'paid';
+  @Property({ nullable: true }) pricePerVote?: number;
 }
 
 // nominees
-nominees {
-  id, categoryId, eventId, name, bio, photoUrl,
-  isActive, createdAt
+@Entity()
+export class Nominee extends AppBaseEntity {
+  @ManyToOne(() => Category) category!: Category;
+  @ManyToOne(() => Event) event!: Event;
+  @Property() name!: string;
+  @Property({ type: 'text', nullable: true }) bio?: string;
+  @Property({ nullable: true }) photoUrl?: string;
+  @Property({ default: true }) isActive!: boolean;
 }
 
 // votes
-votes {
-  id, nomineeId, categoryId, eventId,
-  voterEmail, voterPhone, voteCount,
-  isPaid, transactionId,
-  ipAddress, userAgent, createdAt
+@Entity()
+export class Vote extends AppBaseEntity {
+  @ManyToOne(() => Nominee) nominee!: Nominee;
+  @ManyToOne(() => Category) category!: Category;
+  @ManyToOne(() => Event) event!: Event;
+  @Property({ nullable: true }) voterEmail?: string;
+  @Property({ nullable: true }) voterPhone?: string;
+  @Property({ default: 1 }) voteCount!: number;
+  @Property({ default: false }) isPaid!: boolean;
+  @ManyToOne(() => VoteTransaction, { nullable: true }) transaction?: VoteTransaction;
+  @Property({ nullable: true }) ipAddress?: string;
+  @Property({ nullable: true }) userAgent?: string;
 }
 
-// transactions (packs de votes achetés par votants)
-vote_transactions {
-  id, eventId, nomineeId, categoryId,
-  voterEmail, voteCount, unitPrice,
-  totalAmount, crowndCommission, netAmount,
-  paymentMethod: 'mtn' | 'moov',
-  paymentStatus: 'pending' | 'confirmed' | 'failed',
-  paymentRef, createdAt
+// vote_transactions (packs de votes achetes par votants)
+@Entity()
+export class VoteTransaction extends AppBaseEntity {
+  @ManyToOne(() => Event) event!: Event;
+  @ManyToOne(() => Nominee) nominee!: Nominee;
+  @ManyToOne(() => Category) category!: Category;
+  @Property() voterEmail!: string;
+  @Property() voteCount!: number;
+  @Property() unitPrice!: number;
+  @Property() totalAmount!: number;
+  @Property() crowndCommission!: number;
+  @Property() netAmount!: number;
+  @Enum(() => PaymentMethod) paymentMethod!: 'mtn' | 'moov';
+  @Enum(() => PaymentStatus) paymentStatus!: 'pending' | 'confirmed' | 'failed';
+  @Property({ nullable: true }) paymentRef?: string;
 }
 
-// credit_transactions (achats crédits par organisateurs)
-credit_transactions {
-  id, organizerId, amount, creditCount,
-  type: 'purchase' | 'deduction' | 'manual',
-  description, paymentRef, createdAt
+// credit_transactions (achats credits par organisateurs)
+@Entity()
+export class CreditTransaction extends AppBaseEntity {
+  @ManyToOne(() => User) organizer!: User;
+  @Property() amount!: number;
+  @Property() creditCount!: number;
+  @Enum(() => CreditTransactionType) type!: 'purchase' | 'deduction' | 'manual';
+  @Property({ nullable: true }) description?: string;
+  @Property({ nullable: true }) paymentRef?: string;
 }
 
 // jury_members
-jury_members {
-  id, eventId, email, token, hasVoted, createdAt
+@Entity()
+export class JuryMember extends AppBaseEntity {
+  @ManyToOne(() => Event) event!: Event;
+  @Property() email!: string;
+  @Property() token!: string;
+  @Property({ default: false }) hasVoted!: boolean;
 }
 ```
 
@@ -328,7 +509,7 @@ jury_members {
 ### 9.1 Couleurs
 
 ```css
-/* Thème sombre (défaut) */
+/* Theme sombre (defaut) */
 --black: #0A0A0A;
 --charcoal: #141414;
 --grey-dark: #1E1E1E;
@@ -336,16 +517,16 @@ jury_members {
 --grey-muted: #6B6B6B;
 --grey-light: #A8A8A8;
 --white: #FAFAFA;
---blue: #1A6BFF;          /* Accent principal — actions, liens, sélections */
+--blue: #1A6BFF;          /* Accent principal - actions, liens, selections */
 --blue-light: #4D8FFF;
 --blue-dark: #0047CC;
 --blue-dim: rgba(26,107,255,0.12);
---green: #22C55E;         /* Succès, revenus positifs */
---amber: #F59E0B;         /* Alertes, délais */
---red: #EF4444;           /* Erreurs, suspensions, déductions */
+--green: #22C55E;         /* Succes, revenus positifs */
+--amber: #F59E0B;         /* Alertes, delais */
+--red: #EF4444;           /* Erreurs, suspensions, deductions */
 --purple: #A855F7;        /* Exclusif Super Admin Smarttco */
 
-/* Thème clair (miroir) */
+/* Theme clair (miroir) */
 --l-bg: #F4F4F2;
 --l-surface: #FFFFFF;
 --l-surface2: #F8F8F6;
@@ -358,11 +539,11 @@ jury_members {
 ### 9.2 Typographie
 
 ```css
-/* Display — titres, logo, noms d'événements */
+/* Display - titres, logo, noms d'evenements */
 font-family: 'Cormorant Garamond', serif;
 /* Graisses : 300 (regular), 600 italic (accent) */
 
-/* Interface — tout le reste */
+/* Interface - tout le reste */
 font-family: 'Syne', sans-serif;
 /* Graisses : 400, 500, 600, 700, 800 */
 ```
@@ -375,7 +556,7 @@ font-family: 'Syne', sans-serif;
 ### 9.3 Logo / Wordmark
 
 ```tsx
-// Toujours écrire le logo comme suit :
+// Toujours ecrire le logo comme suit :
 <span className="font-['Cormorant_Garamond'] font-light tracking-tight">
   Crow<em className="not-italic font-semibold text-blue">nd</em>
 </span>
@@ -384,10 +565,10 @@ font-family: 'Syne', sans-serif;
 ### 9.4 Conventions UI
 
 **Boutons :**
-- Primaire : `bg-blue text-white` → actions principales (voter, créer)
-- Secondaire : `border border-grey text-white bg-transparent` → actions secondaires
-- Ghost : `border border-grey/30 text-grey` → actions tertiaires
-- Border-radius : `rounded-sm` (2px) — style épuré, pas arrondi
+- Primaire : `bg-blue text-white` -> actions principales (voter, creer)
+- Secondaire : `border border-grey text-white bg-transparent` -> actions secondaires
+- Ghost : `border border-grey/30 text-grey` -> actions tertiaires
+- Border-radius : `rounded-sm` (2px) - style epure, pas arrondi
 
 **Cards / Panels :**
 - Dark : `bg-[#141414] border border-[#1E1E1E]`
@@ -406,7 +587,7 @@ font-family: 'Syne', sans-serif;
 <span className="bg-purple/10 text-purple border border-purple/25 ...">Super Admin</span>
 ```
 
-**Spacing système :**
+**Spacing systeme :**
 - Base unit : 4px
 - Entre sections : 24px / 32px
 - Padding cards : 20px / 24px
@@ -415,32 +596,53 @@ font-family: 'Syne', sans-serif;
 ### 9.5 Layout Dashboard
 
 ```
-┌─────────────────────────────────────────────────┐
-│  Sidebar (220px fixe)  │  Topbar                │
-│  ─────────────────────  │  ─────────────────────  │
-│  Logo Crownd           │  Titre page + sous-titre│
-│  Navigation            │  Actions droite         │
-│  ─────────────────────  │  ─────────────────────  │
-│  [nav items]           │                         │
-│                        │  Content area           │
-│  [spacer]              │  (scroll vertical)      │
-│                        │                         │
-│  User info             │                         │
-└─────────────────────────────────────────────────┘
++--------------------------------------------------+
+|  Sidebar (220px fixe)  |  Topbar                 |
+|  ---------------------  |  ---------------------  |
+|  Logo Crownd           |  Titre page + sous-titre|
+|  Navigation            |  Actions droite         |
+|  ---------------------  |  ---------------------  |
+|  [nav items]           |                         |
+|                        |  Content area           |
+|  [spacer]              |  (scroll vertical)      |
+|                        |                         |
+|  User info             |                         |
++--------------------------------------------------+
 ```
 
 **Responsive :**
-- `< 768px` : sidebar remplacée par bottom navigation bar (4 icônes)
-- `768px–1024px` : sidebar réduite (icônes seulement, 60px)
-- `> 1024px` : sidebar complète (220px)
+- `< 768px` : sidebar remplacee par bottom navigation bar (4 icones)
+- `768px-1024px` : sidebar reduite (icones seulement, 60px)
+- `> 1024px` : sidebar complete (220px)
 
 ### 9.6 Interface Votant (Mobile-first)
 
-Structure des 4 écrans :
-1. **Page événement** : `EventHero` + stats strip + liste catégories + bottom bar CTA
-2. **Nominés** : back nav + header catégorie + grille 2×2 + bouton vote fixe en bas
-3. **Modal pack** : bottom sheet par-dessus l'écran nominés → sélecteur pack → calcul → paiement
-4. **Confirmation** : icône + récap + actions suivantes
+Structure des 4 ecrans :
+1. **Page evenement** : `EventHero` + stats strip + liste categories + bottom bar CTA
+2. **Nomines** : back nav + header categorie + grille 2x2 + bouton vote fixe en bas
+3. **Modal pack** : bottom sheet par-dessus l'ecran nomines -> selecteur pack -> calcul -> paiement
+4. **Confirmation** : icone + recap + actions suivantes
+
+### 9.7 Animations & Transitions
+
+Toutes les interactions doivent avoir des transitions fluides :
+
+```css
+/* Transitions standard */
+transition: all 0.15s ease;
+
+/* Hover cards */
+.card:hover { transform: translateY(-2px); }
+
+/* Boutons */
+.btn:hover { transform: translateY(-1px); box-shadow: ...; }
+
+/* Modales */
+.modal-enter { animation: slideUp 0.3s ease; }
+
+/* Sidebar collapse */
+.sidebar { transition: width 0.2s ease; }
+```
 
 ---
 
@@ -448,34 +650,41 @@ Structure des 4 écrans :
 
 ### Nommage
 ```
-Components   : PascalCase         → VotePackModal.tsx
-Hooks        : camelCase + use    → useEventVotes.ts
-Utilities    : camelCase          → formatFCFA.ts
-Routes       : kebab-case         → event-slug
-DB tables    : snake_case         → vote_transactions
+Components   : PascalCase         -> VotePackModal.tsx
+Hooks        : camelCase + use    -> useEventVotes.ts
+Utilities    : camelCase          -> formatFCFA.ts
+Routes       : kebab-case         -> event-slug
+Entities     : PascalCase         -> VoteTransaction
+DB columns   : camelCase          -> voteCount (MikroORM convention)
 ```
 
 ### Structure d'un composant
 ```tsx
 // 1. Imports (React, libs, composants, types, utils)
 // 2. Types / interfaces locales
-// 3. Composant (props typées)
+// 3. Composant (props typees)
 // 4. Logique (hooks, state, handlers)
 // 5. Return JSX
 // 6. Export default
 ```
 
-### Gestion des erreurs
-- Toujours utiliser des types `Result<T, E>` pour les opérations critiques (paiements, votes)
-- Les erreurs de paiement doivent être loguées ET affichées clairement à l'utilisateur
-- Ne jamais exposer des détails d'erreur techniques à l'interface publique
+### Formatage avec Biome
+- **Indentation:** TABS (configure dans biome.json)
+- **Quotes:** Double quotes obligatoires
+- Toujours executer `pnpm check` avant de commit
+- Les imports sont organises automatiquement
 
-### Formatage monétaire
+### Gestion des erreurs
+- Toujours utiliser des types `Result<T, E>` pour les operations critiques (paiements, votes)
+- Les erreurs de paiement doivent etre loguees ET affichees clairement a l'utilisateur
+- Ne jamais exposer des details d'erreur techniques a l'interface publique
+
+### Formatage monetaire
 ```typescript
 // Toujours utiliser cette fonction pour les montants FCFA
 export const formatFCFA = (amount: number): string =>
   new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA'
-// Ex : 1000 → "1 000 FCFA"
+// Ex : 1000 -> "1 000 FCFA"
 ```
 
 ### Variables d'environnement requises
@@ -492,19 +701,19 @@ BETTER_AUTH_URL=
 
 ---
 
-## 11. PRIORITÉS DE DÉVELOPPEMENT (MVP Phase 1)
+## 11. PRIORITES DE DEVELOPPEMENT (MVP Phase 1)
 
-Ordre strict d'implémentation :
+Ordre strict d'implementation :
 
-1. **Auth** — Inscription / Connexion organisateur + session Super Admin
-2. **Schéma DB** — Toutes les tables Drizzle + migrations
-3. **Wizard création événement** — Les 5 étapes + déduction crédits
-4. **Interface votant** — Les 4 écrans + votes gratuits d'abord
-5. **Paiement Mobile Money** — Intégration Fedapay + votes payants
-6. **Dashboard organisateur** — KPIs + classement temps réel + gestion catégories
-7. **Super Admin** — Gestion organisateurs + vue globale + transactions crédits
+1. **Auth** - Inscription / Connexion organisateur + session Super Admin
+2. **Schema DB** - Toutes les entities MikroORM + migrations
+3. **Wizard creation evenement** - Les 5 etapes + deduction credits
+4. **Interface votant** - Les 4 ecrans + votes gratuits d'abord
+5. **Paiement Mobile Money** - Integration Fedapay + votes payants
+6. **Dashboard organisateur** - KPIs + classement temps reel + gestion categories
+7. **Super Admin** - Gestion organisateurs + vue globale + transactions credits
 
-Ne pas commencer les fonctionnalités Phase 2 (export CSV, notifications SMS, jury, pages custom) avant que le MVP soit fonctionnel et testé.
+Ne pas commencer les fonctionnalites Phase 2 (export CSV, notifications SMS, jury, pages custom) avant que le MVP soit fonctionnel et teste.
 
 ---
 
@@ -516,28 +725,33 @@ Ne pas commencer les fonctionnalités Phase 2 (export CSV, notifications SMS, ju
 - Toujours afficher le montant exact avant que l'utilisateur confirme
 
 ### Anti-fraude
-- Rate limiting obligatoire sur `/vote` et `/auth` dès le début
+- Rate limiting obligatoire sur `/vote` et `/auth` des le debut
 - Logguer IP + user agent sur chaque vote
-- Ne pas bloquer silencieusement — informer l'utilisateur clairement
+- Ne pas bloquer silencieusement - informer l'utilisateur clairement
 
 ### Multi-tenant
-- Chaque requête organisateur **doit** filtrer par `organizerId` extrait du JWT
-- Ne jamais faire confiance à un `organizerId` venant du body de la requête
-- Valider que l'événement appartient bien à l'organisateur connecté avant toute action
+- Chaque requete organisateur **doit** filtrer par `organizerId` extrait du JWT
+- Ne jamais faire confiance a un `organizerId` venant du body de la requete
+- Valider que l'evenement appartient bien a l'organisateur connecte avant toute action
 
 ### Performance
-- Les stats en temps réel (votes dashboard) doivent passer par Redis, pas par des requêtes SQL répétées
-- Les pages votant publiques doivent être SSR pour le SEO et la performance mobile
+- Les stats en temps reel (votes dashboard) doivent passer par Redis, pas par des requetes SQL repetees
+- Les pages votant publiques doivent etre SSR pour le SEO et la performance mobile
+
+### SSR/ISR avec TanStack Start
+- Utiliser `loader` pour les donnees server-side
+- Utiliser `createServerFn` pour les mutations
+- Configurer les meta tags SEO dans chaque route publique
 
 ---
 
 ## 13. CE QUE CROWND N'EST PAS
 
-- ❌ Pas une billetterie (pas de vente de places pour la cérémonie)
-- ❌ Pas un réseau social
-- ❌ Pas un outil générique de sondage
-- ❌ Pas limité au Bénin (expansion prévue Phase 3)
+- Pas une billetterie (pas de vente de places pour la ceremonie)
+- Pas un reseau social
+- Pas un outil generique de sondage
+- Pas limite au Benin (expansion prevue Phase 3)
 
 ---
 
-*Dernière mise à jour : Février 2026 — Smarttco / Crownd v1*
+*Derniere mise a jour : Fevrier 2026 - Smarttco / Crownd v1*
