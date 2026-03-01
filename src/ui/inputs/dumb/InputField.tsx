@@ -28,9 +28,10 @@ const InputFieldDumb = ({
 	disabled,
 	prefix,
 	ref,
+	name,
 	...inputProps
 }: InputFieldProps) => {
-	const id = useId();
+	const id = name ? `${name}-input` : useId();
 
 	return (
 		<div className={cn("mt-2", className)}>

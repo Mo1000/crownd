@@ -34,9 +34,10 @@ const SelectFieldDumb = ({
 	children,
 	isRequired,
 	ref,
+	name,
 	...inputProps
 }: SelectFieldProps) => {
-	const id = useId();
+	const id = name ? `${name}-select` : useId();
 
 	return (
 		<div className={cn("mt-2", className)}>

@@ -25,9 +25,10 @@ const TextareaDumb = ({
 	className,
 	isRequired,
 	ref,
+	name,
 	...inputProps
 }: TextareaProps) => {
-	const id = useId();
+	const id = name ? `${name}-textarea` : useId();
 
 	return (
 		<div className={cn("mt-2", className)}>

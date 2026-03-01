@@ -11,17 +11,14 @@ import tsconfigPaths from "vite-tsconfig-paths";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const config = defineConfig({
-	plugins: [
-		devtools(),
-		contentCollections(),
-		tsconfigPaths({ projects: ["./tsconfig.json"] }),
-		tailwindcss(),
-		tanstackStart(),
-		viteReact(),
-	],
-	optimizeDeps: {
-		exclude: ["@mikro-orm/core", "@mikro-orm/postgresql"],
-	},
+  plugins: [
+    devtools(),
+    contentCollections(),
+    tsconfigPaths({ projects: ["./tsconfig.json"] }),
+    tailwindcss(),
+    tanstackStart(),
+    viteReact(),
+  ],
 });
 
 export default config;

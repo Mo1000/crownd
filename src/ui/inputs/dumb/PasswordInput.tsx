@@ -36,10 +36,11 @@ const PasswordInputDumb = ({
 	propsFromParent,
 	inputClassName,
 	ref,
+	name,
 	...inputProps
 }: PasswordInputProps) => {
 	const [showPassword, setShowPassword] = useState(false);
-	const id = useId();
+	const id = name ? `${name}-password-input` : useId();
 	return (
 		<div className={cn(propsFromParent?.className)}>
 			<div className={cn("mt-2", className)}>
