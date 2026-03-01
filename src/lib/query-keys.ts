@@ -1,0 +1,112 @@
+/**
+ * Centralized Query Keys for React Query
+ *
+ * Structure:
+ * - Each domain has its own key factory
+ * - Keys are hierarchical: [domain, ...params]
+ * - Use this for both queries and mutations invalidation
+ *
+ * Example:
+ * queryKeys.auth.session() => ['auth', 'session']
+ * queryKeys.events.list({ status: 'active' }) => ['events', 'list', { status: 'active' }]
+ */
+
+export const queryKeys = {
+	// Auth domain
+	auth: {
+		all: ["auth"] as const,
+		session: () => [...queryKeys.auth.all, "session"] as const,
+		user: () => [...queryKeys.auth.all, "user"] as const,
+	},
+
+	// Users domain
+	users: {
+		all: ["users"] as const,
+		lists: () => [...queryKeys.users.all, "list"] as const,
+		list: (filters?: Record<string, unknown>) =>
+			[...queryKeys.users.lists(), filters] as const,
+		details: () => [...queryKeys.users.all, "detail"] as const,
+		detail: (id: number | string) =>
+			[...queryKeys.users.details(), id] as const,
+	},
+
+	// Events domain
+	events: {
+		all: ["events"] as const,
+		lists: () => [...queryKeys.events.all, "list"] as const,
+		list: (filters?: Record<string, unknown>) =>
+			[...queryKeys.events.lists(), filters] as const,
+		details: () => [...queryKeys.events.all, "detail"] as const,
+		detail: (id: number | string) =>
+			[...queryKeys.events.details(), id] as const,
+		bySlug: (slug: string) =>
+			[...queryKeys.events.all, "slug", slug] as const,
+		stats: (id: number | string) =>
+			[...queryKeys.events.detail(id), "stats"] as const,
+	},
+
+	// Categories domain
+	categories: {
+		all: ["categories"] as const,
+		lists: () => [...queryKeys.categories.all, "list"] as const,
+		list: (eventId: number | string) =>
+			[...queryKeys.categories.lists(), eventId] as const,
+		details: () => [...queryKeys.categories.all, "detail"] as const,
+		detail: (id: number | string) =>
+			[...queryKeys.categories.details(), id] as const,
+	},
+
+	// Nominees domain
+	nominees: {
+		all: ["nominees"] as const,
+		lists: () => [...queryKeys.nominees.all, "list"] as const,
+		list: (filters?: { eventId?: number; categoryId?: number }) =>
+			[...queryKeys.nominees.lists(), filters] as const,
+		details: () => [...queryKeys.nominees.all, "detail"] as const,
+		detail: (id: number | string) =>
+			[...queryKeys.nominees.details(), id] as const,
+	},
+
+	// Votes domain
+	votes: {
+		all: ["votes"] as const,
+		lists: () => [...queryKeys.votes.all, "list"] as const,
+		list: (filters?: Record<string, unknown>) =>
+			[...queryKeys.votes.lists(), filters] as const,
+		stats: (eventId: number | string) =>
+			[...queryKeys.votes.all, "stats", eventId] as const,
+		results: (eventId: number | string) =>
+			[...queryKeys.votes.all, "results", eventId] as const,
+	},
+
+	// Credits domain
+	credits: {
+		all: ["credits"] as const,
+		balance: () => [...queryKeys.credits.all, "balance"] as const,
+		transactions: () => [...queryKeys.credits.all, "transactions"] as const,
+		transaction: (id: number | string) =>
+			[...queryKeys.credits.transactions(), id] as const,
+	},
+
+	// Jury domain
+	jury: {
+		all: ["jury"] as const,
+		lists: () => [...queryKeys.jury.all, "list"] as const,
+		list: (eventId: number | string) =>
+			[...queryKeys.jury.lists(), eventId] as const,
+	},
+} as const;
+
+/**
+ * Type-safe query key inference
+ * Use this type to ensure query keys match the factory
+ */
+export type QueryKeys = typeof queryKeys;
+
+/**
+ * Helper to invalidate related queries
+ *
+ * Example:
+ * queryClient.invalidateQueries({ queryKey: queryKeys.events.all })
+ * This will invalidate all event-related queries
+ */

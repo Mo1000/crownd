@@ -1,28 +1,78 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { authClient } from "#/lib/auth-client";
-import type { IRegisterFormValues } from "#/interfaces/auth";
+import type { ILoginFormValues, IRegisterFormValues } from "#/interfaces/auth";
 import { useNavigate } from "@tanstack/react-router";
+import { queryKeys } from "#/lib/query-keys";
 
 export const useRegister = () => {
-  const navigate = useNavigate();
-  const { mutate: register, isPending: isLoading } = useMutation({
-    mutationFn: async (data: IRegisterFormValues) => {
-      const result = await authClient.signUp.email({
-        email: data.email,
-        password: data.password,
-        name: data.name,
-      });
+	const navigate = useNavigate();
+	const queryClient = useQueryClient();
 
-      if (result.error) {
-        throw result.error;
-      }
+	const { mutate: register, isPending: isLoading } = useMutation({
+		mutationFn: async (data: IRegisterFormValues) => {
+			const result = await authClient.signUp.email({
+				email: data.email,
+				password: data.password,
+				name: data.name,
+			});
 
-      return result.data;
-    },
-    onSuccess: () => {
-      navigate({ to: "/dashboard" });
-    },
-  });
+			if (result.error) {
+				throw result.error;
+			}
 
-  return { register, isLoading };
+			return result.data;
+		},
+		onSuccess: () => {
+			// Invalidate auth-related queries
+			queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+			navigate({ to: "/dashboard" });
+		},
+	});
+
+	return { register, isLoading };
+};
+
+export const useLogin = () => {
+	const navigate = useNavigate();
+	const queryClient = useQueryClient();
+
+	const { mutate: login, isPending: isLoading } = useMutation({
+		mutationFn: async (data: ILoginFormValues) => {
+			const result = await authClient.signIn.email({
+				email: data.email,
+				password: data.password,
+			});
+
+			if (result.error) {
+				throw result.error;
+			}
+
+			return result.data;
+		},
+		onSuccess: () => {
+			// Invalidate auth-related queries
+			queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+			navigate({ to: "/dashboard" });
+		},
+	});
+
+	return { login, isLoading };
+};
+
+export const useLogout = () => {
+	const navigate = useNavigate();
+	const queryClient = useQueryClient();
+
+	const { mutate: logout, isPending: isLoading } = useMutation({
+		mutationFn: async () => {
+			await authClient.signOut();
+		},
+		onSuccess: () => {
+			// Clear all queries on logout
+			queryClient.clear();
+			navigate({ to: "/auth/login" });
+		},
+	});
+
+	return { logout, isLoading };
 };

@@ -9,43 +9,64 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## DEVELOPMENT COMMANDS
 
+**Package Manager:** This project uses **Bun** as the package manager and runtime.
+
 ### Setup
 ```bash
-pnpm install
-pnpm dlx @better-auth/cli secret  # Generate BETTER_AUTH_SECRET
+bun install
+bunx @better-auth/cli secret  # Generate BETTER_AUTH_SECRET
 ```
 
 ### Development
 ```bash
-pnpm dev              # Start dev server on port 3000
-pnpm build            # Build for production
-pnpm preview          # Preview production build
+bun dev              # Start dev server on port 3000
+bun build            # Build for production
+bun preview          # Preview production build
 ```
 
 ### Testing & Quality
 ```bash
-pnpm test             # Run tests with Vitest
-pnpm lint             # Lint with Biome
-pnpm format           # Format with Biome
-pnpm check            # Run Biome checks (lint + format)
+bun test             # Run tests with Vitest
+bun lint             # Lint with Biome
+bun format           # Format with Biome
+bun check            # Run Biome checks (lint + format)
 ```
 
 ### Deployment
 ```bash
-pnpm deploy           # Build and deploy to Cloudflare
+bun deploy           # Build and deploy to Cloudflare
 ```
 
-### UI Components
+### UI Components (shadcn/ui)
+**IMPORTANT:** Always use shadcn/ui components when available. Install components with bunx:
+
 ```bash
-pnpm dlx shadcn@latest add [component]  # Add shadcn/ui components
-# Example: pnpm dlx shadcn@latest add button
+bunx --bun shadcn@latest add [component]
+# Examples:
+bunx --bun shadcn@latest add button
+bunx --bun shadcn@latest add input
+bunx --bun shadcn@latest add card
+bunx --bun shadcn@latest add dialog
+bunx --bun shadcn@latest add dropdown-menu
+bunx --bun shadcn@latest add form
+bunx --bun shadcn@latest add table
 ```
+
+Available shadcn components to use:
+- Forms: `input`, `textarea`, `select`, `checkbox`, `radio-group`, `switch`, `slider`, `label`, `form`
+- Feedback: `alert`, `toast`, `dialog`, `alert-dialog`, `popover`, `tooltip`, `progress`, `skeleton`
+- Layout: `card`, `separator`, `tabs`, `accordion`, `collapsible`, `aspect-ratio`, `scroll-area`
+- Navigation: `dropdown-menu`, `menubar`, `navigation-menu`, `command`, `breadcrumb`, `pagination`
+- Data: `table`, `data-table`, `calendar`, `date-picker`
+- Misc: `button`, `badge`, `avatar`, `sheet`, `drawer`, `hover-card`, `context-menu`
+
+**Priority:** When building UI, check shadcn/ui first before creating custom components.
 
 ### Database (MikroORM)
 ```bash
-pnpm dlx mikro-orm migration:create   # Create new migration
-pnpm dlx mikro-orm migration:up       # Run migrations
-pnpm dlx mikro-orm schema:update      # Update schema (dev only)
+bunx mikro-orm migration:create   # Create new migration
+bunx mikro-orm migration:up       # Run migrations
+bunx mikro-orm schema:update      # Update schema (dev only)
 ```
 
 ---
@@ -261,6 +282,76 @@ import { x } from '@/lib/utils'   // Alternative
 ### TypeScript Configuration
 - `experimentalDecorators: true` (pour MikroORM)
 - `emitDecoratorMetadata: true` (pour MikroORM)
+
+### React Query (TanStack Query) - Query Keys System
+
+**IMPORTANT:** Toujours utiliser le systeme de query keys centralise dans `src/lib/query-keys.ts`
+
+**Regles strictes:**
+1. **JAMAIS** de query keys en dur dans les composants ou hooks
+2. **TOUJOURS** utiliser `queryKeys` depuis `#/lib/query-keys`
+3. **TOUJOURS** invalider les queries apres mutations avec `queryClient.invalidateQueries()`
+
+**Structure des query keys:**
+```typescript
+// Hierarchique et type-safe
+queryKeys.auth.all                    // ['auth']
+queryKeys.auth.session()              // ['auth', 'session']
+queryKeys.events.list({ status: 'active' })  // ['events', 'list', { status: 'active' }]
+queryKeys.events.detail(123)          // ['events', 'detail', 123]
+```
+
+**Pattern pour les mutations:**
+```typescript
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "#/lib/query-keys";
+
+export const useCreateEvent = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data) => { /* ... */ },
+    onSuccess: () => {
+      // Invalider TOUTES les queries d'events
+      queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
+      // OU invalider seulement les listes
+      queryClient.invalidateQueries({ queryKey: queryKeys.events.lists() });
+    },
+  });
+};
+```
+
+**Pattern pour les queries:**
+```typescript
+import { useQuery } from "@tanstack/react-query";
+import { queryKeys } from "#/lib/query-keys";
+
+export const useEvent = (id: number) => {
+  return useQuery({
+    queryKey: queryKeys.events.detail(id),
+    queryFn: async () => { /* ... */ },
+  });
+};
+```
+
+**Invalidation apres logout:**
+```typescript
+onSuccess: () => {
+  // Effacer TOUTES les queries
+  queryClient.clear();
+  navigate({ to: "/auth/login" });
+}
+```
+
+**Domaines de query keys disponibles:**
+- `auth` - Session, user
+- `users` - Liste utilisateurs, detail
+- `events` - Liste evenements, detail, stats
+- `categories` - Liste categories par event
+- `nominees` - Liste nomines par event/category
+- `votes` - Stats votes, resultats
+- `credits` - Balance, transactions
+- `jury` - Membres jury
 
 ---
 
