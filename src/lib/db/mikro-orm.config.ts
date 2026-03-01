@@ -17,6 +17,7 @@ export default defineConfig({
   allowGlobalContext: true,
   preferReadReplicas: true,
   driver: PostgreSqlDriver,
+  ensureDatabase: true,
   clientUrl: process.env.DATABASE_URL,
   entities: [
     User,
@@ -30,9 +31,16 @@ export default defineConfig({
   ],
   debug: process.env.NODE_ENV !== "production",
   migrations: {
-    path: "./migrations",
+    pathTs: "./src/lib/db/migrations",
     tableName: "mikro_orm_migrations",
     transactional: true,
+    path: "./dist/migrations",
+    glob: "!(*.d).{js,ts}",
+    disableForeignKeys: false,
+    allOrNothing: true,
+    dropTables: false,
+    safe: false,
+    emit: "ts",
   },
   extensions: [Migrator],
 });

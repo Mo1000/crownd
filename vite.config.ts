@@ -21,17 +21,6 @@ const config = defineConfig({
     tanstackStart(),
     viteReact(),
   ],
-  resolve: {
-    alias: {
-      "better-sqlite3": path.resolve(__dirname, "src/lib/stubs/db-stub.ts"),
-      mysql2: path.resolve(__dirname, "src/lib/stubs/db-stub.ts"),
-      mysql: path.resolve(__dirname, "src/lib/stubs/db-stub.ts"),
-      tedious: path.resolve(__dirname, "src/lib/stubs/db-stub.ts"),
-      "pg-query-stream": path.resolve(__dirname, "src/lib/stubs/db-stub.ts"),
-      sqlite3: path.resolve(__dirname, "src/lib/stubs/db-stub.ts"),
-      oracledb: path.resolve(__dirname, "src/lib/stubs/db-stub.ts"),
-    },
-  },
   optimizeDeps: {
     exclude: ["@mikro-orm/core", "@mikro-orm/postgresql"],
   },

@@ -1,182 +1,393 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle, Crown, Users, Zap } from "lucide-react";
+import { createServerFn } from "@tanstack/react-start";
+import {
+  ArrowRight,
+  Calendar,
+  Crown,
+  Search,
+  TrendingUp,
+  Users,
+} from "lucide-react";
+import { getEm } from "#/lib/db";
+import { Event, EventStatus } from "#/lib/db/entities";
+import { ErrorState, LoadingState, NotFoundState } from "#/components/states";
+
+// Server function to fetch active events
+const getActiveEvents = createServerFn({ method: "GET" }).handler(async () => {
+  const em = await getEm();
+  const events = await em.find(
+    Event,
+    {
+      status: { $in: [EventStatus.ACTIVE, EventStatus.CLOSED] },
+    },
+    {
+      orderBy: { votingOpenAt: "DESC" },
+      limit: 50,
+    },
+  );
+
+  console.log(events, "amos");
+
+  return events.map((event) => ({
+    id: event.id,
+    name: event.name,
+    slug: event.slug,
+    description: event.description,
+    bannerUrl: event.bannerUrl,
+    logoUrl: event.logoUrl,
+    status: event.status,
+    votingOpenAt: event.votingOpenAt.toISOString(),
+    votingCloseAt: event.votingCloseAt.toISOString(),
+    ceremonyAt: event.ceremonyAt?.toISOString(),
+  }));
+});
 
 export const Route = createFileRoute("/")({
-	component: Home,
+  component: Home,
+  loader: async () => {
+    try {
+      const events = await getActiveEvents();
+      return { events };
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
+  },
+  errorComponent: ErrorState,
+  pendingComponent: LoadingState,
+  notFoundComponent() {
+    return <NotFoundState />;
+  },
 });
 
 function Home() {
-	return (
-		<div className="min-h-screen bg-[#0A0A0A] text-[#FAFAFA]">
-			{/* Header */}
-			<header className="border-b border-[#1E1E1E]">
-				<div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-					<div className="flex items-center gap-2">
-						<Crown className="w-8 h-8 text-[#1A6BFF]" />
-						<h1 className="text-2xl font-light tracking-tight font-['Cormorant_Garamond']">
-							Crow<em className="not-italic font-semibold text-[#1A6BFF]">nd</em>
-						</h1>
-					</div>
-					<nav className="flex items-center gap-4">
-						<Link
-							to="/auth/login"
-							className="px-4 py-2 text-sm text-[#FAFAFA] hover:text-[#1A6BFF] transition-colors"
-						>
-							Se connecter
-						</Link>
-						<Link
-							to="/auth/register"
-							className="px-4 py-2 text-sm bg-[#1A6BFF] text-white rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5"
-						>
-							Commencer
-						</Link>
-					</nav>
-				</div>
-			</header>
+  const { events } = Route.useLoaderData();
 
-			{/* Hero Section */}
-			<section className="max-w-7xl mx-auto px-6 py-24 text-center">
-				<div className="inline-flex items-center gap-2 px-4 py-2 bg-[#1A6BFF]/10 border border-[#1A6BFF]/20 rounded-full text-sm text-[#1A6BFF] mb-8">
-					<Zap className="w-4 h-4" />
-					<span>Plateforme de vote pour l'Afrique de l'Ouest</span>
-				</div>
+  const getEventStatus = (event: (typeof events)[0]) => {
+    const now = new Date();
+    const openAt = new Date(event.votingOpenAt);
+    const closeAt = new Date(event.votingCloseAt);
 
-				<h2 className="text-5xl md:text-6xl font-light tracking-tight font-['Cormorant_Garamond'] mb-6">
-					Couronnez vos{" "}
-					<em className="not-italic font-semibold text-[#1A6BFF]">champions</em>
-				</h2>
+    if (now < openAt) return { label: "Bientôt", color: "amber" };
+    if (now >= openAt && now <= closeAt)
+      return { label: "En cours", color: "green" };
+    return { label: "Terminé", color: "grey" };
+  };
 
-				<p className="text-xl text-[#A8A8A8] max-w-2xl mx-auto mb-12">
-					Organisez des votes en ligne pour vos événements (awards, concours,
-					élections) avec paiement Mobile Money et résultats en temps réel.
-				</p>
+  return (
+    <div className='min-h-screen bg-[#0A0A0A] text-[#FAFAFA]'>
+      {/* Header */}
+      <header className='border-b border-[#1E1E1E] sticky top-0 bg-[#0A0A0A]/95 backdrop-blur-sm z-50'>
+        <div className='max-w-7xl mx-auto px-6 py-4 flex items-center justify-between'>
+          <div className='flex items-center gap-2'>
+            <Crown className='w-8 h-8 text-[#1A6BFF]' />
+            <h1 className="text-2xl font-light tracking-tight font-['Cormorant_Garamond']">
+              Crow
+              <em className='not-italic font-semibold text-[#1A6BFF]'>nd</em>
+            </h1>
+          </div>
+          <nav className='flex items-center gap-4'>
+            <Link
+              to='/auth/login'
+              className='px-4 py-2 text-sm text-[#FAFAFA] hover:text-[#1A6BFF] transition-colors'
+            >
+              Se connecter
+            </Link>
+            <Link
+              to='/auth/register'
+              className='px-4 py-2 text-sm bg-[#1A6BFF] text-white rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5'
+            >
+              Commencer
+            </Link>
+          </nav>
+        </div>
+      </header>
 
-				<div className="flex items-center justify-center gap-4">
-					<Link
-						to="/auth/register"
-						className="px-8 py-3 bg-[#1A6BFF] text-white font-medium rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5 inline-flex items-center gap-2"
-					>
-						Créer un événement
-						<ArrowRight className="w-4 h-4" />
-					</Link>
-					<a
-						href="#features"
-						className="px-8 py-3 border border-[#2E2E2E] text-[#FAFAFA] rounded-sm hover:bg-[#1E1E1E] transition-colors"
-					>
-						En savoir plus
-					</a>
-				</div>
+      {/* Hero Banner */}
+      <section className='bg-gradient-to-br from-[#1A6BFF]/10 via-[#0A0A0A] to-[#A855F7]/5 border-b border-[#1E1E1E]'>
+        <div className='max-w-7xl mx-auto px-6 py-16 text-center'>
+          <div className='inline-flex items-center gap-2 px-4 py-2 bg-[#1A6BFF]/10 border border-[#1A6BFF]/20 rounded-full text-sm text-[#1A6BFF] mb-6'>
+            <TrendingUp className='w-4 h-4' />
+            <span>Plateforme de vote pour l'Afrique de l'Ouest</span>
+          </div>
 
-				{/* Stats */}
-				<div className="grid grid-cols-3 gap-8 max-w-2xl mx-auto mt-16 pt-16 border-t border-[#1E1E1E]">
-					<div>
-						<div className="text-3xl font-semibold text-[#1A6BFF] mb-1">0</div>
-						<div className="text-sm text-[#6B6B6B]">Événements créés</div>
-					</div>
-					<div>
-						<div className="text-3xl font-semibold text-[#1A6BFF] mb-1">0</div>
-						<div className="text-sm text-[#6B6B6B]">Votes collectés</div>
-					</div>
-					<div>
-						<div className="text-3xl font-semibold text-[#1A6BFF] mb-1">4</div>
-						<div className="text-sm text-[#6B6B6B]">Pays couverts</div>
-					</div>
-				</div>
-			</section>
+          <h2 className="text-4xl md:text-5xl font-light tracking-tight font-['Cormorant_Garamond'] mb-4">
+            Couronnez vos{" "}
+            <em className='not-italic font-semibold text-[#1A6BFF]'>
+              champions
+            </em>
+          </h2>
 
-			{/* Features Section */}
-			<section id="features" className="max-w-7xl mx-auto px-6 py-24">
-				<div className="text-center mb-16">
-					<h3 className="text-3xl font-light tracking-tight font-['Cormorant_Garamond'] mb-4">
-						Tout ce dont vous avez besoin
-					</h3>
-					<p className="text-[#A8A8A8]">
-						Une plateforme complète pour vos événements de vote
-					</p>
-				</div>
+          <p className='text-lg text-[#A8A8A8] max-w-2xl mx-auto mb-8'>
+            Découvrez les événements de vote en cours et participez pour
+            soutenir vos favoris
+          </p>
 
-				<div className="grid md:grid-cols-3 gap-8">
-					<div className="p-6 bg-[#141414] border border-[#1E1E1E] rounded-lg">
-						<div className="w-12 h-12 bg-[#1A6BFF]/10 rounded-lg flex items-center justify-center mb-4">
-							<Crown className="w-6 h-6 text-[#1A6BFF]" />
-						</div>
-						<h4 className="text-xl font-semibold mb-2">
-							Configuration facile
-						</h4>
-						<p className="text-[#A8A8A8]">
-							Créez votre événement en 5 minutes. Ajoutez catégories et nominés,
-							configurez les votes et lancez.
-						</p>
-					</div>
+          {/* Search Bar */}
+          <div className='max-w-xl mx-auto'>
+            <div className='relative'>
+              <Search className='absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B6B6B]' />
+              <input
+                type='text'
+                placeholder='Rechercher un événement...'
+                className='w-full pl-12 pr-4 py-3 bg-[#141414] border border-[#2E2E2E] rounded-lg text-[#FAFAFA] placeholder:text-[#6B6B6B] focus:outline-none focus:border-[#1A6BFF] transition-colors'
+              />
+            </div>
+          </div>
+        </div>
+      </section>
 
-					<div className="p-6 bg-[#141414] border border-[#1E1E1E] rounded-lg">
-						<div className="w-12 h-12 bg-[#22C55E]/10 rounded-lg flex items-center justify-center mb-4">
-							<CheckCircle className="w-6 h-6 text-[#22C55E]" />
-						</div>
-						<h4 className="text-xl font-semibold mb-2">Mobile Money</h4>
-						<p className="text-[#A8A8A8]">
-							Acceptez les paiements MTN et Moov Money. Vos votants paient
-							facilement avec leur téléphone.
-						</p>
-					</div>
+      {/* Events Grid */}
+      <section className='max-w-7xl mx-auto px-6 py-16'>
+        <div className='flex items-center justify-between mb-8'>
+          <div>
+            <h3 className="text-2xl font-light tracking-tight font-['Cormorant_Garamond'] mb-2">
+              Événements de vote
+            </h3>
+            <p className='text-[#A8A8A8]'>
+              {events.length} événement{events.length > 1 ? "s" : ""} disponible
+              {events.length > 1 ? "s" : ""}
+            </p>
+          </div>
 
-					<div className="p-6 bg-[#141414] border border-[#1E1E1E] rounded-lg">
-						<div className="w-12 h-12 bg-[#A855F7]/10 rounded-lg flex items-center justify-center mb-4">
-							<Users className="w-6 h-6 text-[#A855F7]" />
-						</div>
-						<h4 className="text-xl font-semibold mb-2">Résultats en direct</h4>
-						<p className="text-[#A8A8A8]">
-							Suivez les votes en temps réel. Classement live, statistiques et
-							graphiques pour votre événement.
-						</p>
-					</div>
-				</div>
-			</section>
+          <Link
+            to='/auth/register'
+            className='px-6 py-2.5 bg-[#1A6BFF] text-white text-sm font-medium rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5 inline-flex items-center gap-2'
+          >
+            <Crown className='w-4 h-4' />
+            Créer un événement
+          </Link>
+        </div>
 
-			{/* CTA Section */}
-			<section className="max-w-7xl mx-auto px-6 py-24">
-				<div className="bg-linear-to-r from-[#1A6BFF]/10 to-[#A855F7]/10 border border-[#1A6BFF]/20 rounded-2xl p-12 text-center">
-					<h3 className="text-3xl font-light tracking-tight font-['Cormorant_Garamond'] mb-4">
-						Prêt à lancer votre événement ?
-					</h3>
-					<p className="text-[#A8A8A8] mb-8 max-w-xl mx-auto">
-						Rejoignez les organisateurs qui font confiance à Crownd pour leurs
-						awards et concours en Afrique de l'Ouest.
-					</p>
-					<Link
-						to="/auth/register"
-						className="inline-flex items-center gap-2 px-8 py-3 bg-[#1A6BFF] text-white font-medium rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5"
-					>
-						Créer mon compte gratuit
-						<ArrowRight className="w-4 h-4" />
-					</Link>
-				</div>
-			</section>
+        {events.length === 0 ? (
+          <div className='text-center py-24'>
+            <Crown className='w-16 h-16 text-[#2E2E2E] mx-auto mb-4' />
+            <p className='text-[#6B6B6B] text-lg mb-2'>
+              Aucun événement disponible pour le moment
+            </p>
+            <p className='text-[#6B6B6B] text-sm mb-6'>
+              Soyez le premier à créer un événement de vote !
+            </p>
+            <Link
+              to='/auth/register'
+              className='inline-flex items-center gap-2 px-6 py-3 bg-[#1A6BFF] text-white font-medium rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5'
+            >
+              Créer mon événement
+              <ArrowRight className='w-4 h-4' />
+            </Link>
+          </div>
+        ) : (
+          <div className='grid md:grid-cols-2 lg:grid-cols-3 gap-6'>
+            {events.map((event) => {
+              const status = getEventStatus(event);
+              return (
+                <Link
+                  key={event.id}
+                  to={`/${event.slug}`}
+                  className='group bg-[#141414] border border-[#1E1E1E] rounded-lg overflow-hidden hover:border-[#1A6BFF]/30 transition-all duration-150 hover:-translate-y-1'
+                >
+                  {/* Event Banner */}
+                  <div className='relative aspect-video bg-gradient-to-br from-[#1A6BFF]/20 to-[#A855F7]/10'>
+                    {event.bannerUrl ? (
+                      <img
+                        src={event.bannerUrl}
+                        alt={event.name}
+                        className='w-full h-full object-cover'
+                      />
+                    ) : (
+                      <div className='w-full h-full flex items-center justify-center'>
+                        <Crown className='w-12 h-12 text-[#1A6BFF]/40' />
+                      </div>
+                    )}
 
-			{/* Footer */}
-			<footer className="border-t border-[#1E1E1E] mt-24">
-				<div className="max-w-7xl mx-auto px-6 py-12">
-					<div className="flex items-center justify-between">
-						<div className="flex items-center gap-2">
-							<Crown className="w-6 h-6 text-[#1A6BFF]" />
-							<span className="text-sm text-[#6B6B6B]">
-								© 2026 Crownd by Smarttco
-							</span>
-						</div>
-						<div className="flex items-center gap-6 text-sm text-[#6B6B6B]">
-							<a href="#" className="hover:text-[#1A6BFF] transition-colors">
-								Contact
-							</a>
-							<a href="#" className="hover:text-[#1A6BFF] transition-colors">
-								Documentation
-							</a>
-							<a href="#" className="hover:text-[#1A6BFF] transition-colors">
-								Conditions
-							</a>
-						</div>
-					</div>
-				</div>
-			</footer>
-		</div>
-	);
+                    {/* Status Badge */}
+                    <div className='absolute top-3 right-3'>
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium backdrop-blur-sm ${
+                          status.color === "green"
+                            ? "bg-[#22C55E]/20 text-[#22C55E] border border-[#22C55E]/30"
+                            : status.color === "amber"
+                              ? "bg-[#F59E0B]/20 text-[#F59E0B] border border-[#F59E0B]/30"
+                              : "bg-white/10 text-[#A8A8A8] border border-white/20"
+                        }`}
+                      >
+                        <span className='w-1.5 h-1.5 rounded-full bg-current' />
+                        {status.label}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Event Info */}
+                  <div className='p-5'>
+                    <div className='flex items-start gap-3 mb-3'>
+                      {event.logoUrl && (
+                        <img
+                          src={event.logoUrl}
+                          alt=''
+                          className='w-10 h-10 rounded-lg object-cover border border-[#2E2E2E]'
+                        />
+                      )}
+                      <div className='flex-1 min-w-0'>
+                        <h4 className='font-semibold text-[#FAFAFA] mb-1 group-hover:text-[#1A6BFF] transition-colors line-clamp-1'>
+                          {event.name}
+                        </h4>
+                        {event.description && (
+                          <p className='text-sm text-[#A8A8A8] line-clamp-2'>
+                            {event.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Event Meta */}
+                    <div className='flex items-center gap-4 text-xs text-[#6B6B6B] mb-4'>
+                      <div className='flex items-center gap-1.5'>
+                        <Calendar className='w-3.5 h-3.5' />
+                        <span>
+                          {new Date(event.votingOpenAt).toLocaleDateString(
+                            "fr-FR",
+                            {
+                              day: "numeric",
+                              month: "short",
+                            },
+                          )}
+                        </span>
+                      </div>
+                      {event.ceremonyAt && (
+                        <div className='flex items-center gap-1.5'>
+                          <Users className='w-3.5 h-3.5' />
+                          <span>
+                            Cérémonie:{" "}
+                            {new Date(event.ceremonyAt).toLocaleDateString(
+                              "fr-FR",
+                              {
+                                day: "numeric",
+                                month: "short",
+                              },
+                            )}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* CTA Button */}
+                    <button
+                      type='button'
+                      className='w-full py-2.5 px-4 bg-[#1A6BFF]/10 text-[#1A6BFF] text-sm font-medium rounded-sm hover:bg-[#1A6BFF]/20 transition-colors inline-flex items-center justify-center gap-2'
+                    >
+                      Voir les nominé(e)s
+                      <ArrowRight className='w-4 h-4' />
+                    </button>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Trust Section */}
+      <section className='border-t border-[#1E1E1E] bg-[#0A0A0A]'>
+        <div className='max-w-7xl mx-auto px-6 py-16 text-center'>
+          <p className='text-sm text-[#6B6B6B] mb-8'>Ils nous font confiance</p>
+          <div className='grid grid-cols-2 md:grid-cols-4 gap-8 items-center opacity-40'>
+            {/* Placeholder for partner logos */}
+            <div className='h-12 bg-[#1E1E1E] rounded' />
+            <div className='h-12 bg-[#1E1E1E] rounded' />
+            <div className='h-12 bg-[#1E1E1E] rounded' />
+            <div className='h-12 bg-[#1E1E1E] rounded' />
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className='border-t border-[#1E1E1E]'>
+        <div className='max-w-7xl mx-auto px-6 py-12'>
+          <div className='grid md:grid-cols-4 gap-8 mb-12'>
+            {/* Crownd Info */}
+            <div className='md:col-span-2'>
+              <div className='flex items-center gap-2 mb-4'>
+                <Crown className='w-6 h-6 text-[#1A6BFF]' />
+                <span className="text-lg font-light tracking-tight font-['Cormorant_Garamond']">
+                  Crow
+                  <em className='not-italic font-semibold text-[#1A6BFF]'>
+                    nd
+                  </em>
+                </span>
+              </div>
+              <p className='text-sm text-[#6B6B6B] max-w-sm'>
+                Plateforme de vote en ligne pour vos événements, awards et
+                concours en Afrique de l'Ouest.
+              </p>
+            </div>
+
+            {/* Quick Links */}
+            <div>
+              <h4 className='font-semibold text-sm mb-4'>Liens rapides</h4>
+              <ul className='space-y-2 text-sm text-[#6B6B6B]'>
+                <li>
+                  <Link
+                    to='/auth/register'
+                    className='hover:text-[#1A6BFF] transition-colors'
+                  >
+                    Créer un événement
+                  </Link>
+                </li>
+                <li>
+                  <a
+                    href='#'
+                    className='hover:text-[#1A6BFF] transition-colors'
+                  >
+                    Documentation
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href='#'
+                    className='hover:text-[#1A6BFF] transition-colors'
+                  >
+                    Tarifs
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Contact */}
+            <div>
+              <h4 className='font-semibold text-sm mb-4'>Contact</h4>
+              <ul className='space-y-2 text-sm text-[#6B6B6B]'>
+                <li>Bénin: +229 XX XX XX XX</li>
+                <li>Togo: +228 XX XX XX XX</li>
+                <li>
+                  <a
+                    href='mailto:contact@crownd.io'
+                    className='hover:text-[#1A6BFF] transition-colors'
+                  >
+                    contact@crownd.io
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className='pt-8 border-t border-[#1E1E1E] flex flex-col md:flex-row items-center justify-between gap-4'>
+            <div className='text-sm text-[#6B6B6B]'>
+              © 2026 Crownd by Smarttco. Tous droits réservés.
+            </div>
+            <div className='flex items-center gap-6 text-sm text-[#6B6B6B]'>
+              <a href='#' className='hover:text-[#1A6BFF] transition-colors'>
+                Confidentialité
+              </a>
+              <a href='#' className='hover:text-[#1A6BFF] transition-colors'>
+                Conditions
+              </a>
+              <a href='#' className='hover:text-[#1A6BFF] transition-colors'>
+                Mentions légales
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
 }
