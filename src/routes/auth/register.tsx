@@ -1,11 +1,11 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { authClient } from "#/lib/auth-client";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema } from "#/utils/form/validator/auth.validator";
 import type { IRegisterFormValues } from "#/interfaces/auth";
 import ErrorMessageField from "#/components/ErrorMessageField";
+import { useRegister } from "#/services/hook/mutates/auth.service";
 
 export const Route = createFileRoute("/auth/register")({
   beforeLoad: async ({ context: _context }) => {
@@ -19,7 +19,6 @@ export const Route = createFileRoute("/auth/register")({
 });
 
 function RegisterPage() {
-  const navigate = useNavigate();
   const {
     register,
     handleSubmit,
@@ -34,31 +33,9 @@ function RegisterPage() {
     },
   });
 
-  const [isLoading, setIsLoading] = useState(false);
-
+  const registerMutate = useRegister();
   const onSubmit = async (data: IRegisterFormValues) => {
-    setIsLoading(true);
-
-    try {
-      const result = await authClient.signUp.email({
-        email: data.email,
-        password: data.password,
-        name: data.name,
-      });
-
-      if (result.error) {
-        setError(result.error.message || "Registration failed");
-        return;
-      }
-
-      // Redirect to dashboard after successful registration
-      await navigate({ to: "/dashboard" });
-    } catch (err) {
-      setError("An unexpected error occurred");
-      console.error(err);
-    } finally {
-      setIsLoading(false);
-    }
+    registerMutate.register(data);
   };
 
   return (
@@ -151,10 +128,12 @@ function RegisterPage() {
 
           <button
             type='submit'
-            disabled={isLoading}
+            disabled={registerMutate.isLoading}
             className='w-full py-2.5 bg-[#1A6BFF] text-white font-medium rounded-sm hover:bg-[#4D8FFF] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150 hover:-translate-y-0.5'
           >
-            {isLoading ? "Création du compte..." : "Créer mon compte"}
+            {registerMutate.isLoading
+              ? "Création du compte..."
+              : "Créer mon compte"}
           </button>
         </form>
 
