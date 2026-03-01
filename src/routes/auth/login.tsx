@@ -1,13 +1,13 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { authClient } from "#/lib/auth-client";
-import { useForm } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema } from "#/utils/form/validator/auth.validator";
 import type { ILoginFormValues } from "#/interfaces/auth";
-import ErrorMessageField from "#/components/ErrorMessageField";
 import { useLogin } from "#/services/hook/mutates/auth.service";
 import { Crown } from "lucide-react";
-import { PasswordInput } from "#/components/ui/PasswordInput";
+import InputField from "#/ui/inputs/InputField";
+import PasswordInput from "#/ui/inputs/PasswordInput";
 
 export const Route = createFileRoute("/auth/login")({
 	beforeLoad: async ({ context: _context }) => {
@@ -21,11 +21,7 @@ export const Route = createFileRoute("/auth/login")({
 });
 
 function LoginPage() {
-	const {
-		register,
-		handleSubmit,
-		formState: { errors },
-	} = useForm<ILoginFormValues>({
+	const formMethods = useForm<ILoginFormValues>({
 		resolver: zodResolver(loginSchema),
 		defaultValues: {
 			email: "",
@@ -33,6 +29,7 @@ function LoginPage() {
 		},
 	});
 
+	const { handleSubmit } = formMethods;
 	const loginMutate = useLogin();
 
 	const onSubmit = async (data: ILoginFormValues) => {
@@ -40,7 +37,7 @@ function LoginPage() {
 	};
 
 	return (
-		<div className="min-h-screen flex items-center justify-center bg-[#0A0A0A] py-12">
+		<div className="min-h-screen flex items-center justify-center bg-[#0A0A0A] py-12 px-4">
 			<div className="w-full max-w-md p-8 bg-[#141414] border border-[#1E1E1E] rounded-lg">
 				{/* Logo */}
 				<div className="mb-8 text-center">
@@ -54,58 +51,46 @@ function LoginPage() {
 				</div>
 
 				{/* Login form */}
-				<form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-					<div>
-						<label
-							htmlFor="email"
-							className="block text-sm font-medium text-[#FAFAFA] mb-1.5"
-						>
-							Email
-						</label>
-						<input
+				<FormProvider {...formMethods}>
+					<form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+						<InputField
+							name="email"
 							type="email"
-							id="email"
-							{...register("email")}
-							autoComplete="email"
-							className="w-full px-4 py-2.5 bg-[#1E1E1E] border border-[#2E2E2E] rounded-sm text-[#FAFAFA] placeholder:text-[#6B6B6B] focus:outline-none focus:border-[#1A6BFF] transition-colors"
+							label="Email"
 							placeholder="vous@exemple.com"
+							autoComplete="email"
+							isRequired
 						/>
-						<ErrorMessageField error={errors.email} />
-					</div>
 
-					<div>
-						<div className="flex items-center justify-between mb-1.5">
-							<label
-								htmlFor="password"
-								className="block text-sm font-medium text-[#FAFAFA]"
-							>
-								Mot de passe
-							</label>
-							<a
-								href="#"
-								className="text-xs text-[#1A6BFF] hover:text-[#4D8FFF] transition-colors"
-							>
-								Mot de passe oublié ?
-							</a>
+						<div>
+							<div className="flex items-center justify-between mb-2">
+								<label className="block text-sm font-medium text-[#FAFAFA]">
+									Mot de passe <span className="text-[#EF4444]">*</span>
+								</label>
+								<a
+									href="#"
+									className="text-xs text-[#1A6BFF] hover:text-[#4D8FFF] transition-colors"
+								>
+									Mot de passe oublié ?
+								</a>
+							</div>
+							<PasswordInput
+								name="password"
+								placeholder="••••••••"
+								autoComplete="current-password"
+								className="!mt-0"
+							/>
 						</div>
-						<PasswordInput
-							id="password"
-							{...register("password")}
-							autoComplete="current-password"
-							placeholder="••••••••"
-							error={!!errors.password}
-						/>
-						<ErrorMessageField error={errors.password} />
-					</div>
 
-					<button
-						type="submit"
-						disabled={loginMutate.isLoading}
-						className="w-full py-2.5 bg-[#1A6BFF] text-white font-medium rounded-sm hover:bg-[#4D8FFF] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150 hover:-translate-y-0.5 disabled:hover:translate-y-0"
-					>
-						{loginMutate.isLoading ? "Connexion..." : "Se connecter"}
-					</button>
-				</form>
+						<button
+							type="submit"
+							disabled={loginMutate.isLoading}
+							className="!mt-6 w-full py-2.5 bg-[#1A6BFF] text-white font-medium rounded-sm hover:bg-[#4D8FFF] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150 hover:-translate-y-0.5 disabled:hover:translate-y-0"
+						>
+							{loginMutate.isLoading ? "Connexion..." : "Se connecter"}
+						</button>
+					</form>
+				</FormProvider>
 
 				{/* Divider */}
 				<div className="relative my-6">

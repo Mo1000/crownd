@@ -10,6 +10,7 @@ import { seo } from "#/lib/seo";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import TanStackQueryProvider from "../integrations/tanstack-query/root-provider";
 import appCss from "../styles.css?url";
+import { ErrorState, LoadingState, NotFoundState } from "#/components/states";
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -35,29 +36,34 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      {
-        rel: "apple-touch-icon",
-        sizes: "180x180",
-        href: "/apple-touch-icon.png",
-      },
-      {
-        rel: "icon",
-        type: "image/png",
-        sizes: "32x32",
-        href: "/favicon-32x32.png",
-      },
-      {
-        rel: "icon",
-        type: "image/png",
-        sizes: "16x16",
-        href: "/favicon-16x16.png",
-      },
+      // {
+      //   rel: "apple-touch-icon",
+      //   sizes: "180x180",
+      //   href: "/apple-touch-icon.png",
+      // },
+      // {
+      //   rel: "icon",
+      //   type: "image/png",
+      //   sizes: "32x32",
+      //   href: "/favicon-32x32.png",
+      // },
+      // {
+      //   rel: "icon",
+      //   type: "image/png",
+      //   sizes: "16x16",
+      //   href: "/favicon-16x16.png",
+      // },
       { rel: "manifest", href: "/site.webmanifest", color: "#fffff" },
       { rel: "icon", href: "/favicon.ico" },
     ],
   }),
 
   shellComponent: RootDocument,
+  errorComponent: ErrorState,
+  pendingComponent: LoadingState,
+  notFoundComponent() {
+    return <NotFoundState />;
+  },
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
