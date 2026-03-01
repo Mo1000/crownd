@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 interface EmptyStateProps {
@@ -37,7 +37,9 @@ export function EmptyState({
 			<h3 className="text-xl font-semibold text-[#FAFAFA] mb-2">{title}</h3>
 
 			{/* Description */}
-			{description && <p className="text-[#A8A8A8] mb-6 max-w-md mx-auto">{description}</p>}
+			{description && (
+				<p className="text-[#A8A8A8] mb-6 max-w-md mx-auto">{description}</p>
+			)}
 
 			{/* Custom Children */}
 			{children}

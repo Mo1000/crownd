@@ -52,8 +52,6 @@ export function Spinner({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
 	};
 
 	return (
-		<Loader2
-			className={`${sizeClasses[size]} text-[#1A6BFF] animate-spin`}
-		/>
+		<Loader2 className={`${sizeClasses[size]} text-[#1A6BFF] animate-spin`} />
 	);
 }

@@ -1,5 +1,5 @@
 import { get } from "es-toolkit/compat";
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useFormContext } from "react-hook-form";
 import SelectFieldDumb, { type SelectFieldProps } from "./dumb/SelectField";
 

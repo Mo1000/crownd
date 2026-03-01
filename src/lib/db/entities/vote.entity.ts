@@ -28,7 +28,10 @@ export class Vote extends AppBaseEntity {
 	@Property({ type: "boolean", default: false })
 	isPaid: boolean = false;
 
-	@ManyToOne(() => VoteTransaction, { fieldName: "transaction_id", nullable: true })
+	@ManyToOne(() => VoteTransaction, {
+		fieldName: "transaction_id",
+		nullable: true,
+	})
 	transaction?: Rel<VoteTransaction>;
 
 	@Property({ type: "string", nullable: true })

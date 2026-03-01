@@ -20,7 +20,11 @@ export function ErrorState({
 		: "flex items-center justify-center py-16";
 
 	const errorMessage =
-		error instanceof Error ? error.message : typeof error === "string" ? error : null;
+		error instanceof Error
+			? error.message
+			: typeof error === "string"
+				? error
+				: null;
 
 	return (
 		<div className={containerClasses}>

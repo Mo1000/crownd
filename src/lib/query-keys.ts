@@ -39,8 +39,7 @@ export const queryKeys = {
 		details: () => [...queryKeys.events.all, "detail"] as const,
 		detail: (id: number | string) =>
 			[...queryKeys.events.details(), id] as const,
-		bySlug: (slug: string) =>
-			[...queryKeys.events.all, "slug", slug] as const,
+		bySlug: (slug: string) => [...queryKeys.events.all, "slug", slug] as const,
 		stats: (id: number | string) =>
 			[...queryKeys.events.detail(id), "stats"] as const,
 	},

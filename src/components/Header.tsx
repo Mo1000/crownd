@@ -1,18 +1,22 @@
 import { Link } from "@tanstack/react-router";
+import { Crown } from "lucide-react";
 import BetterAuthHeader from "../integrations/better-auth/header-user.tsx";
 import ThemeToggle from "./ThemeToggle";
 
 export default function Header() {
 	return (
-		<header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--header-bg)] px-4 backdrop-blur-lg">
+		<header className="sticky top-0 z-50 border-b border-gray-200 dark:border-[#1E1E1E] bg-white/80 dark:bg-[#0A0A0A]/80 px-4 backdrop-blur-lg">
 			<nav className="page-wrap flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:py-4">
 				<h2 className="m-0 flex-shrink-0 text-base font-semibold tracking-tight">
 					<Link
 						to="/"
-						className="inline-flex items-center gap-2 rounded-full border border-[var(--chip-line)] bg-[var(--chip-bg)] px-3 py-1.5 text-sm text-[var(--sea-ink)] no-underline shadow-[0_8px_24px_rgba(30,90,72,0.08)] sm:px-4 sm:py-2"
+						className="inline-flex items-center gap-2 rounded-full border border-gray-200 dark:border-[#2E2E2E] bg-white dark:bg-[#141414] px-3 py-1.5 text-sm text-gray-900 dark:text-[#FAFAFA] no-underline shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 sm:px-4 sm:py-2"
 					>
-						<span className="h-2 w-2 rounded-full bg-[linear-gradient(90deg,#56c6be,#7ed3bf)]" />
-						TanStack Start
+						<Crown className="w-4 h-4 text-[#1A6BFF]" />
+						<span className="font-['Cormorant_Garamond'] font-light">
+							Crow
+							<em className="not-italic font-semibold text-[#1A6BFF]">nd</em>
+						</span>
 					</Link>
 				</h2>
 
@@ -45,41 +49,41 @@ export default function Header() {
 							/>
 						</svg>
 					</a>
+					<ThemeToggle variant="circle-blur" start="top-right" showLabel />
 					<BetterAuthHeader />
-
-					<ThemeToggle />
 				</div>
 
 				<div className="order-3 flex w-full flex-wrap items-center gap-x-4 gap-y-1 pb-1 text-sm font-semibold sm:order-2 sm:w-auto sm:flex-nowrap sm:pb-0">
 					<Link
 						to="/"
-						className="nav-link"
-						activeProps={{ className: "nav-link is-active" }}
+						className="text-gray-600 dark:text-gray-400 hover:text-[#1A6BFF] dark:hover:text-[#1A6BFF] transition-colors no-underline"
+						activeProps={{
+							className:
+								"text-[#1A6BFF] dark:text-[#1A6BFF] no-underline font-semibold",
+						}}
 					>
-						Home
+						Accueil
 					</Link>
 					<Link
-						to="/blog"
-						className="nav-link"
-						activeProps={{ className: "nav-link is-active" }}
+						to="/dashboard"
+						className="text-gray-600 dark:text-gray-400 hover:text-[#1A6BFF] dark:hover:text-[#1A6BFF] transition-colors no-underline"
+						activeProps={{
+							className:
+								"text-[#1A6BFF] dark:text-[#1A6BFF] no-underline font-semibold",
+						}}
 					>
-						Blog
+						Dashboard
 					</Link>
 					<Link
 						to="/about"
-						className="nav-link"
-						activeProps={{ className: "nav-link is-active" }}
+						className="text-gray-600 dark:text-gray-400 hover:text-[#1A6BFF] dark:hover:text-[#1A6BFF] transition-colors no-underline"
+						activeProps={{
+							className:
+								"text-[#1A6BFF] dark:text-[#1A6BFF] no-underline font-semibold",
+						}}
 					>
-						About
+						À propos
 					</Link>
-					<a
-						href="https://tanstack.com/start/latest/docs/framework/react/overview"
-						className="nav-link"
-						target="_blank"
-						rel="noreferrer"
-					>
-						Docs
-					</a>
 				</div>
 			</nav>
 		</header>

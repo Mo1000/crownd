@@ -1,12 +1,12 @@
 import {
-  Collection,
-  Entity,
-  Enum,
-  ManyToOne,
-  OneToMany,
-  Property,
-  type Rel,
-  Unique,
+	Collection,
+	Entity,
+	Enum,
+	ManyToOne,
+	OneToMany,
+	Property,
+	type Rel,
+	Unique,
 } from "@mikro-orm/core";
 import { AppBaseEntity } from "./base.entity";
 import { User } from "./user.entity";

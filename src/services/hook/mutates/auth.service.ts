@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { authClient } from "#/lib/auth-client";
-import type { ILoginFormValues, IRegisterFormValues } from "#/interfaces/auth";
 import { useNavigate } from "@tanstack/react-router";
+import type { ILoginFormValues, IRegisterFormValues } from "#/interfaces/auth";
+import { authClient } from "#/lib/auth-client";
 import { queryKeys } from "#/lib/query-keys";
 
 export const useRegister = () => {
