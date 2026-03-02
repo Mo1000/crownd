@@ -96,7 +96,7 @@ function Home() {
 						</Link>
 						<Link
 							to="/auth/register"
-							className="px-4 py-2 text-sm bg-[#1A6BFF] text-white rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5"
+							className="px-4 py-2 text-sm bg-[#1A6BFF] text-white! rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5"
 						>
 							Commencer
 						</Link>
@@ -153,7 +153,7 @@ function Home() {
 
 					<Link
 						to="/auth/register"
-						className="px-6 py-2.5 bg-[#1A6BFF] text-white text-sm font-medium rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5 inline-flex items-center gap-2"
+						className="px-6 py-2.5 bg-[#1A6BFF] text-white! text-sm font-medium rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5 inline-flex items-center gap-2"
 					>
 						<Crown className="w-4 h-4" />
 						Créer un événement
@@ -171,7 +171,7 @@ function Home() {
 						</p>
 						<Link
 							to="/auth/register"
-							className="inline-flex items-center gap-2 px-6 py-3 bg-[#1A6BFF] text-white font-medium rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5"
+							className="inline-flex items-center gap-2 px-6 py-3 bg-[#1A6BFF] text-white! font-medium rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5"
 						>
 							Créer mon événement
 							<ArrowRight className="w-4 h-4" />
@@ -289,35 +289,37 @@ function Home() {
 			</section>
 
 			{/* Trust Section */}
-			<section className="border-t border-[#1E1E1E] bg-[#0A0A0A]">
+			<section className="border-t border-gray-200 dark:border-[#1E1E1E] bg-gray-50 dark:bg-[#0A0A0A]">
 				<div className="max-w-7xl mx-auto px-6 py-16 text-center">
-					<p className="text-sm text-[#6B6B6B] mb-8">Ils nous font confiance</p>
-					<div className="grid grid-cols-2 md:grid-cols-4 gap-8 items-center opacity-40">
+					<p className="text-sm font-medium text-gray-500 dark:text-[#6B6B6B] mb-8 uppercase tracking-wider">
+						Ils nous font confiance
+					</p>
+					<div className="grid grid-cols-2 md:grid-cols-4 gap-8 items-center">
 						{/* Placeholder for partner logos */}
-						<div className="h-12 bg-[#1E1E1E] rounded" />
-						<div className="h-12 bg-[#1E1E1E] rounded" />
-						<div className="h-12 bg-[#1E1E1E] rounded" />
-						<div className="h-12 bg-[#1E1E1E] rounded" />
+						<div className="h-12 bg-gray-200 dark:bg-[#1E1E1E] rounded opacity-40 hover:opacity-60 transition-opacity" />
+						<div className="h-12 bg-gray-200 dark:bg-[#1E1E1E] rounded opacity-40 hover:opacity-60 transition-opacity" />
+						<div className="h-12 bg-gray-200 dark:bg-[#1E1E1E] rounded opacity-40 hover:opacity-60 transition-opacity" />
+						<div className="h-12 bg-gray-200 dark:bg-[#1E1E1E] rounded opacity-40 hover:opacity-60 transition-opacity" />
 					</div>
 				</div>
 			</section>
 
 			{/* Footer */}
-			<footer className="border-t border-[#1E1E1E]">
+			<footer className="border-t border-gray-200 dark:border-[#1E1E1E] bg-white dark:bg-[#0A0A0A]">
 				<div className="max-w-7xl mx-auto px-6 py-12">
 					<div className="grid md:grid-cols-4 gap-8 mb-12">
 						{/* Crownd Info */}
 						<div className="md:col-span-2">
 							<div className="flex items-center gap-2 mb-4">
 								<Crown className="w-6 h-6 text-[#1A6BFF]" />
-								<span className="text-lg font-light tracking-tight font-['Cormorant_Garamond']">
+								<span className="text-lg font-light tracking-tight font-['Cormorant_Garamond'] text-gray-900 dark:text-[#FAFAFA]">
 									Crow
 									<em className="not-italic font-semibold text-[#1A6BFF]">
 										nd
 									</em>
 								</span>
 							</div>
-							<p className="text-sm text-[#6B6B6B] max-w-sm">
+							<p className="text-sm text-gray-600 dark:text-[#6B6B6B] max-w-sm">
 								Plateforme de vote en ligne pour vos événements, awards et
 								concours en Afrique de l'Ouest.
 							</p>
@@ -325,8 +327,10 @@ function Home() {
 
 						{/* Quick Links */}
 						<div>
-							<h4 className="font-semibold text-sm mb-4">Liens rapides</h4>
-							<ul className="space-y-2 text-sm text-[#6B6B6B]">
+							<h4 className="font-semibold text-sm mb-4 text-gray-900 dark:text-[#FAFAFA]">
+								Liens rapides
+							</h4>
+							<ul className="space-y-2 text-sm text-gray-600 dark:text-[#6B6B6B]">
 								<li>
 									<Link
 										to="/auth/register"
@@ -356,8 +360,10 @@ function Home() {
 
 						{/* Contact */}
 						<div>
-							<h4 className="font-semibold text-sm mb-4">Contact</h4>
-							<ul className="space-y-2 text-sm text-[#6B6B6B]">
+							<h4 className="font-semibold text-sm mb-4 text-gray-900 dark:text-[#FAFAFA]">
+								Contact
+							</h4>
+							<ul className="space-y-2 text-sm text-gray-600 dark:text-[#6B6B6B]">
 								<li>Bénin: +229 XX XX XX XX</li>
 								<li>Togo: +228 XX XX XX XX</li>
 								<li>
@@ -372,11 +378,11 @@ function Home() {
 						</div>
 					</div>
 
-					<div className="pt-8 border-t border-[#1E1E1E] flex flex-col md:flex-row items-center justify-between gap-4">
-						<div className="text-sm text-[#6B6B6B]">
+					<div className="pt-8 border-t border-gray-200 dark:border-[#1E1E1E] flex flex-col md:flex-row items-center justify-between gap-4">
+						<div className="text-sm text-gray-600 dark:text-[#6B6B6B]">
 							© 2026 Crownd by Smarttco. Tous droits réservés.
 						</div>
-						<div className="flex items-center gap-6 text-sm text-[#6B6B6B]">
+						<div className="flex items-center gap-6 text-sm text-gray-600 dark:text-[#6B6B6B]">
 							<a href="#" className="hover:text-[#1A6BFF] transition-colors">
 								Confidentialité
 							</a>
