@@ -1,17 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
+import { ErrorState, LoadingState, NotFoundState } from "#/components/states";
+import ThemeToggle from "#/components/ThemeToggle";
 import {
+  Crown,
+  TrendingUp,
+  Search,
   ArrowRight,
   Calendar,
-  Crown,
-  Search,
-  TrendingUp,
   Users,
 } from "lucide-react";
-import ThemeToggle from "#/components/ThemeToggle";
-import { ErrorState, LoadingState, NotFoundState } from "#/components/states";
+import { createServerFn } from "@tanstack/react-start";
 import { getEm } from "#/lib/db";
-import { Event, EventStatus } from "#/lib/db/entities";
+import { Event } from "#/lib/db/entities";
+import { EventStatus } from "#/enums/event.enum";
 
 // Server function to fetch active events
 const getActiveEvents = createServerFn({ method: "GET" }).handler(async () => {
@@ -75,12 +76,7 @@ function Home() {
   return (
     <div className='min-h-screen bg-white dark:bg-[#0A0A0A] text-gray-900 dark:text-[#FAFAFA]'>
       {/* Header */}
-      <header
-        onClick={() => {
-          console.log("amos");
-        }}
-        className='border-b border-gray-200 dark:border-[#1E1E1E] sticky top-0 bg-white/95 dark:bg-[#0A0A0A]/95 backdrop-blur-sm z-50'
-      >
+      <header className='border-b border-gray-200 dark:border-[#1E1E1E] sticky top-0 bg-white/95 dark:bg-[#0A0A0A]/95 backdrop-blur-sm z-50'>
         <div className='max-w-7xl mx-auto px-6 py-4 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
             <Crown className='w-8 h-8 text-[#1A6BFF]' />

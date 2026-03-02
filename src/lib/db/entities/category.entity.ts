@@ -1,54 +1,54 @@
 import {
-	Collection,
-	Entity,
-	Enum,
-	ManyToOne,
-	OneToMany,
-	Property,
-	type Rel,
+  Collection,
+  Entity,
+  Enum,
+  ManyToOne,
+  OneToMany,
+  Property,
+  type Rel,
 } from "@mikro-orm/core";
 import { AppBaseEntity } from "./base.entity";
 import { Event } from "./event.entity";
 
 export enum VoteType {
-	FREE = "free",
-	PAID = "paid",
+  FREE = "free",
+  PAID = "paid",
 }
 
 @Entity({ tableName: "categories" })
 export class Category extends AppBaseEntity {
-	@ManyToOne(() => Event, { fieldName: "event_id" })
-	event!: Rel<Event>;
+  @ManyToOne(() => Event, { fieldName: "event_id" })
+  event!: Rel<Event>;
 
-	@Property({ type: "string" })
-	name!: string;
+  @Property({ type: "string" })
+  name!: string;
 
-	@Property({ type: "text", nullable: true })
-	description?: string;
+  @Property({ type: "text", nullable: true })
+  description?: string;
 
-	@Property({ type: "string", nullable: true })
-	emoji?: string;
+  @Property({ type: "string", nullable: true })
+  emoji?: string;
 
-	@Property({ type: "boolean", default: true })
-	isActive: boolean = true;
+  @Property({ type: "boolean", default: true })
+  isActive: boolean = true;
 
-	@Property({ type: "number", default: 0 })
-	order: number = 0;
+  @Property({ type: "number", default: 0 })
+  order: number = 0;
 
-	@Enum({ type: "string", items: () => VoteType })
-	voteType: VoteType = VoteType.FREE;
+  @Enum({ type: "string", items: () => VoteType })
+  voteType: VoteType = VoteType.FREE;
 
-	@Property({ type: "number", nullable: true })
-	pricePerVote?: number;
+  @Property({ type: "number", nullable: true })
+  pricePerVote?: number;
 
-	@OneToMany("Nominee", "category")
-	nominees = new Collection<import("./nominee.entity").Nominee>(this);
+  @OneToMany("Nominee", "category")
+  nominees = new Collection<import("./nominee.entity").Nominee>(this);
 
-	@OneToMany("Vote", "category")
-	votes = new Collection<import("./vote.entity").Vote>(this);
+  @OneToMany("Vote", "category")
+  votes = new Collection<import("./vote.entity").Vote>(this);
 
-	@OneToMany("VoteTransaction", "category")
-	voteTransactions = new Collection<
-		import("./vote-transaction.entity").VoteTransaction
-	>(this);
+  @OneToMany("VoteTransaction", "category")
+  voteTransactions = new Collection<
+    import("./vote-transaction.entity").VoteTransaction
+  >(this);
 }

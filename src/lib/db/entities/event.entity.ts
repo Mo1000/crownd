@@ -1,87 +1,82 @@
 import {
-	Collection,
-	Entity,
-	Enum,
-	ManyToOne,
-	OneToMany,
-	Property,
-	type Rel,
-	Unique,
+  Collection,
+  Entity,
+  Enum,
+  ManyToOne,
+  OneToMany,
+  Property,
+  type Rel,
+  Unique,
 } from "@mikro-orm/core";
 import { AppBaseEntity } from "./base.entity";
 import { User } from "./user.entity";
-
-export enum EventStatus {
-	DRAFT = "draft",
-	ACTIVE = "active",
-	CLOSED = "closed",
-}
+import { EventStatus } from "#/enums/event.enum";
 
 @Entity({ tableName: "events" })
 export class Event extends AppBaseEntity {
-	@ManyToOne(() => User, { fieldName: "organizer_id" })
-	organizer!: Rel<User>;
+  @ManyToOne(() => User, { fieldName: "organizer_id" })
+  organizer!: Rel<User>;
 
-	@Property({ type: "string" })
-	name!: string;
+  @Property({ type: "string" })
+  name!: string;
 
-	@Property({ type: "text", nullable: true })
-	description?: string;
+  @Property({ type: "text", nullable: true })
+  description?: string;
 
-	@Property({ type: "string" })
-	@Unique()
-	slug!: string;
+  @Property({ type: "string" })
+  @Unique()
+  slug!: string;
 
-	@Property({ nullable: true, type: "string" })
-	logoUrl?: string;
+  @Property({ nullable: true, type: "string" })
+  logoUrl?: string;
 
-	@Property({ nullable: true, type: "string" })
-	bannerUrl?: string;
+  @Property({ nullable: true, type: "string" })
+  bannerUrl?: string;
 
-	@Property({ type: "json", nullable: true })
-	customColors?: Record<string, string>;
+  @Property({ type: "json", nullable: true })
+  customColors?: Record<string, string>;
 
-	@Property({ type: "date" })
-	votingOpenAt!: Date;
+  @Property({ type: "date" })
+  votingOpenAt!: Date;
 
-	@Property({ type: "date" })
-	votingCloseAt!: Date;
+  @Property({ type: "date" })
+  votingCloseAt!: Date;
 
-	@Property({ type: "Date", nullable: true })
-	ceremonyAt?: Date;
+  @Property({ type: "Date", nullable: true })
+  ceremonyAt?: Date;
 
-	@Enum({ type: "string", items: () => EventStatus })
-	status: EventStatus = EventStatus.DRAFT;
+  @Enum({ type: "string", items: () => EventStatus })
+  status: EventStatus = EventStatus.DRAFT;
 
-	@Property({ type: "boolean", default: false })
-	allowPublicResults: boolean = false;
+  @Property({ type: "boolean", default: false })
+  allowPublicResults: boolean = false;
 
-	@Property({ type: "boolean", default: false })
-	requireAccount: boolean = false;
+  @Property({ type: "boolean", default: false })
+  requireAccount: boolean = false;
 
-	@Property({ type: "boolean", default: false })
-	juryEnabled: boolean = false;
+  @Property({ type: "boolean", default: false })
+  juryEnabled: boolean = false;
 
-	@Property({ type: "number", default: 50 })
-	juryWeight: number = 50;
+  @Property({ type: "number", default: 50 })
+  juryWeight: number = 50;
 
-	@Property({ type: "number" })
-	creditsCost!: number;
+  @Property({ type: "number" })
+  creditsCost!: number;
 
-	@OneToMany("Category", "event")
-	categories = new Collection<import("./category.entity").Category>(this);
+  @OneToMany("Category", "event")
+  categories = new Collection<import("./category.entity").Category>(this);
 
-	@OneToMany("Nominee", "event")
-	nominees = new Collection<import("./nominee.entity").Nominee>(this);
+  @OneToMany("Nominee", "event")
+  nominees = new Collection<import("./nominee.entity").Nominee>(this);
 
-	@OneToMany("Vote", "event")
-	votes = new Collection<import("./vote.entity").Vote>(this);
+  @OneToMany("Vote", "event")
+  votes = new Collection<import("./vote.entity").Vote>(this);
 
-	@OneToMany("VoteTransaction", "event")
-	voteTransactions = new Collection<
-		import("./vote-transaction.entity").VoteTransaction
-	>(this);
+  @OneToMany("VoteTransaction", "event")
+  voteTransactions = new Collection<
+    import("./vote-transaction.entity").VoteTransaction
+  >(this);
 
-	@OneToMany("JuryMember", "event")
-	juryMembers = new Collection<import("./jury-member.entity").JuryMember>(this);
+  @OneToMany("JuryMember", "event")
+  juryMembers = new Collection<import("./jury-member.entity").JuryMember>(this);
 }
