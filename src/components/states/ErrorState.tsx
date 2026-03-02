@@ -1,4 +1,5 @@
 import { AlertCircle, RefreshCw } from "lucide-react";
+import { Button } from "#/ui/inputs/Button";
 
 interface ErrorStateProps {
 	title?: string;
@@ -53,14 +54,15 @@ export function ErrorState({
 
 				{/* Retry Button */}
 				{onRetry && (
-					<button
+					<Button
 						type="button"
 						onClick={onRetry}
-						className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-[#1A6BFF] text-white font-medium rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5"
+						variant="filled"
+						className="mt-6"
 					>
 						<RefreshCw className="w-4 h-4" />
 						Réessayer
-					</button>
+					</Button>
 				)}
 			</div>
 		</div>

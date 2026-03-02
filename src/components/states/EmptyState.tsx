@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { Button } from "#/ui/inputs/Button";
 
 interface EmptyStateProps {
 	icon?: LucideIcon;
@@ -56,14 +57,10 @@ export function EmptyState({
 							{action.label}
 						</Link>
 					) : (
-						<button
-							type="button"
-							onClick={action.onClick}
-							className="inline-flex items-center gap-2 px-6 py-3 bg-[#1A6BFF] text-white font-medium rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5"
-						>
+						<Button type="button" onClick={action.onClick} variant="filled">
 							{action.icon && <action.icon className="w-4 h-4" />}
 							{action.label}
-						</button>
+						</Button>
 					)}
 				</div>
 			)}

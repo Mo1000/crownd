@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Crown, Search } from "lucide-react";
+import { Button } from "#/ui/inputs/Button";
 
 interface NotFoundStateProps {
 	title?: string;
@@ -44,14 +45,14 @@ export function NotFoundState({
 				{/* Action Buttons */}
 				<div className="flex items-center justify-center gap-3">
 					{showBackButton && (
-						<button
+						<Button
 							type="button"
 							onClick={() => window.history.back()}
-							className="inline-flex items-center gap-2 px-6 py-3 border border-[#2E2E2E] text-[#FAFAFA] rounded-sm hover:bg-[#1E1E1E] transition-colors"
+							variant="outlined"
 						>
 							<ArrowLeft className="w-4 h-4" />
 							Retour
-						</button>
+						</Button>
 					)}
 
 					{showHomeButton && (

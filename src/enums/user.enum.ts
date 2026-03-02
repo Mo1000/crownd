@@ -1,4 +1,4 @@
 export enum UserRole {
-  ORGANIZER = "organizer",
-  ADMIN = "admin",
+	ORGANIZER = "organizer",
+	ADMIN = "admin",
 }

@@ -4,8 +4,8 @@ export { AppBaseEntity } from "./base.entity";
 export { Category, VoteType } from "./category.entity";
 // CreditTransaction entity and enums
 export {
-  CreditTransaction,
-  CreditTransactionType,
+	CreditTransaction,
+	CreditTransactionType,
 } from "./credit-transaction.entity";
 // Event entity and enums
 export { Event } from "./event.entity";

@@ -3,28 +3,28 @@ import { AppBaseEntity } from "./base.entity";
 import { User } from "./user.entity";
 
 export enum CreditTransactionType {
-  PURCHASE = "purchase",
-  DEDUCTION = "deduction",
-  MANUAL = "manual",
+	PURCHASE = "purchase",
+	DEDUCTION = "deduction",
+	MANUAL = "manual",
 }
 
 @Entity({ tableName: "credit_transactions" })
 export class CreditTransaction extends AppBaseEntity {
-  @ManyToOne(() => User, { fieldName: "organizer_id" })
-  organizer!: Rel<User>;
+	@ManyToOne(() => User, { fieldName: "organizer_id" })
+	organizer!: Rel<User>;
 
-  @Property({ type: "number" })
-  amount!: number;
+	@Property({ type: "number" })
+	amount!: number;
 
-  @Property({ type: "number" })
-  creditCount!: number;
+	@Property({ type: "number" })
+	creditCount!: number;
 
-  @Enum({ type: "string", items: () => CreditTransactionType })
-  type!: CreditTransactionType;
+	@Enum({ type: "string", items: () => CreditTransactionType })
+	type!: CreditTransactionType;
 
-  @Property({ type: "text", nullable: true })
-  description?: string;
+	@Property({ type: "text", nullable: true })
+	description?: string;
 
-  @Property({ type: "string", nullable: true })
-  paymentRef?: string;
+	@Property({ type: "string", nullable: true })
+	paymentRef?: string;
 }

@@ -345,3 +345,7 @@ a {
     color: var(--foreground);
   }
 }
+
+button{
+  @apply cursor-pointer;
+}

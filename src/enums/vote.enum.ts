@@ -1,10 +1,10 @@
 export enum PaymentMethod {
-  MTN = "mtn",
-  MOOV = "moov",
+	MTN = "mtn",
+	MOOV = "moov",
 }
 
 export enum PaymentStatus {
-  PENDING = "pending",
-  CONFIRMED = "confirmed",
-  FAILED = "failed",
+	PENDING = "pending",
+	CONFIRMED = "confirmed",
+	FAILED = "failed",
 }

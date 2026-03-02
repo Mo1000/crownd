@@ -1,5 +1,5 @@
 export enum EventStatus {
-  DRAFT = "draft",
-  ACTIVE = "active",
-  CLOSED = "closed",
+	DRAFT = "draft",
+	ACTIVE = "active",
+	CLOSED = "closed",
 }

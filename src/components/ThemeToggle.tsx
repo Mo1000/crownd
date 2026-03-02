@@ -6,6 +6,7 @@ import {
 	type AnimationVariant,
 	createAnimation,
 } from "#/lib/theme-animations";
+import { Button } from "#/ui/inputs/Button";
 
 type ThemeMode = "light" | "dark" | "auto";
 
@@ -159,15 +160,16 @@ export default function ThemeToggle({
 			: `Theme mode: ${mode}. Click to switch mode.`;
 
 	return (
-		<button
+		<Button
 			type="button"
 			onClick={toggleTheme}
+			variant="outlined"
 			aria-label={label}
 			title={label}
-			className="inline-flex items-center gap-2 rounded-full border border-gray-200 dark:border-[var(--chip-line)] bg-white dark:bg-[var(--chip-bg)] px-3 py-1.5 text-sm font-semibold text-gray-700 dark:text-[var(--sea-ink)] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+			className="rounded-full px-3 py-1.5 text-sm font-semibold shadow-sm"
 		>
 			{getIcon()}
 			{showLabel && <span className="hidden sm:inline">{getLabel()}</span>}
-		</button>
+		</Button>
 	);
 }

@@ -5,6 +5,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import type { ILoginFormValues } from "#/interfaces/auth";
 import { authClient } from "#/lib/auth-client";
 import { useLogin } from "#/services/hook/mutates/auth.service";
+import { Button } from "#/ui/inputs/Button";
 import InputField from "#/ui/inputs/InputField";
 import PasswordInput from "#/ui/inputs/PasswordInput";
 import { loginSchema } from "#/utils/form/validator/auth.validator";
@@ -85,13 +86,14 @@ function LoginPage() {
 							/>
 						</div>
 
-						<button
+						<Button
 							type="submit"
-							disabled={loginMutate.isLoading}
-							className="!mt-6 w-full py-2.5 bg-[#1A6BFF] text-white font-medium rounded-sm hover:bg-[#4D8FFF] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150 hover:-translate-y-0.5 disabled:hover:translate-y-0"
+							variant="filled"
+							isLoading={loginMutate.isLoading}
+							className="!mt-6 w-full"
 						>
-							{loginMutate.isLoading ? "Connexion..." : "Se connecter"}
-						</button>
+							Se connecter
+						</Button>
 					</form>
 				</FormProvider>
 

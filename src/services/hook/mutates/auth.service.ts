@@ -6,78 +6,76 @@ import { queryKeys } from "#/lib/query-keys";
 import { notify } from "#/utils/toast/toast";
 
 export const useRegister = () => {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+	const navigate = useNavigate();
+	const queryClient = useQueryClient();
 
-  const { mutate: register, isPending: isLoading } = useMutation({
-    mutationFn: async (data: IRegisterFormValues) => {
-      const result = await authClient.signUp.email({
-        email: data.email,
-        password: data.password,
-        name: data.name,
-      });
+	const { mutate: register, isPending: isLoading } = useMutation({
+		mutationFn: async (data: IRegisterFormValues) => {
+			const result = await authClient.signUp.email({
+				email: data.email,
+				password: data.password,
+				name: data.name,
+			});
 
-      if (result.error) {
-        throw result.error;
-      }
+			if (result.error) {
+				throw result.error;
+			}
 
-      return result.data;
-    },
-    onSuccess: () => {
-      // Invalidate auth-related queries
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
-      navigate({ to: "/dashboard" });
-      notify("You have been registered successfully");
-    },
-    onError: (error) => {
-      notify(error.message, { type: "error" });
-    },
-  });
+			return result.data;
+		},
+		onSuccess: () => {
+			// Invalidate auth-related queries
+			queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+			navigate({ to: "/dashboard" });
+			notify("You have been registered successfully");
+		},
+		onError: (error) => {
+			notify(error.message, { type: "error" });
+		},
+	});
 
-  return { register, isLoading };
+	return { register, isLoading };
 };
 
 export const useLogin = () => {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+	const navigate = useNavigate();
+	const queryClient = useQueryClient();
 
-  const { mutate: login, isPending: isLoading } = useMutation({
-    mutationFn: async (data: ILoginFormValues) => {
-      const result = await authClient.signIn.email({
-        email: data.email,
-        password: data.password,
-      });
+	const { mutate: login, isPending: isLoading } = useMutation({
+		mutationFn: async (data: ILoginFormValues) => {
+			const result = await authClient.signIn.email({
+				email: data.email,
+				password: data.password,
+			});
 
-      if (result.error) {
-        throw result.error;
-      }
+			if (result.error) {
+				throw result.error;
+			}
 
-      return result.data;
-    },
-    onSuccess: () => {
-      // Invalidate auth-related queries
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
-      navigate({ to: "/dashboard" });
-    },
-  });
+			return result.data;
+		},
+		onSuccess: () => {
+			// Invalidate auth-related queries
+			queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+			navigate({ to: "/dashboard" });
+		},
+	});
 
-  return { login, isLoading };
+	return { login, isLoading };
 };
 
 export const useLogout = () => {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+	const navigate = useNavigate();
+	const queryClient = useQueryClient();
 
-  const { mutate: logout, isPending: isLoading } = useMutation({
-    mutationFn: async () => {
-      await authClient.signOut();
-    },
-    onSuccess: () => {
-      // Clear all queries on logout
-      queryClient.clear();
-      navigate({ to: "/auth/login" });
-    },
-  });
-
-  return { logout, isLoading };
+	return useMutation({
+		mutationFn: async () => {
+			await authClient.signOut();
+		},
+		onSuccess: () => {
+			// Clear all queries on logout
+			queryClient.clear();
+			navigate({ to: "/auth/login" });
+		},
+	});
 };
