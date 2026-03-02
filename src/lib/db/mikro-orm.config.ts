@@ -10,6 +10,9 @@ import { Nominee } from "./entities/nominee.entity";
 import { User } from "./entities/user.entity";
 import { Vote } from "./entities/vote.entity";
 import { VoteTransaction } from "./entities/vote-transaction.entity";
+import { Account } from "./entities/account.entity";
+import { Session } from "./entities/session.entity";
+import { Jwks } from "./entities/jwks.entity";
 
 dotenv.config();
 
@@ -20,6 +23,9 @@ export default defineConfig({
   ensureDatabase: true,
   clientUrl: process.env.DATABASE_URL,
   entities: [
+    Account,
+    Session,
+    Jwks,
     User,
     Event,
     Category,

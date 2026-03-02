@@ -11,17 +11,7 @@ import { AppBaseEntity } from "./base.entity";
 import { Category } from "./category.entity";
 import { Event } from "./event.entity";
 import { Nominee } from "./nominee.entity";
-
-export enum PaymentMethod {
-  MTN = "mtn",
-  MOOV = "moov",
-}
-
-export enum PaymentStatus {
-  PENDING = "pending",
-  CONFIRMED = "confirmed",
-  FAILED = "failed",
-}
+import { PaymentMethod, PaymentStatus } from "@/enums/vote.enum";
 
 @Entity({ tableName: "vote_transactions" })
 export class VoteTransaction extends AppBaseEntity {

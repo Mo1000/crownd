@@ -18,8 +18,8 @@ export { User } from "./user.entity";
 // Vote entity
 export { Vote } from "./vote.entity";
 // VoteTransaction entity and enums
-export {
-  PaymentMethod,
-  PaymentStatus,
-  VoteTransaction,
-} from "./vote-transaction.entity";
+export { VoteTransaction } from "./vote-transaction.entity";
+
+export { Account } from "./account.entity";
+export { Session } from "./session.entity";
+export { Jwks } from "./jwks.entity";

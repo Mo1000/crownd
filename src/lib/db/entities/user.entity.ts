@@ -1,5 +1,6 @@
 import {
   Collection,
+  DateTimeType,
   Entity,
   Enum,
   OneToMany,
@@ -8,15 +9,14 @@ import {
 } from "@mikro-orm/core";
 import { AppBaseEntity } from "./base.entity";
 import { UserRole } from "#/enums/user.enum";
+import { Session } from "./session.entity";
+import { Account } from "./account.entity";
 
 @Entity({ tableName: "users" })
 export class User extends AppBaseEntity {
   @Property({ type: "string" })
   @Unique()
   email!: string;
-
-  @Property({ type: "string", hidden: true })
-  passwordHash!: string;
 
   @Property({ type: "string" })
   name!: string;
@@ -27,9 +27,6 @@ export class User extends AppBaseEntity {
   @Property({ type: "number", default: 0 })
   creditBalance: number = 0;
 
-  @Property({ type: "boolean", default: true })
-  isActive: boolean = true;
-
   @OneToMany("Event", "organizer")
   events = new Collection<import("./event.entity").Event>(this);
 
@@ -37,4 +34,22 @@ export class User extends AppBaseEntity {
   creditTransactions = new Collection<
     import("./credit-transaction.entity").CreditTransaction
   >(this);
+
+  @Property({ type: "boolean", default: false })
+  emailVerified: boolean = false;
+
+  @Property({ type: "boolean", default: false })
+  banned: boolean = false;
+
+  @Property({ nullable: true, type: "string" })
+  banReason?: string;
+
+  @Property({ type: DateTimeType, nullable: true })
+  banExpires?: Date;
+
+  @OneToMany(() => Session, (s) => s.user)
+  sessions = new Collection<Session>(this);
+
+  @OneToMany(() => Account, (a) => a.user)
+  accounts = new Collection<Account>(this);
 }
