@@ -23,17 +23,17 @@ export const auth = betterAuth({
     additionalFields: {
       role: {
         type: "string",
-        required: true,
+        required: false,
         defaultValue: "organizer",
       },
       creditBalance: {
         type: "number",
-        required: true,
+        required: false,
         defaultValue: 0,
       },
       isActive: {
         type: "boolean",
-        required: true,
+        required: false,
         defaultValue: true,
       },
     },
