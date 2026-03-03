@@ -99,9 +99,26 @@ export const Button = ({
       className={cn(
         usableClassName,
         className,
-        isLoading && "opacity-50 cursor-not-allowed animate-spin",
+        isLoading && "opacity-50 cursor-not-allowed",
       )}
     >
+      {isLoading && (
+        <svg className='mr-3 size-5 animate-spin' viewBox='0 0 24 24'>
+          <circle
+            cx='12'
+            cy='12'
+            r='10'
+            fill='none'
+            stroke='currentColor'
+            strokeWidth='4'
+            className='opacity-25'
+          />
+          <path
+            fill='currentColor'
+            d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'
+          />
+        </svg>
+      )}
       <ButtonContent
         iconLeft={iconLeft}
         iconRight={iconRight}

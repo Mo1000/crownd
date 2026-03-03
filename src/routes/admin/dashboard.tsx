@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { authClient } from "#/lib/auth-client";
 import { UserRole } from "#/enums/user.enum";
 import { Button } from "#/ui/inputs/Button";
+import ThemeToggle from "#/components/ThemeToggle";
 
 export const Route = createFileRoute("/admin/dashboard")({
 	beforeLoad: async ({ context: _context }) => {
@@ -49,6 +50,7 @@ function AdminDashboard() {
 						</span>
 					</div>
 					<div className="flex items-center gap-4">
+						<ThemeToggle variant="circle-blur" start="top-right" />
 						<div className="text-right">
 							<p className="text-sm font-medium text-gray-900 dark:text-[#FAFAFA]">
 								{user.name}
