@@ -19,6 +19,7 @@ import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as AuthedOrganizerRouteImport } from './routes/_authed/organizer'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthedOrganizerDashboardRouteImport } from './routes/_authed/organizer/dashboard'
 import { Route as AuthedAdminDashboardRouteImport } from './routes/_authed/admin/dashboard'
@@ -72,6 +73,11 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/auth/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedOrganizerRoute = AuthedOrganizerRouteImport.update({
+  id: '/organizer',
+  path: '/organizer',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -79,9 +85,9 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 } as any)
 const AuthedOrganizerDashboardRoute =
   AuthedOrganizerDashboardRouteImport.update({
-    id: '/organizer/dashboard',
-    path: '/organizer/dashboard',
-    getParentRoute: () => AuthedRoute,
+    id: '/dashboard',
+    path: '/dashboard',
+    getParentRoute: () => AuthedOrganizerRoute,
   } as any)
 const AuthedAdminDashboardRoute = AuthedAdminDashboardRouteImport.update({
   id: '/admin/dashboard',
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/account-suspended': typeof AccountSuspendedRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/organizer': typeof AuthedOrganizerRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/account-suspended': typeof AccountSuspendedRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/organizer': typeof AuthedOrganizerRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/account-suspended': typeof AccountSuspendedRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/_authed/organizer': typeof AuthedOrganizerRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/account-suspended'
     | '/rss.xml'
     | '/unauthorized'
+    | '/organizer'
     | '/auth/login'
     | '/auth/register'
     | '/blog/$slug'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/account-suspended'
     | '/rss.xml'
     | '/unauthorized'
+    | '/organizer'
     | '/auth/login'
     | '/auth/register'
     | '/blog/$slug'
@@ -170,6 +181,7 @@ export interface FileRouteTypes {
     | '/account-suspended'
     | '/rss.xml'
     | '/unauthorized'
+    | '/_authed/organizer'
     | '/auth/login'
     | '/auth/register'
     | '/blog/$slug'
@@ -265,6 +277,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/organizer': {
+      id: '/_authed/organizer'
+      path: '/organizer'
+      fullPath: '/organizer'
+      preLoaderRoute: typeof AuthedOrganizerRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -274,10 +293,10 @@ declare module '@tanstack/react-router' {
     }
     '/_authed/organizer/dashboard': {
       id: '/_authed/organizer/dashboard'
-      path: '/organizer/dashboard'
+      path: '/dashboard'
       fullPath: '/organizer/dashboard'
       preLoaderRoute: typeof AuthedOrganizerDashboardRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedOrganizerRoute
     }
     '/_authed/admin/dashboard': {
       id: '/_authed/admin/dashboard'
@@ -289,14 +308,26 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AuthedRouteChildren {
-  AuthedAdminDashboardRoute: typeof AuthedAdminDashboardRoute
+interface AuthedOrganizerRouteChildren {
   AuthedOrganizerDashboardRoute: typeof AuthedOrganizerDashboardRoute
 }
 
-const AuthedRouteChildren: AuthedRouteChildren = {
-  AuthedAdminDashboardRoute: AuthedAdminDashboardRoute,
+const AuthedOrganizerRouteChildren: AuthedOrganizerRouteChildren = {
   AuthedOrganizerDashboardRoute: AuthedOrganizerDashboardRoute,
+}
+
+const AuthedOrganizerRouteWithChildren = AuthedOrganizerRoute._addFileChildren(
+  AuthedOrganizerRouteChildren,
+)
+
+interface AuthedRouteChildren {
+  AuthedOrganizerRoute: typeof AuthedOrganizerRouteWithChildren
+  AuthedAdminDashboardRoute: typeof AuthedAdminDashboardRoute
+}
+
+const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedOrganizerRoute: AuthedOrganizerRouteWithChildren,
+  AuthedAdminDashboardRoute: AuthedAdminDashboardRoute,
 }
 
 const AuthedRouteWithChildren =
