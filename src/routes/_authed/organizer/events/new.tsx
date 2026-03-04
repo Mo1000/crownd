@@ -10,6 +10,7 @@ import { StepVoteSettings } from "#/components/organizer/wizard/StepVoteSettings
 import { StepReview } from "#/components/organizer/wizard/StepReview";
 import { newEventValidator } from "#/utils/form/validator/event.validator";
 import type { EventFormData } from "#/types/organizer";
+import { IdentificationMethodEnum, VoteTypeEnum } from "#/enums/user.enum";
 
 export const Route = createFileRoute("/_authed/organizer/events/new")({
   component: RouteComponent,
@@ -49,10 +50,10 @@ function RouteComponent() {
         nominees: [],
       },
       step4: {
-        voteType: "free",
+        voteType: VoteTypeEnum.FREE,
         pricePerVote: 100,
         requireAccount: false,
-        identificationMethod: "email",
+        identificationMethod: IdentificationMethodEnum.EMAIL,
         juryEnabled: false,
         juryWeight: 50,
         publicResults: true,

@@ -27,6 +27,7 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
   const {
     watch,
     setValue,
+    register,
     trigger,
     formState: { errors },
   } = useFormContext<EventFormData>();
@@ -58,6 +59,7 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
   // Auto-generate slug from name
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newName = e.target.value;
+    console.log(newName);
     setValue(getName("name"), newName);
     if (!slug) {
       const generatedSlug = newName
@@ -107,7 +109,7 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
 
         {/* Event name */}
         <InputField
-          name='name'
+          name={getName("name")}
           type='text'
           label="Nom de l'événement"
           placeholder='Ex: Bénin Music Awards 2026'
@@ -119,7 +121,7 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
         <div className='space-y-2'>
           <Label className='text-sm font-semibold'>Description</Label>
           <Textarea
-            name='description'
+            name={getName("description")}
             placeholder='Décrivez votre événement en quelques lignes...'
             rows={4}
             className='resize-none'
@@ -135,7 +137,7 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
           <div className='relative'>
             <MapPin className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-(--text-tertiary)' />
             <InputField
-              name='location'
+              name={getName("location")}
               type='text'
               placeholder='Ex: Cotonou, Bénin'
               className='pl-10'
@@ -155,6 +157,7 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
                 type='text'
                 placeholder='benin-music-awards-2026'
                 value={slug}
+                {...register(getName("slug"))}
                 onChange={(e) =>
                   setValue(
                     getName("slug"),
@@ -176,20 +179,24 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
         {/* Dates */}
         <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
           <InputField
-            name='votingOpenAt'
+            name={getName("votingOpenAt")}
             type='date'
             label='Ouverture des votes'
             isRequired
           />
 
           <InputField
-            name='votingCloseAt'
+            name={getName("votingCloseAt")}
             type='date'
             label='Clôture des votes'
             isRequired
           />
 
-          <InputField name='ceremonyAt' type='date' label='Date de cérémonie' />
+          <InputField
+            name={getName("ceremonyAt")}
+            type='date'
+            label='Date de cérémonie'
+          />
         </div>
       </div>
 
