@@ -6,6 +6,7 @@ export const Route = createFileRoute("/_authed/organizer/dashboard")({
   loader: async ({ context }) => {
     return { user: context.user };
   },
+
   component: OrganizerDashboard,
 });
 

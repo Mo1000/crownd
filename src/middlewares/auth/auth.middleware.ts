@@ -23,7 +23,7 @@ export const userRequiredMiddleware = createMiddleware({
   }
 
   if (user.role === UserRole.ADMIN) {
-    return redirect({ to: "/admin/dashboard" });
+    throw redirect({ to: "/admin/dashboard" });
   }
 
   if (user.role !== UserRole.ORGANIZER) {
