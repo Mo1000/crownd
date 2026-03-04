@@ -31,3 +31,21 @@ export const userRequiredMiddleware = createMiddleware({
 
   return next({ context: { user } });
 });
+
+export const addSessionToContextFromServer = createMiddleware({
+  type: "function",
+}).server(async ({ next }) => {
+  const session = await getSession();
+
+  return next({ context: { session } });
+});
+
+export const retrieveSessionFromClient = createMiddleware({
+  type: "function",
+})
+  .middleware([addSessionToContextFromServer])
+  .client(async ({ next }) => {
+    const result = await next();
+
+    return result;
+  });

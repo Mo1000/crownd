@@ -8,19 +8,19 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
-          "default": null,
-          "unsigned": true,
-          "autoincrement": true,
+          "default": "gen_random_uuid()",
+          "unsigned": false,
+          "autoincrement": false,
           "comment": null,
           "primary": true,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "version": {
           "name": "version",
@@ -72,10 +72,10 @@
         },
         "user_id": {
           "name": "user_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -84,7 +84,7 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "account_id": {
           "name": "account_id",
@@ -295,19 +295,19 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
-          "default": null,
-          "unsigned": true,
-          "autoincrement": true,
+          "default": "gen_random_uuid()",
+          "unsigned": false,
+          "autoincrement": false,
           "comment": null,
           "primary": true,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "version": {
           "name": "version",
@@ -359,10 +359,10 @@
         },
         "event_id": {
           "name": "event_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -371,7 +371,7 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "name": {
           "name": "name",
@@ -526,19 +526,19 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
-          "default": null,
-          "unsigned": true,
-          "autoincrement": true,
+          "default": "gen_random_uuid()",
+          "unsigned": false,
+          "autoincrement": false,
           "comment": null,
           "primary": true,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "version": {
           "name": "version",
@@ -590,10 +590,10 @@
         },
         "organizer_id": {
           "name": "organizer_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -602,7 +602,7 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "amount": {
           "name": "amount",
@@ -726,19 +726,19 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
-          "default": null,
-          "unsigned": true,
-          "autoincrement": true,
+          "default": "gen_random_uuid()",
+          "unsigned": false,
+          "autoincrement": false,
           "comment": null,
           "primary": true,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "version": {
           "name": "version",
@@ -790,10 +790,10 @@
         },
         "organizer_id": {
           "name": "organizer_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -802,7 +802,7 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "name": {
           "name": "name",
@@ -1096,19 +1096,19 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
-          "default": null,
-          "unsigned": true,
-          "autoincrement": true,
+          "default": "gen_random_uuid()",
+          "unsigned": false,
+          "autoincrement": false,
           "comment": null,
           "primary": true,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "version": {
           "name": "version",
@@ -1160,10 +1160,10 @@
         },
         "event_id": {
           "name": "event_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -1172,7 +1172,7 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "email": {
           "name": "email",
@@ -1260,19 +1260,19 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
-          "default": null,
-          "unsigned": true,
-          "autoincrement": true,
+          "default": "gen_random_uuid()",
+          "unsigned": false,
+          "autoincrement": false,
           "comment": null,
           "primary": true,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "version": {
           "name": "version",
@@ -1394,19 +1394,19 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
-          "default": null,
-          "unsigned": true,
-          "autoincrement": true,
+          "default": "gen_random_uuid()",
+          "unsigned": false,
+          "autoincrement": false,
           "comment": null,
           "primary": true,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "version": {
           "name": "version",
@@ -1458,10 +1458,10 @@
         },
         "category_id": {
           "name": "category_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -1470,14 +1470,14 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "event_id": {
           "name": "event_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -1486,7 +1486,7 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "name": {
           "name": "name",
@@ -1603,19 +1603,19 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
-          "default": null,
-          "unsigned": true,
-          "autoincrement": true,
+          "default": "gen_random_uuid()",
+          "unsigned": false,
+          "autoincrement": false,
           "comment": null,
           "primary": true,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "version": {
           "name": "version",
@@ -1667,10 +1667,10 @@
         },
         "user_id": {
           "name": "user_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -1679,7 +1679,7 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "token": {
           "name": "token",
@@ -1803,19 +1803,19 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
-          "default": null,
-          "unsigned": true,
-          "autoincrement": true,
+          "default": "gen_random_uuid()",
+          "unsigned": false,
+          "autoincrement": false,
           "comment": null,
           "primary": true,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "version": {
           "name": "version",
@@ -2030,19 +2030,19 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
-          "default": null,
-          "unsigned": true,
-          "autoincrement": true,
+          "default": "gen_random_uuid()",
+          "unsigned": false,
+          "autoincrement": false,
           "comment": null,
           "primary": true,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "version": {
           "name": "version",
@@ -2094,10 +2094,10 @@
         },
         "event_id": {
           "name": "event_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -2106,14 +2106,14 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "nominee_id": {
           "name": "nominee_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -2122,14 +2122,14 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "category_id": {
           "name": "category_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -2138,7 +2138,7 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "voter_email": {
           "name": "voter_email",
@@ -2371,19 +2371,19 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
-          "default": null,
-          "unsigned": true,
-          "autoincrement": true,
+          "default": "gen_random_uuid()",
+          "unsigned": false,
+          "autoincrement": false,
           "comment": null,
           "primary": true,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "version": {
           "name": "version",
@@ -2435,10 +2435,10 @@
         },
         "nominee_id": {
           "name": "nominee_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -2447,14 +2447,14 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "category_id": {
           "name": "category_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -2463,14 +2463,14 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "event_id": {
           "name": "event_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": false,
           "default": null,
           "unsigned": false,
@@ -2479,7 +2479,7 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "voter_email": {
           "name": "voter_email",
@@ -2547,10 +2547,10 @@
         },
         "transaction_id": {
           "name": "transaction_id",
-          "type": "int4",
+          "type": "uuid",
           "length": null,
-          "precision": 32,
-          "scale": 0,
+          "precision": null,
+          "scale": null,
           "nullable": true,
           "default": null,
           "unsigned": false,
@@ -2559,7 +2559,7 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "integer"
+          "mappedType": "uuid"
         },
         "ip_address": {
           "name": "ip_address",

@@ -12,7 +12,7 @@ import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import TanStackQueryProvider from "../integrations/tanstack-query/root-provider";
 import appCss from "../styles.css?url";
 import { Toaster } from "#/components/ui/sonner";
-import ky from "ky";
+import { getSessionFromServer } from "#/lib/servers/auth/auth";
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -60,24 +60,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     ],
   }),
 
-  server: {
-    handlers: {
-      // GET: async ({ request }) => {
-      //   const session = await auth.api.getSession({
-      //     headers: request.headers,
-      //   });
-      //   return new Response(
-      //     JSON.stringify({
-      //       session,
-      //     }),
-      //   );
-      // },
-    },
-  },
-
-  beforeLoad: async (data) => {
-    const res = await ky.get("/").json();
-    console.log(res, "amos");
+  beforeLoad: async () => {
+    const session = await getSessionFromServer();
+    return { session };
   },
 
   shellComponent: RootDocument,

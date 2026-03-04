@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { Crown } from "lucide-react";
 import { FormProvider, useForm } from "react-hook-form";
 import type { ILoginFormValues } from "#/interfaces/auth";
 import { authClient } from "#/lib/auth-client";
@@ -9,6 +8,7 @@ import { Button } from "#/ui/inputs/Button";
 import InputField from "#/ui/inputs/InputField";
 import PasswordInput from "#/ui/inputs/PasswordInput";
 import { loginSchema } from "#/utils/form/validator/auth.validator";
+import Logo from "#/components/ui/Logo";
 
 export const Route = createFileRoute("/auth/login")({
   beforeLoad: async ({ context: _context }) => {
@@ -42,13 +42,7 @@ function LoginPage() {
       <div className='w-full max-w-md p-8 bg-gray-50 dark:bg-[#141414] border border-gray-200 dark:border-[#1E1E1E] rounded-lg shadow-lg'>
         {/* Logo */}
         <div className='mb-8 text-center'>
-          <div className='flex items-center justify-center gap-2 mb-3'>
-            <Crown className='w-8 h-8 text-[#1A6BFF]' />
-            <h1 className="text-3xl font-light tracking-tight font-['Cormorant_Garamond'] text-gray-900 dark:text-[#FAFAFA]">
-              Crow
-              <em className='not-italic font-semibold text-[#1A6BFF]'>nd</em>
-            </h1>
-          </div>
+          <Logo />
           <p className='text-sm text-gray-600 dark:text-[#A8A8A8]'>
             Connectez-vous à votre compte
           </p>

@@ -1,7 +1,12 @@
-import { createServerFn } from "@tanstack/react-start";
-import { userRequiredMiddleware } from "#/middlewares/auth/auth.middleware";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
+import {
+  addSessionToContextFromServer,
+  userRequiredMiddleware,
+} from "#/middlewares/auth/auth.middleware";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { auth } from "@/lib/auth";
+import { redirect } from "@tanstack/react-router";
+import { Account, getEm } from "#/lib/db";
 export const getUser = createServerFn({ method: "GET" })
   .middleware([userRequiredMiddleware])
   .handler(async ({ context }) => {
@@ -17,15 +22,36 @@ export const getSession = createServerFn({ method: "GET" }).handler(
   },
 );
 
-export const ensureSession = createServerFn({ method: "GET" }).handler(
-  async () => {
-    const headers = getRequestHeaders();
-    const session = await auth.api.getSession({ headers });
+export const ensureSession = createServerOnlyFn(
+  async (data: Awaited<ReturnType<typeof getSession>>) => {
+    const session = data || (await getSession());
 
     if (!session) {
-      throw new Error("Unauthorized");
+      throw redirect({
+        to: "/auth/login",
+      });
+    }
+
+    const user = session.user;
+
+    if (!user) {
+      throw redirect({ to: "/auth/login" });
+    }
+
+    const em = await getEm();
+    const account = await em.findOne(Account, {
+      accountId: user.id,
+    });
+    if (!account?.isActive) {
+      throw redirect({ to: "/account-suspended" });
     }
 
     return session;
   },
 );
+
+export const getSessionFromServer = createServerFn({ method: "GET" })
+  .middleware([addSessionToContextFromServer])
+  .handler(async ({ context }) => {
+    return context.session;
+  });
