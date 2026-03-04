@@ -15,7 +15,7 @@ export const Route = createFileRoute("/auth/register")({
     const session = await authClient.getSession();
 
     if (session.data?.session) {
-      throw redirect({ to: "/dashboard" });
+      throw redirect({ to: "/organizer/dashboard" });
     }
   },
   component: RegisterPage,

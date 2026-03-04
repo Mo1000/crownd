@@ -1,15 +1,13 @@
-import { auth } from "#/lib/auth";
 import { redirect } from "@tanstack/react-router";
 import { createMiddleware } from "@tanstack/react-start";
 import { getEm } from "#/lib/db/";
 import { Account } from "#/lib/db/entities/account.entity";
+import { getSession } from "#/lib/servers/auth/auth";
 
 export const userRequiredMiddleware = createMiddleware({
-  type: "request",
-}).server(async ({ next, request }) => {
-  const session = await auth.api.getSession({
-    headers: request.headers,
-  });
+  type: "function",
+}).server(async ({ next }) => {
+  const session = await getSession();
 
   if (!session) {
     throw redirect({
