@@ -7,7 +7,7 @@ import { useLogin } from "#/services/hook/mutates/auth.service";
 import { Button } from "#/ui/inputs/Button";
 import InputField from "#/ui/inputs/InputField";
 import PasswordInput from "#/ui/inputs/PasswordInput";
-import { loginSchema } from "#/utils/form/validator/auth.validator";
+import { loginValidator } from "#/utils/form/validator/auth.validator";
 import Logo from "#/components/ui/Logo";
 
 export const Route = createFileRoute("/auth/login")({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/auth/login")({
 
 function LoginPage() {
   const formMethods = useForm<ILoginFormValues>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(loginValidator),
     defaultValues: {
       email: "",
       password: "",

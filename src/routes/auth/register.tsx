@@ -7,7 +7,7 @@ import { authClient } from "#/lib/auth-client";
 import { useRegister } from "#/services/hook/mutates/auth.service";
 import InputField from "#/ui/inputs/InputField";
 import PasswordInput from "#/ui/inputs/PasswordInput";
-import { registerSchema } from "#/utils/form/validator/auth.validator";
+import { registerValidator } from "#/utils/form/validator/auth.validator";
 import { Button } from "#/ui/inputs/Button";
 
 export const Route = createFileRoute("/auth/register")({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/auth/register")({
 
 function RegisterPage() {
   const formMethods = useForm<IRegisterFormValues>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(registerValidator),
     defaultValues: {
       name: "",
       email: "",

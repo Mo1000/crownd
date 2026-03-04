@@ -4,25 +4,13 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
 import { useState } from "react";
+import type {
+	WizardStepProps,
+	EventFormData,
+	CategoryFormDataFormData,
+} from "#/types/organizer";
 
-interface Category {
-	id: string;
-	name: string;
-	description: string;
-	emoji: string;
-	active: boolean;
-}
-
-interface StepCategoriesProps {
-	data: {
-		categories: Category[];
-	};
-	onUpdate: (data: { categories: Category[] }) => void;
-	onNext: () => void;
-	onBack: () => void;
-	isFirstStep: boolean;
-	isLastStep: boolean;
-}
+type StepCategoriesProps = WizardStepProps<EventFormData>;
 
 const emojiOptions = ["🎤", "🎵", "🎬", "👗", "🎨", "⚽", "🏆", "📚", "🎪", "🎸"];
 
@@ -32,7 +20,7 @@ export function StepCategories({
 	onNext,
 	onBack,
 }: StepCategoriesProps) {
-	const [categories, setCategories] = useState<Category[]>(
+	const [categories, setCategories] = useState<CategoryFormData[]>(
 		data.categories.length > 0
 			? data.categories
 			: [
@@ -46,24 +34,24 @@ export function StepCategories({
 				],
 	);
 
-	const handleAddCategory = () => {
-		const newCategory: Category = {
+	const handleAddCategoryFormData = () => {
+		const newCategoryFormData: CategoryFormData = {
 			id: crypto.randomUUID(),
 			name: "",
 			description: "",
 			emoji: emojiOptions[0],
 			active: true,
 		};
-		setCategories([...categories, newCategory]);
+		setCategories([...categories, newCategoryFormData]);
 	};
 
-	const handleRemoveCategory = (id: string) => {
+	const handleRemoveCategoryFormData = (id: string) => {
 		setCategories(categories.filter((cat) => cat.id !== id));
 	};
 
-	const handleUpdateCategory = (
+	const handleUpdateCategoryFormData = (
 		id: string,
-		field: keyof Category,
+		field: keyof CategoryFormData,
 		value: string | boolean,
 	) => {
 		setCategories(
@@ -111,7 +99,7 @@ export function StepCategories({
 									{categories.length > 1 && (
 										<button
 											type="button"
-											onClick={() => handleRemoveCategory(category.id)}
+											onClick={() => handleRemoveCategoryFormData(category.id)}
 											className="p-1.5 rounded-md hover:bg-(--hover-bg) text-(--text-tertiary) hover:text-crownd-red transition-colors"
 										>
 											<Trash2 className="w-4 h-4" />
@@ -128,7 +116,7 @@ export function StepCategories({
 												key={emoji}
 												type="button"
 												onClick={() =>
-													handleUpdateCategory(category.id, "emoji", emoji)
+													handleUpdateCategoryFormData(category.id, "emoji", emoji)
 												}
 												className={`w-10 h-10 rounded-lg text-xl flex items-center justify-center transition-all ${
 													category.emoji === emoji
@@ -152,7 +140,7 @@ export function StepCategories({
 										placeholder="Ex: Artiste Masculin de l'année"
 										value={category.name}
 										onChange={(e) =>
-											handleUpdateCategory(category.id, "name", e.target.value)
+											handleUpdateCategoryFormData(category.id, "name", e.target.value)
 										}
 										required
 									/>
@@ -165,7 +153,7 @@ export function StepCategories({
 										placeholder="Description de la catégorie (optionnel)"
 										value={category.description}
 										onChange={(e) =>
-											handleUpdateCategory(
+											handleUpdateCategoryFormData(
 												category.id,
 												"description",
 												e.target.value,
@@ -184,7 +172,7 @@ export function StepCategories({
 			{/* Add category button */}
 			<button
 				type="button"
-				onClick={handleAddCategory}
+				onClick={handleAddCategoryFormData}
 				className="w-full rounded-[10px] border-2 border-dashed border-(--border-secondary) bg-transparent p-4 flex items-center justify-center gap-2 text-sm font-semibold text-(--text-tertiary) hover:border-crownd-blue-border hover:bg-crownd-blue-dim hover:text-crownd-blue transition-all"
 			>
 				<Plus className="w-4 h-4" />

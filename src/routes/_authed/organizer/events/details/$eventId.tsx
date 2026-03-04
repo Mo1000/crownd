@@ -7,6 +7,7 @@ import { LeaderboardPanel } from "#/components/organizer/event-detail/Leaderboar
 import { SharePanel } from "#/components/organizer/event-detail/SharePanel";
 import { SettingsSummaryPanel } from "#/components/organizer/event-detail/SettingsSummaryPanel";
 import { CategoriesPanel } from "#/components/organizer/event-detail/CategoriesPanel";
+import type { LeaderboardItem, CategoryWithStats } from "#/types/organizer";
 
 export const Route = createFileRoute("/_authed/organizer/events/details/$eventId")({
 	component: RouteComponent,
@@ -42,12 +43,13 @@ const mockEvent = {
 	},
 };
 
-const mockLeaderboard = [
+const mockLeaderboard: LeaderboardItem[] = [
 	{
 		rank: 1,
 		emoji: "🎤",
 		name: "King Zaza",
 		category: "Artiste Masculin",
+		categoryId: 1,
 		votes: 2601,
 		percentage: 54,
 	},
@@ -56,6 +58,7 @@ const mockLeaderboard = [
 		emoji: "🎵",
 		name: "Afro Queen",
 		category: "Artiste Féminin",
+		categoryId: 2,
 		votes: 1248,
 		percentage: 26,
 	},
@@ -64,6 +67,7 @@ const mockLeaderboard = [
 		emoji: "🎸",
 		name: "DJ Loko",
 		category: "Artiste Masculin",
+		categoryId: 1,
 		votes: 874,
 		percentage: 18,
 	},
@@ -72,47 +76,56 @@ const mockLeaderboard = [
 		emoji: "🎼",
 		name: "Startup Cotonou",
 		category: "Jeune Entrepreneur",
+		categoryId: 4,
 		votes: 510,
 		percentage: 11,
 	},
 ];
 
-const mockCategories = [
+const mockCategories: CategoryWithStats[] = [
 	{
 		id: 1,
 		icon: "🎤",
 		name: "Artiste Masculin",
+		description: "Meilleur artiste masculin de l'année",
 		nominees: 5,
-		type: "paid" as const,
+		type: "paid",
 		votes: 2601,
 		active: true,
+		order: 0,
 	},
 	{
 		id: 2,
 		icon: "🎵",
 		name: "Artiste Féminin",
+		description: "Meilleure artiste féminine de l'année",
 		nominees: 4,
-		type: "paid" as const,
+		type: "paid",
 		votes: 1248,
 		active: true,
+		order: 1,
 	},
 	{
 		id: 3,
 		icon: "🎬",
 		name: "Réalisateur Clip",
+		description: "Meilleur réalisateur de clip vidéo",
 		nominees: 3,
-		type: "free" as const,
+		type: "free",
 		votes: 340,
 		active: true,
+		order: 2,
 	},
 	{
 		id: 4,
 		icon: "🎼",
 		name: "Jeune Entrepreneur",
+		description: "Jeune entrepreneur de l'année",
 		nominees: 4,
-		type: "free" as const,
+		type: "free",
 		votes: 510,
 		active: false,
+		order: 3,
 	},
 ];
 

@@ -6,6 +6,7 @@ import { StepCategories } from "#/components/organizer/wizard/StepCategories";
 import { StepNominees } from "#/components/organizer/wizard/StepNominees";
 import { StepVoteSettings } from "#/components/organizer/wizard/StepVoteSettings";
 import { StepReview } from "#/components/organizer/wizard/StepReview";
+import type { EventFormData } from "#/types/organizer";
 
 export const Route = createFileRoute("/_authed/organizer/events/new")({
   component: RouteComponent,
@@ -21,7 +22,7 @@ const steps = [
 
 function RouteComponent() {
   const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<EventFormData>({
     // Step 1: General info
     name: "",
     description: "",
@@ -36,10 +37,10 @@ function RouteComponent() {
     // Step 3: Nominees
     nominees: [],
     // Step 4: Vote settings
-    voteType: "free" as "free" | "paid",
+    voteType: "free",
     pricePerVote: 100,
     requireAccount: false,
-    identificationMethod: "email" as "email" | "phone" | "both",
+    identificationMethod: "email",
     juryEnabled: false,
     juryWeight: 50,
     publicResults: true,

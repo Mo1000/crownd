@@ -3,24 +3,9 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
+import type { WizardStepProps, EventFormData } from "#/types/organizer";
 
-interface StepGeneralInfoProps {
-	data: {
-		name: string;
-		description: string;
-		slug: string;
-		emoji: string;
-		votingOpenAt: string;
-		votingCloseAt: string;
-		ceremonyAt: string;
-		location: string;
-	};
-	onUpdate: (data: Partial<StepGeneralInfoProps["data"]>) => void;
-	onNext: () => void;
-	onBack: () => void;
-	isFirstStep: boolean;
-	isLastStep: boolean;
-}
+type StepGeneralInfoProps = WizardStepProps<EventFormData>;
 
 const emojiOptions = ["🎵", "🎭", "👗", "🎬", "🏆", "⚽", "🎨", "📚", "🎪", "🎸"];
 

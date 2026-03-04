@@ -3,18 +3,20 @@ import { Search, Plus } from "lucide-react";
 import { EventCard } from "#/components/organizer/EventCard";
 import { NewEventCard } from "#/components/organizer/NewEventCard";
 import { useState } from "react";
+import type { EventListItem, EventStatus } from "#/types/organizer";
 
 export const Route = createFileRoute("/_authed/organizer/events/")({
   component: RouteComponent,
 });
 
 // Mock data - will be replaced with real data from API
-const mockEvents = [
+const mockEvents: EventListItem[] = [
   {
     id: 1,
     name: "Bénin Music Awards 2026",
     emoji: "🎵",
-    status: "live" as const,
+    status: "live",
+    slug: "benin-music-awards-2026",
     categories: 5,
     nominees: 18,
     location: "Cotonou",
@@ -29,7 +31,8 @@ const mockEvents = [
     id: 2,
     name: "Festival Culturel Cotonou",
     emoji: "🎭",
-    status: "draft" as const,
+    status: "draft",
+    slug: "festival-culturel-cotonou",
     categories: 2,
     nominees: 6,
     location: "Cotonou",
@@ -44,7 +47,8 @@ const mockEvents = [
     id: 3,
     name: "Fashion Week Bénin 2025",
     emoji: "👗",
-    status: "closed" as const,
+    status: "closed",
+    slug: "fashion-week-benin-2025",
     categories: 4,
     nominees: 14,
     location: "Porto-Novo",
@@ -57,7 +61,7 @@ const mockEvents = [
   },
 ];
 
-type FilterTab = "all" | "live" | "draft" | "closed";
+type FilterTab = "all" | EventStatus;
 
 function RouteComponent() {
   const navigate = useNavigate();
