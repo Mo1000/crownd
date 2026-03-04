@@ -4,6 +4,7 @@ import {
 	SidebarFooter,
 	SidebarHeader,
 } from "#/components/ui/sidebar";
+import { cn } from "#/lib/utils";
 import { SidebarBranding } from "./SidebarBranding";
 import { SidebarNav, type NavItem } from "./SidebarNavItem";
 import { SidebarUserSection } from "./SidebarUserSection";

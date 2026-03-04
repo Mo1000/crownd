@@ -107,7 +107,7 @@ interface SidebarNavProps {
 
 export function SidebarNav({ items, className }: SidebarNavProps) {
 	const router = useRouterState();
-	const [expandedItems, setExpandedItems] = useState<string[]>(["events"]);
+	const [expandedItems, setExpandedItems] = useState<string[]>(["Événements"]);
 
 	const isActive = (path: string) => {
 		return router.location.pathname === path;
