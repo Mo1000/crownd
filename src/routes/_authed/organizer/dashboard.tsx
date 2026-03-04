@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "#/ui/inputs/Button";
 import { hasPermission } from "#/utils/auth";
-import { UserRole } from "#/enums/user.enum";
+import { UserRoleEnum } from "#/enums/user.enum";
 import { redirect } from "@tanstack/react-router";
 import { KpiGrid } from "#/components/dashboard/KpiGrid";
 import { VotesChart } from "#/components/dashboard/VotesChart";
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authed/organizer/dashboard")({
     const session = context?.session;
 
     if (session) {
-      if (!hasPermission(session.user.role ?? "", UserRole.ORGANIZER)) {
+      if (!hasPermission(session.user.role ?? "", UserRoleEnum.ORGANIZER)) {
         throw redirect({ to: "/unauthorized" });
       }
     }
@@ -182,73 +182,73 @@ function OrganizerDashboard() {
 
   return (
     <div className='max-w-7xl mx-auto px-6 py-8'>
-        {/* Credit balance banner */}
-        <div className='mb-8 p-6 bg-gray-50 dark:bg-[#141414] border border-gray-200 dark:border-[#1E1E1E] rounded-lg'>
-          <div className='flex items-center justify-between'>
-            <div>
-              <p className='text-sm text-gray-600 dark:text-[#A8A8A8] mb-1'>
-                Solde de crédits
-              </p>
-              <p className='text-3xl font-semibold text-gray-900 dark:text-[#FAFAFA]'>
-                {user.creditBalance}
-              </p>
-            </div>
-            <Button type='button' variant='filled' className='px-6 py-2.5'>
-              Recharger
-            </Button>
+      {/* Credit balance banner */}
+      <div className='mb-8 p-6 bg-gray-50 dark:bg-[#141414] border border-gray-200 dark:border-[#1E1E1E] rounded-lg'>
+        <div className='flex items-center justify-between'>
+          <div>
+            <p className='text-sm text-gray-600 dark:text-[#A8A8A8] mb-1'>
+              Solde de crédits
+            </p>
+            <p className='text-3xl font-semibold text-gray-900 dark:text-[#FAFAFA]'>
+              {user.creditBalance}
+            </p>
           </div>
-          {(user?.creditBalance ?? 0) < 15 && (
-            <div className='mt-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded text-sm text-amber-500'>
-              ⚠️ Votre solde est faible. Rechargez pour créer de nouveaux
-              événements.
-            </div>
-          )}
+          <Button type='button' variant='filled' className='px-6 py-2.5'>
+            Recharger
+          </Button>
         </div>
-
-        {/* Welcome section */}
-        <div className='mb-6'>
-          <h2 className='text-2xl font-semibold text-gray-900 dark:text-[#FAFAFA] mb-2'>
-            Bienvenue, {user.name}
-          </h2>
-          <p className='text-gray-600 dark:text-[#A8A8A8]'>
-            Gérez vos événements de vote et suivez les résultats en temps réel.
-          </p>
-        </div>
-
-        {/* KPI Grid */}
-        <div className='mb-6'>
-          <KpiGrid {...mockKpiData} />
-        </div>
-
-        {/* Two-column layout */}
-        <div className='grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6'>
-          {/* Left column (2/3) */}
-          <div className='lg:col-span-2 space-y-6'>
-            <VotesChart
-              categories={mockCategoryVotes}
-              onViewDetails={handleViewDetails}
-            />
-            <Leaderboard items={mockLeaderboard} maxRank={5} />
+        {(user?.creditBalance ?? 0) < 15 && (
+          <div className='mt-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded text-sm text-amber-500'>
+            ⚠️ Votre solde est faible. Rechargez pour créer de nouveaux
+            événements.
           </div>
+        )}
+      </div>
 
-          {/* Right column (1/3) */}
-          <div className='space-y-6'>
-            <RevenuePanel {...mockRevenueData} />
-            <CategoriesConfig
-              categories={mockCategories}
-              onToggleCategory={handleToggleCategory}
-            />
-          </div>
+      {/* Welcome section */}
+      <div className='mb-6'>
+        <h2 className='text-2xl font-semibold text-gray-900 dark:text-[#FAFAFA] mb-2'>
+          Bienvenue, {user.name}
+        </h2>
+        <p className='text-gray-600 dark:text-[#A8A8A8]'>
+          Gérez vos événements de vote et suivez les résultats en temps réel.
+        </p>
+      </div>
+
+      {/* KPI Grid */}
+      <div className='mb-6'>
+        <KpiGrid {...mockKpiData} />
+      </div>
+
+      {/* Two-column layout */}
+      <div className='grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6'>
+        {/* Left column (2/3) */}
+        <div className='lg:col-span-2 space-y-6'>
+          <VotesChart
+            categories={mockCategoryVotes}
+            onViewDetails={handleViewDetails}
+          />
+          <Leaderboard items={mockLeaderboard} maxRank={5} />
         </div>
 
-        {/* Events Table */}
-        <div className='mb-6'>
-          <EventsTable
-            events={mockEvents}
-            onViewEvent={handleViewEvent}
-            onEditEvent={handleEditEvent}
+        {/* Right column (1/3) */}
+        <div className='space-y-6'>
+          <RevenuePanel {...mockRevenueData} />
+          <CategoriesConfig
+            categories={mockCategories}
+            onToggleCategory={handleToggleCategory}
           />
         </div>
       </div>
+
+      {/* Events Table */}
+      <div className='mb-6'>
+        <EventsTable
+          events={mockEvents}
+          onViewEvent={handleViewEvent}
+          onEditEvent={handleEditEvent}
+        />
+      </div>
+    </div>
   );
 }

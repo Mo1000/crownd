@@ -1,8 +1,8 @@
 import type { Session, User } from "better-auth/types";
-import { UserRole } from "#/enums/user.enum";
+import { UserRoleEnum } from "#/enums/user.enum";
 
 export type AuthUser = User & {
-  role: UserRole;
+  role: UserRoleEnum;
   creditBalance: number;
   isActive: boolean;
 };

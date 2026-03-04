@@ -3,14 +3,14 @@ import { authClient } from "#/lib/auth-client";
 import { Button } from "#/ui/inputs/Button";
 import ThemeToggle from "#/components/ThemeToggle";
 import { hasPermission } from "#/utils/auth";
-import { UserRole } from "#/enums/user.enum";
+import { UserRoleEnum } from "#/enums/user.enum";
 
 export const Route = createFileRoute("/_authed/admin/dashboard")({
   beforeLoad: async ({ context }) => {
     const session = context?.session;
 
     if (session) {
-      if (!hasPermission(session.user.role ?? "", UserRole.ADMIN)) {
+      if (!hasPermission(session.user.role ?? "", UserRoleEnum.ADMIN)) {
         throw redirect({ to: "/unauthorized" });
       }
     }

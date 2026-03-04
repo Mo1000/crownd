@@ -1,27 +1,27 @@
-import { UserRole } from "#/enums/user.enum";
+import { UserRoleEnum } from "#/enums/user.enum";
 
-export const roles = Object.values(UserRole).reduce(
+export const roles = Object.values(UserRoleEnum).reduce(
   (acc, role) => {
     acc[role] = role;
     return acc;
   },
-  {} as Record<UserRole, UserRole | string>,
+  {} as Record<UserRoleEnum, UserRoleEnum | string>,
 );
 
 type Role = (typeof roles)[keyof typeof roles];
 
 export function hasPermission(
   userRole: Role | undefined,
-  requiredRole?: UserRole,
+  requiredRole?: UserRoleEnum,
 ): boolean {
   if (!userRole || !requiredRole) {
     return false;
   }
 
   const hierarchy = {
-    [UserRole.ORGANIZER]: 0,
-    [UserRole.ADMIN]: 1,
+    [UserRoleEnum.ORGANIZER]: 0,
+    [UserRoleEnum.ADMIN]: 1,
   };
 
-  return hierarchy[userRole as UserRole] >= hierarchy[requiredRole];
+  return hierarchy[userRole as UserRoleEnum] >= hierarchy[requiredRole];
 }

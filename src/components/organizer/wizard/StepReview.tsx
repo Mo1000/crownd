@@ -13,11 +13,13 @@ type StepReviewProps = WizardStepProps;
 
 export function StepReview({ onBack }: StepReviewProps) {
 	const { watch } = useFormContext<EventFormData>();
-	const data = watch();
+	const step1 = watch("step1");
+	const step2 = watch("step2");
+	const step4 = watch("step4");
 	// Calculate total cost (simplified)
 	const baseCost = 10;
-	const paidVotesCost = data.voteType === "paid" ? 5 : 0;
-	const juryCost = data.juryEnabled ? 3 : 0;
+	const paidVotesCost = step4.voteType === "paid" ? 5 : 0;
+	const juryCost = step4.juryEnabled ? 3 : 0;
 	const totalCost = baseCost + paidVotesCost + juryCost;
 
 	// Mock user credits
@@ -65,14 +67,14 @@ export function StepReview({ onBack }: StepReviewProps) {
 					/>
 					<div className="relative z-10 flex items-center gap-3">
 						<div className="w-12 h-12 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center text-2xl">
-							{data.emoji}
+							{step1.emoji}
 						</div>
 						<div>
 							<h3 className="font-display text-lg font-semibold text-white">
-								{data.name || "Nom de l'événement"}
+								{step1.name || "Nom de l'événement"}
 							</h3>
 							<p className="text-xs text-white/50">
-								crownd.io/{data.slug || "url"}
+								crownd.io/{step1.slug || "url"}
 							</p>
 						</div>
 					</div>
@@ -87,7 +89,7 @@ export function StepReview({ onBack }: StepReviewProps) {
 							</div>
 							<div className="flex items-center gap-2 text-sm font-medium text-(--text-primary)">
 								<Calendar className="w-4 h-4 text-crownd-blue" />
-								{formatDate(data.votingOpenAt)}
+								{formatDate(step1.votingOpenAt)}
 							</div>
 						</div>
 						<div>
@@ -96,17 +98,17 @@ export function StepReview({ onBack }: StepReviewProps) {
 							</div>
 							<div className="flex items-center gap-2 text-sm font-medium text-(--text-primary)">
 								<Calendar className="w-4 h-4 text-crownd-blue" />
-								{formatDate(data.votingCloseAt)}
+								{formatDate(step1.votingCloseAt)}
 							</div>
 						</div>
 					</div>
 
-					{data.location && (
+					{step1.location && (
 						<div>
 							<div className="text-xs text-(--text-tertiary) mb-1">Lieu</div>
 							<div className="flex items-center gap-2 text-sm font-medium text-(--text-primary)">
 								<MapPin className="w-4 h-4 text-crownd-blue" />
-								{data.location}
+								{step1.location}
 							</div>
 						</div>
 					)}
@@ -119,23 +121,23 @@ export function StepReview({ onBack }: StepReviewProps) {
 							<div className="flex items-center gap-2 text-sm">
 								<Check className="w-4 h-4 text-crownd-green" />
 								<span className="text-(--text-primary)">
-									{data.categories.length} catégorie
-									{data.categories.length > 1 ? "s" : ""}
+									{step2.categories.length} catégorie
+									{step2.categories.length > 1 ? "s" : ""}
 								</span>
 							</div>
 							<div className="flex items-center gap-2 text-sm">
 								<Check className="w-4 h-4 text-crownd-green" />
 								<span className="text-(--text-primary)">
-									Votes {data.voteType === "paid" ? "payants" : "gratuits"}
-									{data.voteType === "paid" &&
-										` (${data.pricePerVote} FCFA/vote)`}
+									Votes {step4.voteType === "paid" ? "payants" : "gratuits"}
+									{step4.voteType === "paid" &&
+										` (${step4.pricePerVote} FCFA/vote)`}
 								</span>
 							</div>
-							{data.juryEnabled && (
+							{step4.juryEnabled && (
 								<div className="flex items-center gap-2 text-sm">
 									<Check className="w-4 h-4 text-crownd-green" />
 									<span className="text-(--text-primary)">
-										Jury {data.juryWeight}% / Public {100 - data.juryWeight}%
+										Jury {step4.juryWeight}% / Public {100 - step4.juryWeight}%
 									</span>
 								</div>
 							)}
@@ -143,7 +145,7 @@ export function StepReview({ onBack }: StepReviewProps) {
 								<Check className="w-4 h-4 text-crownd-green" />
 								<span className="text-(--text-primary)">
 									Résultats{" "}
-									{data.publicResults ? "publics en temps réel" : "masqués"}
+									{step4.publicResults ? "publics en temps réel" : "masqués"}
 								</span>
 							</div>
 						</div>
@@ -167,7 +169,7 @@ export function StepReview({ onBack }: StepReviewProps) {
 							{baseCost} crédits
 						</span>
 					</div>
-					{data.voteType === "paid" && (
+					{step4.voteType === "paid" && (
 						<div className="flex items-center justify-between">
 							<span className="text-(--text-secondary)">Votes payants</span>
 							<span className="font-semibold text-(--text-primary)">
@@ -175,7 +177,7 @@ export function StepReview({ onBack }: StepReviewProps) {
 							</span>
 						</div>
 					)}
-					{data.juryEnabled && (
+					{step4.juryEnabled && (
 						<div className="flex items-center justify-between">
 							<span className="text-(--text-secondary)">Système jury</span>
 							<span className="font-semibold text-(--text-primary)">
