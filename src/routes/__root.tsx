@@ -13,6 +13,8 @@ import TanStackQueryProvider from "../integrations/tanstack-query/root-provider"
 import appCss from "../styles.css?url";
 import { Toaster } from "#/components/ui/sonner";
 import { getSessionFromServer } from "#/lib/servers/auth/auth";
+import { useEffect } from "react";
+import { useRootStore } from "#/stores/root.store";
 import { createClientOnlyFn } from "@tanstack/react-start";
 
 interface MyRouterContext {
@@ -68,9 +70,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     const session = await getSessionFromServer();
     return { session };
   },
-  // loader: async ({ context }) => {
-  //   return { session: context.session };
-  // },
+  loader: async ({ context }) => {
+    return { session: context.session };
+  },
 
   shellComponent: RootDocument,
   errorComponent: ErrorState,
@@ -81,17 +83,17 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  // const { session } = Route.useLoaderData();
+  const { session } = Route.useLoaderData();
 
-  // const updateSession = useRootStore.use.updateSession();
-  // const updateUser = useRootStore.use.updateUser();
+  const updateSession = useRootStore.use.updateSession();
+  const updateUser = useRootStore.use.updateUser();
 
-  // useEffect(() => {
-  //   if (session) {
-  //     updateSession(session?.session as any);
-  //     updateUser(session?.user as any);
-  //   }
-  // }, [session]);
+  useEffect(() => {
+    if (session) {
+      updateSession(session?.session as any);
+      updateUser(session?.user as any);
+    }
+  }, [session]);
 
   return (
     <html lang='en' suppressHydrationWarning>

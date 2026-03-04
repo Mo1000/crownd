@@ -30,7 +30,7 @@ function OrganizerDashboard() {
 
   return (
     <div className='min-h-screen bg-white dark:bg-[#0A0A0A]'>
-      <Header user={user} />
+      <Header />
       {/* Main content */}
       <main className='max-w-7xl mx-auto px-6 py-8'>
         {/* Credit balance banner */}

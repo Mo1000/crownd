@@ -1,16 +1,11 @@
 import { useLogout } from "#/services/hook/mutates/auth.service";
 import { Button } from "#/ui/inputs/Button";
 import ThemeToggle from "#/components/ThemeToggle";
+import { useRootStore } from "#/stores/root.store";
 
-interface HeaderProps {
-  user: {
-    name: string;
-    email: string;
-  };
-}
-
-export default function Header({ user }: HeaderProps) {
+export default function Header() {
   const logout = useLogout();
+  const user = useRootStore.use.user();
   return (
     <div>
       {/* Header */}
@@ -26,10 +21,10 @@ export default function Header({ user }: HeaderProps) {
             <ThemeToggle variant='circle-blur' start='top-right' />
             <div className='text-right'>
               <p className='text-sm font-medium text-gray-900 dark:text-[#FAFAFA]'>
-                {user.name}
+                {user?.name}
               </p>
               <p className='text-xs text-gray-500 dark:text-[#6B6B6B]'>
-                {user.email}
+                {user?.email}
               </p>
             </div>
             <Button
