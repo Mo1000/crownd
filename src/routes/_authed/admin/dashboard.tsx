@@ -4,7 +4,7 @@ import { UserRole } from "#/enums/user.enum";
 import { Button } from "#/ui/inputs/Button";
 import ThemeToggle from "#/components/ThemeToggle";
 
-export const Route = createFileRoute("/admin/dashboard")({
+export const Route = createFileRoute("/_authed/admin/dashboard")({
 	beforeLoad: async ({ context: _context }) => {
 		const session = await authClient.getSession();
 
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/admin/dashboard")({
 			throw redirect({
 				to: "/auth/login",
 				search: { redirect: "/admin/dashboard" },
-			});
+			})
 		}
 
 		const user = session.data?.user;
@@ -177,5 +177,5 @@ function AdminDashboard() {
 				</div>
 			</main>
 		</div>
-	);
+	)
 }

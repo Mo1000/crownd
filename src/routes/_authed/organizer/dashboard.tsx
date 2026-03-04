@@ -1,35 +1,8 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { authClient } from "#/lib/auth-client";
-import { UserRole } from "#/enums/user.enum";
+import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "#/ui/inputs/Button";
 import Header from "#/components/Header";
 
-export const Route = createFileRoute("/dashboard")({
-  beforeLoad: async ({ context: _context }) => {
-    const session = await authClient.getSession();
-
-    if (!session) {
-      throw redirect({
-        to: "/auth/login",
-        search: { redirect: "/dashboard" },
-      });
-    }
-
-    const user = session.data?.user;
-
-    if (!user) {
-      throw redirect({ to: "/auth/login" });
-    }
-    if (user.role !== UserRole.ORGANIZER) {
-      throw redirect({ to: "/" });
-    }
-
-    // if (!user.isActive) {
-    // 	throw redirect({ to: "/account-suspended" });
-    // }
-
-    return { user };
-  },
+export const Route = createFileRoute("/_authed/organizer/dashboard")({
   loader: async ({ context }) => {
     return { user: context.user };
   },
