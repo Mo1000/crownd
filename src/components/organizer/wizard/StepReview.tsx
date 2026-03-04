@@ -1,0 +1,276 @@
+import { Button } from "#/components/ui/button";
+import {
+	Calendar,
+	MapPin,
+	CreditCard,
+	Check,
+	AlertCircle,
+} from "lucide-react";
+
+interface StepReviewProps {
+	data: {
+		name: string;
+		description: string;
+		slug: string;
+		emoji: string;
+		location: string;
+		votingOpenAt: string;
+		votingCloseAt: string;
+		ceremonyAt: string;
+		categories: unknown[];
+		voteType: "free" | "paid";
+		pricePerVote: number;
+		requireAccount: boolean;
+		juryEnabled: boolean;
+		juryWeight: number;
+		publicResults: boolean;
+		totalCost: number;
+	};
+	onUpdate: (data: unknown) => void;
+	onNext: () => void;
+	onBack: () => void;
+	isFirstStep: boolean;
+	isLastStep: boolean;
+}
+
+export function StepReview({ data, onBack }: StepReviewProps) {
+	// Calculate total cost (simplified)
+	const baseCost = 10;
+	const paidVotesCost = data.voteType === "paid" ? 5 : 0;
+	const juryCost = data.juryEnabled ? 3 : 0;
+	const totalCost = baseCost + paidVotesCost + juryCost;
+
+	// Mock user credits
+	const userCredits = 50; // This would come from user data
+	const hasEnoughCredits = userCredits >= totalCost;
+
+	const formatDate = (dateString: string) => {
+		if (!dateString) return "Non définie";
+		const date = new Date(dateString);
+		return date.toLocaleDateString("fr-FR", {
+			day: "numeric",
+			month: "long",
+			year: "numeric",
+		});
+	};
+
+	return (
+		<div className="space-y-6">
+			{/* Title */}
+			<div>
+				<h2 className="text-xl font-bold text-(--text-primary) mb-1">
+					Récapitulatif
+				</h2>
+				<p className="text-sm text-(--text-secondary)">
+					Vérifiez les informations avant de créer votre événement
+				</p>
+			</div>
+
+			{/* Event preview */}
+			<div className="rounded-[10px] border border-(--border-primary) bg-(--bg-primary) overflow-hidden shadow-sm">
+				{/* Hero */}
+				<div
+					className="h-24 relative flex items-end p-4"
+					style={{
+						background:
+							"linear-gradient(135deg, #0D1117 0%, #1a2040 60%, #0d2040 100%)",
+					}}
+				>
+					<div
+						className="absolute inset-0 opacity-[0.05]"
+						style={{
+							backgroundImage:
+								"url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")",
+						}}
+					/>
+					<div className="relative z-10 flex items-center gap-3">
+						<div className="w-12 h-12 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center text-2xl">
+							{data.emoji}
+						</div>
+						<div>
+							<h3 className="font-display text-lg font-semibold text-white">
+								{data.name || "Nom de l'événement"}
+							</h3>
+							<p className="text-xs text-white/50">
+								crownd.io/{data.slug || "url"}
+							</p>
+						</div>
+					</div>
+				</div>
+
+				{/* Details */}
+				<div className="p-5 space-y-4">
+					<div className="grid grid-cols-2 gap-4">
+						<div>
+							<div className="text-xs text-(--text-tertiary) mb-1">
+								Ouverture
+							</div>
+							<div className="flex items-center gap-2 text-sm font-medium text-(--text-primary)">
+								<Calendar className="w-4 h-4 text-crownd-blue" />
+								{formatDate(data.votingOpenAt)}
+							</div>
+						</div>
+						<div>
+							<div className="text-xs text-(--text-tertiary) mb-1">
+								Clôture
+							</div>
+							<div className="flex items-center gap-2 text-sm font-medium text-(--text-primary)">
+								<Calendar className="w-4 h-4 text-crownd-blue" />
+								{formatDate(data.votingCloseAt)}
+							</div>
+						</div>
+					</div>
+
+					{data.location && (
+						<div>
+							<div className="text-xs text-(--text-tertiary) mb-1">Lieu</div>
+							<div className="flex items-center gap-2 text-sm font-medium text-(--text-primary)">
+								<MapPin className="w-4 h-4 text-crownd-blue" />
+								{data.location}
+							</div>
+						</div>
+					)}
+
+					<div className="pt-3 border-t border-(--border-primary)">
+						<div className="text-xs font-semibold text-(--text-secondary) mb-2">
+							Configuration
+						</div>
+						<div className="space-y-1.5">
+							<div className="flex items-center gap-2 text-sm">
+								<Check className="w-4 h-4 text-crownd-green" />
+								<span className="text-(--text-primary)">
+									{data.categories.length} catégorie
+									{data.categories.length > 1 ? "s" : ""}
+								</span>
+							</div>
+							<div className="flex items-center gap-2 text-sm">
+								<Check className="w-4 h-4 text-crownd-green" />
+								<span className="text-(--text-primary)">
+									Votes {data.voteType === "paid" ? "payants" : "gratuits"}
+									{data.voteType === "paid" &&
+										` (${data.pricePerVote} FCFA/vote)`}
+								</span>
+							</div>
+							{data.juryEnabled && (
+								<div className="flex items-center gap-2 text-sm">
+									<Check className="w-4 h-4 text-crownd-green" />
+									<span className="text-(--text-primary)">
+										Jury {data.juryWeight}% / Public {100 - data.juryWeight}%
+									</span>
+								</div>
+							)}
+							<div className="flex items-center gap-2 text-sm">
+								<Check className="w-4 h-4 text-crownd-green" />
+								<span className="text-(--text-primary)">
+									Résultats{" "}
+									{data.publicResults ? "publics en temps réel" : "masqués"}
+								</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			{/* Cost breakdown */}
+			<div className="rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-5 space-y-3 shadow-sm">
+				<div className="flex items-center gap-2 text-sm font-semibold text-(--text-primary) mb-2">
+					<CreditCard className="w-4 h-4 text-crownd-blue" />
+					Coût en crédits
+				</div>
+
+				<div className="space-y-2 text-sm">
+					<div className="flex items-center justify-between">
+						<span className="text-(--text-secondary)">
+							Création de l'événement
+						</span>
+						<span className="font-semibold text-(--text-primary)">
+							{baseCost} crédits
+						</span>
+					</div>
+					{data.voteType === "paid" && (
+						<div className="flex items-center justify-between">
+							<span className="text-(--text-secondary)">Votes payants</span>
+							<span className="font-semibold text-(--text-primary)">
+								+{paidVotesCost} crédits
+							</span>
+						</div>
+					)}
+					{data.juryEnabled && (
+						<div className="flex items-center justify-between">
+							<span className="text-(--text-secondary)">Système jury</span>
+							<span className="font-semibold text-(--text-primary)">
+								+{juryCost} crédits
+							</span>
+						</div>
+					)}
+
+					<div className="pt-2 border-t border-(--border-primary) flex items-center justify-between">
+						<span className="font-bold text-(--text-primary)">
+							Total requis
+						</span>
+						<span className="text-xl font-extrabold text-crownd-blue">
+							{totalCost} crédits
+						</span>
+					</div>
+
+					<div className="flex items-center justify-between text-xs">
+						<span className="text-(--text-tertiary)">Votre solde</span>
+						<span
+							className={`font-semibold ${
+								hasEnoughCredits ? "text-crownd-green" : "text-crownd-red"
+							}`}
+						>
+							{userCredits} crédits
+						</span>
+					</div>
+				</div>
+			</div>
+
+			{/* Warning if not enough credits */}
+			{!hasEnoughCredits && (
+				<div className="rounded-lg border border-crownd-red/20 bg-crownd-red-dim p-4 flex items-start gap-3">
+					<AlertCircle className="w-5 h-5 text-crownd-red flex-shrink-0 mt-0.5" />
+					<div>
+						<div className="text-sm font-semibold text-crownd-red mb-1">
+							Crédits insuffisants
+						</div>
+						<p className="text-xs text-(--text-secondary)">
+							Vous avez besoin de {totalCost - userCredits} crédits
+							supplémentaires pour créer cet événement.
+						</p>
+					</div>
+				</div>
+			)}
+
+			{/* Actions */}
+			<div className="flex items-center justify-between pt-4">
+				<Button
+					type="button"
+					onClick={onBack}
+					variant="outline"
+					className="font-semibold"
+				>
+					← Retour
+				</Button>
+				<div className="flex gap-3">
+					{!hasEnoughCredits && (
+						<Button
+							type="button"
+							variant="outline"
+							className="font-semibold border-crownd-blue text-crownd-blue hover:bg-crownd-blue-dim"
+						>
+							Recharger des crédits
+						</Button>
+					)}
+					<Button
+						type="button"
+						disabled={!hasEnoughCredits}
+						className="bg-crownd-blue hover:bg-crownd-blue-light text-white font-semibold px-8"
+					>
+						{hasEnoughCredits ? "Créer l'événement" : "Crédits insuffisants"}
+					</Button>
+				</div>
+			</div>
+		</div>
+	);
+}

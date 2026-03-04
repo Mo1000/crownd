@@ -22,11 +22,11 @@ import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthedOrganizerRouteImport } from './routes/_authed/organizer'
 import { Route as AuthedOrganizerIndexRouteImport } from './routes/_authed/organizer/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as AuthedOrganizerEventsRouteImport } from './routes/_authed/organizer/events'
 import { Route as AuthedOrganizerDashboardRouteImport } from './routes/_authed/organizer/dashboard'
 import { Route as AuthedAdminDashboardRouteImport } from './routes/_authed/admin/dashboard'
+import { Route as AuthedOrganizerEventsIndexRouteImport } from './routes/_authed/organizer/events/index'
 import { Route as AuthedOrganizerEventsNewRouteImport } from './routes/_authed/organizer/events/new'
-import { Route as AuthedOrganizerEventsEventIdRouteImport } from './routes/_authed/organizer/events/$eventId'
+import { Route as AuthedOrganizerEventsDetailsEventIdRouteImport } from './routes/_authed/organizer/events/details/$eventId'
 
 const UnauthorizedRoute = UnauthorizedRouteImport.update({
   id: '/unauthorized',
@@ -92,11 +92,6 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthedOrganizerEventsRoute = AuthedOrganizerEventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => AuthedOrganizerRoute,
-} as any)
 const AuthedOrganizerDashboardRoute =
   AuthedOrganizerDashboardRouteImport.update({
     id: '/dashboard',
@@ -108,17 +103,23 @@ const AuthedAdminDashboardRoute = AuthedAdminDashboardRouteImport.update({
   path: '/admin/dashboard',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedOrganizerEventsIndexRoute =
+  AuthedOrganizerEventsIndexRouteImport.update({
+    id: '/events/',
+    path: '/events/',
+    getParentRoute: () => AuthedOrganizerRoute,
+  } as any)
 const AuthedOrganizerEventsNewRoute =
   AuthedOrganizerEventsNewRouteImport.update({
-    id: '/new',
-    path: '/new',
-    getParentRoute: () => AuthedOrganizerEventsRoute,
+    id: '/events/new',
+    path: '/events/new',
+    getParentRoute: () => AuthedOrganizerRoute,
   } as any)
-const AuthedOrganizerEventsEventIdRoute =
-  AuthedOrganizerEventsEventIdRouteImport.update({
-    id: '/$eventId',
-    path: '/$eventId',
-    getParentRoute: () => AuthedOrganizerEventsRoute,
+const AuthedOrganizerEventsDetailsEventIdRoute =
+  AuthedOrganizerEventsDetailsEventIdRouteImport.update({
+    id: '/events/details/$eventId',
+    path: '/events/details/$eventId',
+    getParentRoute: () => AuthedOrganizerRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -134,11 +135,11 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/admin/dashboard': typeof AuthedAdminDashboardRoute
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
-  '/organizer/events': typeof AuthedOrganizerEventsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/organizer/': typeof AuthedOrganizerIndexRoute
-  '/organizer/events/$eventId': typeof AuthedOrganizerEventsEventIdRoute
   '/organizer/events/new': typeof AuthedOrganizerEventsNewRoute
+  '/organizer/events/': typeof AuthedOrganizerEventsIndexRoute
+  '/organizer/events/details/$eventId': typeof AuthedOrganizerEventsDetailsEventIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -152,11 +153,11 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/admin/dashboard': typeof AuthedAdminDashboardRoute
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
-  '/organizer/events': typeof AuthedOrganizerEventsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/organizer': typeof AuthedOrganizerIndexRoute
-  '/organizer/events/$eventId': typeof AuthedOrganizerEventsEventIdRoute
   '/organizer/events/new': typeof AuthedOrganizerEventsNewRoute
+  '/organizer/events': typeof AuthedOrganizerEventsIndexRoute
+  '/organizer/events/details/$eventId': typeof AuthedOrganizerEventsDetailsEventIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -173,11 +174,11 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/_authed/admin/dashboard': typeof AuthedAdminDashboardRoute
   '/_authed/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
-  '/_authed/organizer/events': typeof AuthedOrganizerEventsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_authed/organizer/': typeof AuthedOrganizerIndexRoute
-  '/_authed/organizer/events/$eventId': typeof AuthedOrganizerEventsEventIdRoute
   '/_authed/organizer/events/new': typeof AuthedOrganizerEventsNewRoute
+  '/_authed/organizer/events/': typeof AuthedOrganizerEventsIndexRoute
+  '/_authed/organizer/events/details/$eventId': typeof AuthedOrganizerEventsDetailsEventIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -194,11 +195,11 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/admin/dashboard'
     | '/organizer/dashboard'
-    | '/organizer/events'
     | '/api/auth/$'
     | '/organizer/'
-    | '/organizer/events/$eventId'
     | '/organizer/events/new'
+    | '/organizer/events/'
+    | '/organizer/events/details/$eventId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -212,11 +213,11 @@ export interface FileRouteTypes {
     | '/blog'
     | '/admin/dashboard'
     | '/organizer/dashboard'
-    | '/organizer/events'
     | '/api/auth/$'
     | '/organizer'
-    | '/organizer/events/$eventId'
     | '/organizer/events/new'
+    | '/organizer/events'
+    | '/organizer/events/details/$eventId'
   id:
     | '__root__'
     | '/'
@@ -232,11 +233,11 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/_authed/admin/dashboard'
     | '/_authed/organizer/dashboard'
-    | '/_authed/organizer/events'
     | '/api/auth/$'
     | '/_authed/organizer/'
-    | '/_authed/organizer/events/$eventId'
     | '/_authed/organizer/events/new'
+    | '/_authed/organizer/events/'
+    | '/_authed/organizer/events/details/$eventId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -346,13 +347,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authed/organizer/events': {
-      id: '/_authed/organizer/events'
-      path: '/events'
-      fullPath: '/organizer/events'
-      preLoaderRoute: typeof AuthedOrganizerEventsRouteImport
-      parentRoute: typeof AuthedOrganizerRoute
-    }
     '/_authed/organizer/dashboard': {
       id: '/_authed/organizer/dashboard'
       path: '/dashboard'
@@ -367,48 +361,45 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminDashboardRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/organizer/events/': {
+      id: '/_authed/organizer/events/'
+      path: '/events'
+      fullPath: '/organizer/events/'
+      preLoaderRoute: typeof AuthedOrganizerEventsIndexRouteImport
+      parentRoute: typeof AuthedOrganizerRoute
+    }
     '/_authed/organizer/events/new': {
       id: '/_authed/organizer/events/new'
-      path: '/new'
+      path: '/events/new'
       fullPath: '/organizer/events/new'
       preLoaderRoute: typeof AuthedOrganizerEventsNewRouteImport
-      parentRoute: typeof AuthedOrganizerEventsRoute
+      parentRoute: typeof AuthedOrganizerRoute
     }
-    '/_authed/organizer/events/$eventId': {
-      id: '/_authed/organizer/events/$eventId'
-      path: '/$eventId'
-      fullPath: '/organizer/events/$eventId'
-      preLoaderRoute: typeof AuthedOrganizerEventsEventIdRouteImport
-      parentRoute: typeof AuthedOrganizerEventsRoute
+    '/_authed/organizer/events/details/$eventId': {
+      id: '/_authed/organizer/events/details/$eventId'
+      path: '/events/details/$eventId'
+      fullPath: '/organizer/events/details/$eventId'
+      preLoaderRoute: typeof AuthedOrganizerEventsDetailsEventIdRouteImport
+      parentRoute: typeof AuthedOrganizerRoute
     }
   }
 }
 
-interface AuthedOrganizerEventsRouteChildren {
-  AuthedOrganizerEventsEventIdRoute: typeof AuthedOrganizerEventsEventIdRoute
-  AuthedOrganizerEventsNewRoute: typeof AuthedOrganizerEventsNewRoute
-}
-
-const AuthedOrganizerEventsRouteChildren: AuthedOrganizerEventsRouteChildren = {
-  AuthedOrganizerEventsEventIdRoute: AuthedOrganizerEventsEventIdRoute,
-  AuthedOrganizerEventsNewRoute: AuthedOrganizerEventsNewRoute,
-}
-
-const AuthedOrganizerEventsRouteWithChildren =
-  AuthedOrganizerEventsRoute._addFileChildren(
-    AuthedOrganizerEventsRouteChildren,
-  )
-
 interface AuthedOrganizerRouteChildren {
   AuthedOrganizerDashboardRoute: typeof AuthedOrganizerDashboardRoute
-  AuthedOrganizerEventsRoute: typeof AuthedOrganizerEventsRouteWithChildren
   AuthedOrganizerIndexRoute: typeof AuthedOrganizerIndexRoute
+  AuthedOrganizerEventsNewRoute: typeof AuthedOrganizerEventsNewRoute
+  AuthedOrganizerEventsIndexRoute: typeof AuthedOrganizerEventsIndexRoute
+  AuthedOrganizerEventsDetailsEventIdRoute: typeof AuthedOrganizerEventsDetailsEventIdRoute
 }
 
 const AuthedOrganizerRouteChildren: AuthedOrganizerRouteChildren = {
   AuthedOrganizerDashboardRoute: AuthedOrganizerDashboardRoute,
-  AuthedOrganizerEventsRoute: AuthedOrganizerEventsRouteWithChildren,
   AuthedOrganizerIndexRoute: AuthedOrganizerIndexRoute,
+  AuthedOrganizerEventsNewRoute: AuthedOrganizerEventsNewRoute,
+  AuthedOrganizerEventsIndexRoute: AuthedOrganizerEventsIndexRoute,
+  AuthedOrganizerEventsDetailsEventIdRoute:
+    AuthedOrganizerEventsDetailsEventIdRoute,
 }
 
 const AuthedOrganizerRouteWithChildren = AuthedOrganizerRoute._addFileChildren(

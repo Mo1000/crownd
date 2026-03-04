@@ -8,7 +8,7 @@ import { SharePanel } from "#/components/organizer/event-detail/SharePanel";
 import { SettingsSummaryPanel } from "#/components/organizer/event-detail/SettingsSummaryPanel";
 import { CategoriesPanel } from "#/components/organizer/event-detail/CategoriesPanel";
 
-export const Route = createFileRoute("/_authed/organizer/events/$eventId")({
+export const Route = createFileRoute("/_authed/organizer/events/details/$eventId")({
 	component: RouteComponent,
 });
 
