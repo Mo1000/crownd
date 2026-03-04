@@ -1,4 +1,4 @@
-import type { SessionData, UserData } from "#/types";
+import type { SessionData, UserData } from "#/types/entities";
 import { createSelectors } from "#/utils/store";
 import { create } from "zustand";
 import { combine, devtools } from "zustand/middleware";

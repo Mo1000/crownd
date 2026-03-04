@@ -13,6 +13,7 @@ import TanStackQueryProvider from "../integrations/tanstack-query/root-provider"
 import appCss from "../styles.css?url";
 import { Toaster } from "#/components/ui/sonner";
 import { getSessionFromServer } from "#/lib/servers/auth/auth";
+import { createClientOnlyFn } from "@tanstack/react-start";
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -20,6 +21,9 @@ interface MyRouterContext {
 
 const THEME_INIT_SCRIPT = `(function(){try{var stored=window.localStorage.getItem('theme');var mode=(stored==='light'||stored==='dark'||stored==='auto')?stored:'auto';var prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;var resolved=mode==='auto'?(prefersDark?'dark':'light'):mode;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);if(mode==='auto'){root.removeAttribute('data-theme')}else{root.setAttribute('data-theme',mode)}root.style.colorScheme=resolved;}catch(e){}})();`;
 
+const clienttest = createClientOnlyFn(() => {
+  console.log("clienttest");
+});
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   head: () => ({
     meta: [
@@ -64,6 +68,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     const session = await getSessionFromServer();
     return { session };
   },
+  // loader: async ({ context }) => {
+  //   return { session: context.session };
+  // },
 
   shellComponent: RootDocument,
   errorComponent: ErrorState,
@@ -74,6 +81,18 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  // const { session } = Route.useLoaderData();
+
+  // const updateSession = useRootStore.use.updateSession();
+  // const updateUser = useRootStore.use.updateUser();
+
+  // useEffect(() => {
+  //   if (session) {
+  //     updateSession(session?.session as any);
+  //     updateUser(session?.user as any);
+  //   }
+  // }, [session]);
+
   return (
     <html lang='en' suppressHydrationWarning>
       <head>

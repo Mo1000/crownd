@@ -36,7 +36,7 @@ export const auth = betterAuth({
   },
   advanced: {
     cookiePrefix: "crownd",
-    database: { generateId: false, useNumberId: true },
+    database: { generateId: false },
     cookies: {
       sessionToken: {
         name: "crownd_session",

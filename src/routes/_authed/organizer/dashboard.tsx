@@ -7,13 +7,19 @@ import { redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authed/organizer/dashboard")({
   beforeLoad: async ({ context }) => {
-    if (!hasPermission(context.user.role ?? "", UserRole.ORGANIZER)) {
-      throw redirect({ to: "/unauthorized" });
+    const session = context?.session;
+
+    if (session) {
+      if (!hasPermission(session.user.role ?? "", UserRole.ORGANIZER)) {
+        throw redirect({ to: "/unauthorized" });
+      }
     }
   },
 
   loader: async ({ context }) => {
-    return { user: context.user };
+    const session = context?.session;
+
+    return { user: session.user };
   },
 
   component: OrganizerDashboard,

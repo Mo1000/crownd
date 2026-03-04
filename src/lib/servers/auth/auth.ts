@@ -1,4 +1,4 @@
-import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
+import { createServerFn } from "@tanstack/react-start";
 import {
   addSessionToContextFromServer,
   userRequiredMiddleware,
@@ -22,8 +22,9 @@ export const getSession = createServerFn({ method: "GET" }).handler(
   },
 );
 
-export const ensureSession = createServerOnlyFn(
-  async (data: Awaited<ReturnType<typeof getSession>>) => {
+export const ensureSession = createServerFn({ method: "POST" })
+  .inputValidator((data?: Awaited<ReturnType<typeof getSession>>) => data)
+  .handler(async ({ data }) => {
     const session = data || (await getSession());
 
     if (!session) {
@@ -47,8 +48,7 @@ export const ensureSession = createServerOnlyFn(
     }
 
     return session;
-  },
-);
+  });
 
 export const getSessionFromServer = createServerFn({ method: "GET" })
   .middleware([addSessionToContextFromServer])

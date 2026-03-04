@@ -7,18 +7,28 @@ import { UserRole } from "#/enums/user.enum";
 
 export const Route = createFileRoute("/_authed/admin/dashboard")({
   beforeLoad: async ({ context }) => {
-    if (!hasPermission(context.user.role ?? "", UserRole.ADMIN)) {
-      throw redirect({ to: "/unauthorized" });
+    const session = context?.session;
+
+    if (session) {
+      if (!hasPermission(session.user.role ?? "", UserRole.ADMIN)) {
+        throw redirect({ to: "/unauthorized" });
+      }
     }
   },
   loader: async ({ context }) => {
-    return { user: context.user };
+    const session = context?.session;
+
+    return { user: session.user };
   },
   component: AdminDashboard,
 });
 
 function AdminDashboard() {
   const { user } = Route.useLoaderData();
+
+  if (!user) {
+    throw redirect({ to: "/auth/login" });
+  }
 
   return (
     <div className='min-h-screen bg-white dark:bg-[#0A0A0A]'>
