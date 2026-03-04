@@ -1,6 +1,7 @@
 import z from "zod";
 
-const newEventValidator = z.object({
+export const newEventValidator = z.object({
+  // Step 1: General info
   step1: z.object({
     name: z.string().min(3, "Le nom doit contenir au moins 3 caractères"),
     description: z
@@ -25,6 +26,7 @@ const newEventValidator = z.object({
       .string()
       .min(1, "La date de la cérémonie doit contenir au moins 1 caractère"),
   }),
+  // Step 2: Categories
   step2: z.object({
     categories: z.array(
       z.object({
@@ -38,6 +40,7 @@ const newEventValidator = z.object({
       }),
     ),
   }),
+  // Step 3: Nominees
   step3: z.object({
     nominees: z.array(
       z.object({
@@ -52,6 +55,7 @@ const newEventValidator = z.object({
       }),
     ),
   }),
+  // Step 4: Vote settings
   step4: z.object({
     voteType: z
       .string()
@@ -69,4 +73,8 @@ const newEventValidator = z.object({
       .min(1, "Le poids du jury doit contenir au moins 1 caractère"),
     publicResults: z.boolean(),
   }),
+  // Computed
+  totalCost: z
+    .number()
+    .min(1, "Le coût total doit contenir au moins 1 caractère"),
 });

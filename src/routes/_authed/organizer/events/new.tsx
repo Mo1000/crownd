@@ -1,11 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
 import { StepGeneralInfo } from "#/components/organizer/wizard/StepGeneralInfo";
 import { StepCategories } from "#/components/organizer/wizard/StepCategories";
 import { StepNominees } from "#/components/organizer/wizard/StepNominees";
 import { StepVoteSettings } from "#/components/organizer/wizard/StepVoteSettings";
 import { StepReview } from "#/components/organizer/wizard/StepReview";
+import { newEventValidator } from "#/utils/form/validator/event.validator";
 import type { EventFormData } from "#/types/organizer";
 
 export const Route = createFileRoute("/_authed/organizer/events/new")({
@@ -22,35 +25,48 @@ const steps = [
 
 function RouteComponent() {
   const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState<EventFormData>({
-    // Step 1: General info
-    name: "",
-    description: "",
-    slug: "",
-    emoji: "🎵",
-    votingOpenAt: "",
-    votingCloseAt: "",
-    ceremonyAt: "",
-    location: "",
-    // Step 2: Categories
-    categories: [],
-    // Step 3: Nominees
-    nominees: [],
-    // Step 4: Vote settings
-    voteType: "free",
-    pricePerVote: 100,
-    requireAccount: false,
-    identificationMethod: "email",
-    juryEnabled: false,
-    juryWeight: 50,
-    publicResults: true,
-    // Costs
-    totalCost: 10,
+
+  const formMethods = useForm<EventFormData>({
+    // Use the complete validator - individual steps handle their own validation via trigger()
+    resolver: zodResolver(newEventValidator),
+    mode: "onChange",
+    defaultValues: {
+      // Step 1: General info
+      step1: {
+        name: "",
+        description: "",
+        slug: "",
+        emoji: "🎵",
+        votingOpenAt: "",
+        votingCloseAt: "",
+        ceremonyAt: "",
+        location: "",
+      },
+      step2: {
+        categories: [],
+      },
+      step3: {
+        nominees: [],
+      },
+      step4: {
+        voteType: "free",
+        pricePerVote: 100,
+        requireAccount: false,
+        identificationMethod: "email",
+        juryEnabled: false,
+        juryWeight: 50,
+        publicResults: true,
+      },
+
+      // Costs
+      totalCost: 10,
+    },
   });
 
   const CurrentStepComponent = steps[currentStep - 1].component;
 
   const handleNext = () => {
+    // Navigation is handled by individual step components via trigger()
     if (currentStep < steps.length) {
       setCurrentStep(currentStep + 1);
     }
@@ -60,10 +76,6 @@ function RouteComponent() {
     if (currentStep > 1) {
       setCurrentStep(currentStep - 1);
     }
-  };
-
-  const handleUpdateData = (data: Partial<typeof formData>) => {
-    setFormData((prev) => ({ ...prev, ...data }));
   };
 
   return (
@@ -129,14 +141,14 @@ function RouteComponent() {
       {/* Content */}
       <div className='flex-1 overflow-y-auto px-6 py-6'>
         <div className='max-w-4xl mx-auto'>
-          <CurrentStepComponent
-            data={formData}
-            onUpdate={handleUpdateData}
-            onNext={handleNext}
-            onBack={handleBack}
-            isFirstStep={currentStep === 1}
-            isLastStep={currentStep === steps.length}
-          />
+          <FormProvider {...formMethods}>
+            <CurrentStepComponent
+              onNext={handleNext}
+              onBack={handleBack}
+              isFirstStep={currentStep === 1}
+              isLastStep={currentStep === steps.length}
+            />
+          </FormProvider>
         </div>
       </div>
     </div>

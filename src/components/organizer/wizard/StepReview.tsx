@@ -6,34 +6,14 @@ import {
 	Check,
 	AlertCircle,
 } from "lucide-react";
+import { useFormContext } from "react-hook-form";
+import type { WizardStepProps, EventFormData } from "#/types/organizer";
 
-interface StepReviewProps {
-	data: {
-		name: string;
-		description: string;
-		slug: string;
-		emoji: string;
-		location: string;
-		votingOpenAt: string;
-		votingCloseAt: string;
-		ceremonyAt: string;
-		categories: unknown[];
-		voteType: "free" | "paid";
-		pricePerVote: number;
-		requireAccount: boolean;
-		juryEnabled: boolean;
-		juryWeight: number;
-		publicResults: boolean;
-		totalCost: number;
-	};
-	onUpdate: (data: unknown) => void;
-	onNext: () => void;
-	onBack: () => void;
-	isFirstStep: boolean;
-	isLastStep: boolean;
-}
+type StepReviewProps = WizardStepProps;
 
-export function StepReview({ data, onBack }: StepReviewProps) {
+export function StepReview({ onBack }: StepReviewProps) {
+	const { watch } = useFormContext<EventFormData>();
+	const data = watch();
 	// Calculate total cost (simplified)
 	const baseCost = 10;
 	const paidVotesCost = data.voteType === "paid" ? 5 : 0;

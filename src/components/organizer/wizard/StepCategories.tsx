@@ -1,68 +1,54 @@
 import { Button } from "#/components/ui/button";
 import { Plus, GripVertical, Trash2 } from "lucide-react";
-import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
-import { Textarea } from "#/components/ui/textarea";
-import { useState } from "react";
-import type {
-	WizardStepProps,
-	EventFormData,
-	CategoryFormDataFormData,
-} from "#/types/organizer";
+import { useFormContext, useFieldArray } from "react-hook-form";
+import InputField from "#/ui/inputs/InputField";
+import Textarea from "#/ui/inputs/Textarea";
+import type { WizardStepProps, EventFormData } from "#/types/organizer";
 
-type StepCategoriesProps = WizardStepProps<EventFormData>;
+type StepCategoriesProps = WizardStepProps;
 
 const emojiOptions = ["🎤", "🎵", "🎬", "👗", "🎨", "⚽", "🏆", "📚", "🎪", "🎸"];
 
 export function StepCategories({
-	data,
-	onUpdate,
 	onNext,
 	onBack,
 }: StepCategoriesProps) {
-	const [categories, setCategories] = useState<CategoryFormData[]>(
-		data.categories.length > 0
-			? data.categories
-			: [
-					{
-						id: crypto.randomUUID(),
-						name: "",
-						description: "",
-						emoji: "🎤",
-						active: true,
-					},
-				],
-	);
+	const { control, watch, setValue, trigger } = useFormContext<EventFormData>();
+	const { fields, append, remove } = useFieldArray({
+		control,
+		name: "categories",
+	});
+	const categories = watch("categories");
 
-	const handleAddCategoryFormData = () => {
-		const newCategoryFormData: CategoryFormData = {
+	// Initialize with empty category if none exist
+	if (fields.length === 0 && categories.length === 0) {
+		append({
+			id: crypto.randomUUID(),
+			name: "",
+			description: "",
+			emoji: "🎤",
+			active: true,
+		});
+	}
+
+	const handleAddCategory = () => {
+		append({
 			id: crypto.randomUUID(),
 			name: "",
 			description: "",
 			emoji: emojiOptions[0],
 			active: true,
-		};
-		setCategories([...categories, newCategoryFormData]);
+		});
 	};
 
-	const handleRemoveCategoryFormData = (id: string) => {
-		setCategories(categories.filter((cat) => cat.id !== id));
-	};
-
-	const handleUpdateCategoryFormData = (
-		id: string,
-		field: keyof CategoryFormData,
-		value: string | boolean,
-	) => {
-		setCategories(
-			categories.map((cat) => (cat.id === id ? { ...cat, [field]: value } : cat)),
-		);
-	};
-
-	const handleSubmit = (e: React.FormEvent) => {
+	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		onUpdate({ categories });
-		onNext();
+		// Validate step 2 (categories) before proceeding
+		const isValid = await trigger("categories");
+		if (isValid) {
+			onNext();
+		}
 	};
 
 	return (
@@ -79,100 +65,89 @@ export function StepCategories({
 
 			{/* Categories list */}
 			<div className="space-y-4">
-				{categories.map((category, index) => (
-					<div
-						key={category.id}
-						className="rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-5 shadow-sm"
-					>
-						<div className="flex items-start gap-4">
-							{/* Drag handle */}
-							<div className="pt-8 cursor-grab active:cursor-grabbing">
-								<GripVertical className="w-5 h-5 text-(--text-tertiary)" />
-							</div>
-
-							{/* Content */}
-							<div className="flex-1 space-y-4">
-								<div className="flex items-center justify-between">
-									<span className="text-sm font-bold text-(--text-tertiary)">
-										Catégorie {index + 1}
-									</span>
-									{categories.length > 1 && (
-										<button
-											type="button"
-											onClick={() => handleRemoveCategoryFormData(category.id)}
-											className="p-1.5 rounded-md hover:bg-(--hover-bg) text-(--text-tertiary) hover:text-crownd-red transition-colors"
-										>
-											<Trash2 className="w-4 h-4" />
-										</button>
-									)}
+				{fields.map((field, index) => {
+					const categoryEmoji = categories[index]?.emoji;
+					return (
+						<div
+							key={field.id}
+							className="rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-5 shadow-sm"
+						>
+							<div className="flex items-start gap-4">
+								{/* Drag handle */}
+								<div className="pt-8 cursor-grab active:cursor-grabbing">
+									<GripVertical className="w-5 h-5 text-(--text-tertiary)" />
 								</div>
 
-								{/* Emoji picker */}
-								<div className="space-y-2">
-									<Label className="text-xs font-semibold">Icône</Label>
-									<div className="flex gap-2">
-										{emojiOptions.map((emoji) => (
+								{/* Content */}
+								<div className="flex-1 space-y-4">
+									<div className="flex items-center justify-between">
+										<span className="text-sm font-bold text-(--text-tertiary)">
+											Catégorie {index + 1}
+										</span>
+										{fields.length > 1 && (
 											<button
-												key={emoji}
 												type="button"
-												onClick={() =>
-													handleUpdateCategoryFormData(category.id, "emoji", emoji)
-												}
-												className={`w-10 h-10 rounded-lg text-xl flex items-center justify-center transition-all ${
-													category.emoji === emoji
-														? "bg-crownd-blue-dim ring-2 ring-crownd-blue"
-														: "bg-(--bg-secondary) hover:bg-(--bg-tertiary)"
-												}`}
+												onClick={() => remove(index)}
+												className="p-1.5 rounded-md hover:bg-(--hover-bg) text-(--text-tertiary) hover:text-crownd-red transition-colors"
 											>
-												{emoji}
+												<Trash2 className="w-4 h-4" />
 											</button>
-										))}
+										)}
 									</div>
-								</div>
 
-								{/* Name */}
-								<div className="space-y-2">
-									<Label className="text-sm font-semibold">
-										Nom de la catégorie *
-									</Label>
-									<Input
+									{/* Emoji picker */}
+									<div className="space-y-2">
+										<Label className="text-xs font-semibold">Icône</Label>
+										<div className="flex gap-2">
+											{emojiOptions.map((emoji) => (
+												<button
+													key={emoji}
+													type="button"
+													onClick={() =>
+														setValue(`categories.${index}.emoji`, emoji)
+													}
+													className={`w-10 h-10 rounded-lg text-xl flex items-center justify-center transition-all ${
+														categoryEmoji === emoji
+															? "bg-crownd-blue-dim ring-2 ring-crownd-blue"
+															: "bg-(--bg-secondary) hover:bg-(--bg-tertiary)"
+													}`}
+												>
+													{emoji}
+												</button>
+											))}
+										</div>
+									</div>
+
+									{/* Name */}
+									<InputField
+										name={`categories.${index}.name`}
 										type="text"
+										label="Nom de la catégorie"
 										placeholder="Ex: Artiste Masculin de l'année"
-										value={category.name}
-										onChange={(e) =>
-											handleUpdateCategoryFormData(category.id, "name", e.target.value)
-										}
-										required
+										isRequired
 									/>
-								</div>
 
-								{/* Description */}
-								<div className="space-y-2">
-									<Label className="text-sm font-semibold">Description</Label>
-									<Textarea
-										placeholder="Description de la catégorie (optionnel)"
-										value={category.description}
-										onChange={(e) =>
-											handleUpdateCategoryFormData(
-												category.id,
-												"description",
-												e.target.value,
-											)
-										}
-										rows={2}
-										className="resize-none"
-									/>
+									{/* Description */}
+									<div className="space-y-2">
+										<Label className="text-sm font-semibold">Description</Label>
+										<Textarea
+											name={`categories.${index}.description`}
+											placeholder="Description de la catégorie (optionnel)"
+											rows={2}
+											className="resize-none"
+										/>
+									</div>
 								</div>
 							</div>
 						</div>
-					</div>
-				))}
+					);
+				})}
 			</div>
 
 			{/* Add category button */}
 			<button
 				type="button"
-				onClick={handleAddCategoryFormData}
+				onClick={handleAddCategory}
 				className="w-full rounded-[10px] border-2 border-dashed border-(--border-secondary) bg-transparent p-4 flex items-center justify-center gap-2 text-sm font-semibold text-(--text-tertiary) hover:border-crownd-blue-border hover:bg-crownd-blue-dim hover:text-crownd-blue transition-all"
 			>
 				<Plus className="w-4 h-4" />

@@ -1,23 +1,10 @@
 import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import { useFormContext } from "react-hook-form";
+import InputField from "#/ui/inputs/InputField";
+import type { WizardStepProps, EventFormData } from "#/types/organizer";
 
-interface StepVoteSettingsProps {
-	data: {
-		voteType: "free" | "paid";
-		pricePerVote: number;
-		requireAccount: boolean;
-		identificationMethod: "email" | "phone" | "both";
-		juryEnabled: boolean;
-		juryWeight: number;
-		publicResults: boolean;
-	};
-	onUpdate: (data: Partial<StepVoteSettingsProps["data"]>) => void;
-	onNext: () => void;
-	onBack: () => void;
-	isFirstStep: boolean;
-	isLastStep: boolean;
-}
+type StepVoteSettingsProps = WizardStepProps;
 
 interface ToggleProps {
 	enabled: boolean;
@@ -43,11 +30,34 @@ function Toggle({ enabled, onChange }: ToggleProps) {
 }
 
 export function StepVoteSettings({
-	data,
-	onUpdate,
 	onNext,
 	onBack,
 }: StepVoteSettingsProps) {
+	const { watch, setValue, trigger } = useFormContext<EventFormData>();
+	const voteType = watch("voteType");
+	const pricePerVote = watch("pricePerVote");
+	const requireAccount = watch("requireAccount");
+	const identificationMethod = watch("identificationMethod");
+	const juryEnabled = watch("juryEnabled");
+	const juryWeight = watch("juryWeight");
+	const publicResults = watch("publicResults");
+
+	const handleNext = async () => {
+		// Validate step 4 fields before proceeding
+		const isValid = await trigger([
+			"voteType",
+			"pricePerVote",
+			"requireAccount",
+			"identificationMethod",
+			"juryEnabled",
+			"juryWeight",
+			"publicResults",
+		]);
+		if (isValid) {
+			onNext();
+		}
+	};
+
 	return (
 		<div className="space-y-6">
 			{/* Title */}
@@ -70,9 +80,9 @@ export function StepVoteSettings({
 					<div className="grid grid-cols-2 gap-3">
 						<button
 							type="button"
-							onClick={() => onUpdate({ voteType: "free" })}
+							onClick={() => setValue("voteType", "free")}
 							className={`p-4 rounded-lg border-2 text-left transition-all ${
-								data.voteType === "free"
+								voteType === "free"
 									? "border-crownd-blue bg-crownd-blue-dim"
 									: "border-(--border-primary) hover:border-(--border-secondary)"
 							}`}
@@ -84,9 +94,9 @@ export function StepVoteSettings({
 						</button>
 						<button
 							type="button"
-							onClick={() => onUpdate({ voteType: "paid" })}
+							onClick={() => setValue("voteType", "paid")}
 							className={`p-4 rounded-lg border-2 text-left transition-all ${
-								data.voteType === "paid"
+								voteType === "paid"
 									? "border-crownd-blue bg-crownd-blue-dim"
 									: "border-(--border-primary) hover:border-(--border-secondary)"
 							}`}
@@ -100,25 +110,15 @@ export function StepVoteSettings({
 				</div>
 
 				{/* Price per vote (if paid) */}
-				{data.voteType === "paid" && (
-					<div className="space-y-2">
-						<Label htmlFor="pricePerVote" className="text-sm font-semibold">
-							Prix par vote (FCFA)
-						</Label>
-						<Input
-							id="pricePerVote"
-							type="number"
-							min="50"
-							step="50"
-							value={data.pricePerVote}
-							onChange={(e) =>
-								onUpdate({ pricePerVote: Number(e.target.value) })
-							}
-						/>
-						<p className="text-xs text-(--text-tertiary)">
-							Minimum: 50 FCFA par vote
-						</p>
-					</div>
+				{voteType === "paid" && (
+					<InputField
+						name="pricePerVote"
+						type="number"
+						label="Prix par vote (FCFA)"
+						min="50"
+						step="50"
+						isRequired
+					/>
 				)}
 
 				{/* Require account */}
@@ -130,8 +130,8 @@ export function StepVoteSettings({
 						</div>
 					</div>
 					<Toggle
-						enabled={data.requireAccount}
-						onChange={(enabled) => onUpdate({ requireAccount: enabled })}
+						enabled={requireAccount}
+						onChange={(enabled) => setValue("requireAccount", enabled)}
 					/>
 				</div>
 
@@ -141,17 +141,13 @@ export function StepVoteSettings({
 						Identification du votant
 					</Label>
 					<div className="grid grid-cols-3 gap-3">
-						{["email", "phone", "both"].map((method) => (
+						{(["email", "phone", "both"] as const).map((method) => (
 							<button
 								key={method}
 								type="button"
-								onClick={() =>
-									onUpdate({
-										identificationMethod: method as typeof data.identificationMethod,
-									})
-								}
+								onClick={() => setValue("identificationMethod", method)}
 								className={`px-4 py-3 rounded-lg border-2 text-sm font-medium transition-all ${
-									data.identificationMethod === method
+									identificationMethod === method
 										? "border-crownd-blue bg-crownd-blue-dim text-crownd-blue"
 										: "border-(--border-primary) text-(--text-secondary) hover:border-(--border-secondary)"
 								}`}
@@ -176,35 +172,34 @@ export function StepVoteSettings({
 							</div>
 						</div>
 						<Toggle
-							enabled={data.juryEnabled}
-							onChange={(enabled) => onUpdate({ juryEnabled: enabled })}
+							enabled={juryEnabled}
+							onChange={(enabled) => setValue("juryEnabled", enabled)}
 						/>
 					</div>
 
-					{data.juryEnabled && (
+					{juryEnabled && (
 						<div className="space-y-2 pl-4 border-l-2 border-crownd-blue-border">
-							<Label htmlFor="juryWeight" className="text-sm font-semibold">
+							<Label className="text-sm font-semibold">
 								Pondération du jury (%)
 							</Label>
 							<div className="flex items-center gap-3">
 								<input
-									id="juryWeight"
 									type="range"
 									min="0"
 									max="100"
 									step="10"
-									value={data.juryWeight}
+									value={juryWeight}
 									onChange={(e) =>
-										onUpdate({ juryWeight: Number(e.target.value) })
+										setValue("juryWeight", Number(e.target.value))
 									}
 									className="flex-1"
 								/>
 								<div className="w-12 text-right font-bold text-crownd-blue">
-									{data.juryWeight}%
+									{juryWeight}%
 								</div>
 							</div>
 							<p className="text-xs text-(--text-tertiary)">
-								Public: {100 - data.juryWeight}% · Jury: {data.juryWeight}%
+								Public: {100 - juryWeight}% · Jury: {juryWeight}%
 							</p>
 						</div>
 					)}
@@ -221,8 +216,8 @@ export function StepVoteSettings({
 						</div>
 					</div>
 					<Toggle
-						enabled={data.publicResults}
-						onChange={(enabled) => onUpdate({ publicResults: enabled })}
+						enabled={publicResults}
+						onChange={(enabled) => setValue("publicResults", enabled)}
 					/>
 				</div>
 			</div>
@@ -239,7 +234,7 @@ export function StepVoteSettings({
 				</Button>
 				<Button
 					type="button"
-					onClick={onNext}
+					onClick={handleNext}
 					className="bg-crownd-blue hover:bg-crownd-blue-light text-white font-semibold px-6"
 				>
 					Suivant →
