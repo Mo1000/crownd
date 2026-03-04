@@ -600,48 +600,86 @@ export class JuryMember extends AppBaseEntity {
 ### 9.1 Couleurs
 
 ```css
-/* Theme sombre (defaut) */
---black: #0A0A0A;
---charcoal: #141414;
---grey-dark: #1E1E1E;
---grey-mid: #2E2E2E;
---grey-muted: #6B6B6B;
---grey-light: #A8A8A8;
---white: #FAFAFA;
---blue: #1A6BFF;          /* Accent principal - actions, liens, selections */
---blue-light: #4D8FFF;
---blue-dark: #0047CC;
---blue-dim: rgba(26,107,255,0.12);
---green: #22C55E;         /* Succes, revenus positifs */
---amber: #F59E0B;         /* Alertes, delais */
---red: #EF4444;           /* Erreurs, suspensions, deductions */
---purple: #A855F7;        /* Exclusif Super Admin Smarttco */
+/* ── Couleurs de marque (immuables) ── */
+--crownd-black:       #0A0A0A;
+--crownd-charcoal:    #141414;
+--crownd-grey-dark:   #1E1E1E;
+--crownd-grey-mid:    #3A3A3A;
+--crownd-grey-muted:  #6B6B6B;
+--crownd-grey-light:  #B8B8B8;
+--crownd-off-white:   #F2F2F0;
+--crownd-white:       #FAFAFA;
 
-/* Theme clair (miroir) */
---l-bg: #F4F4F2;
---l-surface: #FFFFFF;
---l-surface2: #F8F8F6;
---l-border: rgba(0,0,0,0.07);
---l-text: #0A0A0A;
---l-text2: #555;
---l-text3: #999;
+/* ── Accent unique (bleu Crownd) ── */
+--crownd-blue:        #1A6BFF;    /* Accent principal - actions, liens, selections */
+--crownd-blue-light:  #4D8FFF;    /* Hover states */
+--crownd-blue-dark:   #0047CC;    /* Active states */
+--crownd-blue-dim:    rgba(26, 107, 255, 0.10);    /* Backgrounds */
+--crownd-blue-border: rgba(26, 107, 255, 0.22);    /* Bordures subtiles */
+--crownd-blue-glow:   rgba(26, 107, 255, 0.15);    /* Effets de glow */
+
+/* ── Couleurs semantiques ── */
+--crownd-green:       #22C55E;    /* Succes, revenus positifs */
+--crownd-green-dim:   rgba(34, 197, 94, 0.10);
+--crownd-amber:       #F59E0B;    /* Alertes, delais */
+--crownd-amber-dim:   rgba(245, 158, 11, 0.10);
+--crownd-red:         #EF4444;    /* Erreurs, suspensions, deductions */
+--crownd-red-dim:     rgba(239, 68, 68, 0.10);
+--crownd-purple:      #A855F7;    /* Exclusif Super Admin Smarttco */
+--crownd-purple-dim:  rgba(168, 85, 247, 0.10);
+
+/* ── Theme clair (light mode) ── */
+--bg-app:       #F4F4F2;
+--bg-primary:   #FFFFFF;
+--bg-secondary: #F7F7F5;
+--bg-tertiary:  #F0F0EE;
+--text-primary:   #0A0A0A;
+--text-secondary: #555555;
+--text-tertiary:  #999999;
+--border-primary: rgba(0, 0, 0, 0.07);
+
+/* ── Theme sombre (dark mode) ── */
+.dark {
+  --bg-app:       #0A0A0A;
+  --bg-primary:   #0A0A0A;
+  --bg-secondary: #141414;
+  --bg-tertiary:  #1E1E1E;
+  --text-primary:   #FAFAFA;
+  --text-secondary: #A8A8A8;
+  --text-tertiary:  #6B6B6B;
+  --border-primary: #1E1E1E;
+}
 ```
 
 ### 9.2 Typographie
 
 ```css
 /* Display - titres, logo, noms d'evenements */
-font-family: 'Cormorant Garamond', serif;
-/* Graisses : 300 (regular), 600 italic (accent) */
+--font-display: 'Cormorant Garamond', Georgia, serif;
+/* Graisses disponibles : 300 (light), 600 (semi-bold), 700 (bold) + italiques */
 
-/* Interface - tout le reste */
-font-family: 'Syne', sans-serif;
-/* Graisses : 400, 500, 600, 700, 800 */
+/* Interface - tout le reste (UI, body text, navigation) */
+--font-sans: 'Syne', ui-sans-serif, system-ui, sans-serif;
+/* Graisses disponibles : 400 (regular), 500 (medium), 600 (semi-bold), 700 (bold), 800 (extra-bold) */
 ```
 
-**Import Google Fonts :**
-```html
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+**Import Google Fonts (deja inclus dans styles.css) :**
+```css
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300;1,600&family=Syne:wght@400;500;600;700;800&display=swap');
+```
+
+**Utilisation dans Tailwind :**
+```tsx
+// Titres et logo
+<h1 className="font-display font-light">Titre elegant</h1>
+
+// Corps de texte
+<p className="font-sans">Texte interface</p>
+
+// Logo Crownd
+<span className="font-display font-light">
+  Crow<em className="font-semibold text-crownd-blue">nd</em>
+</span>
 ```
 
 ### 9.3 Logo / Wordmark
