@@ -4,6 +4,8 @@ import type { ILoginFormValues, IRegisterFormValues } from "#/interfaces/auth";
 import { authClient } from "#/lib/auth-client";
 import { queryKeys } from "#/lib/query-keys";
 import { notify } from "#/utils/toast/toast";
+import { redirectBasedOnRole } from "#/utils/auth/auth.utils";
+import type { UserRoleEnum } from "#/enums/user.enum";
 
 export const useRegister = () => {
   const navigate = useNavigate();
@@ -51,13 +53,15 @@ export const useLogin = () => {
       if (result.error) {
         throw result.error;
       }
+      const session = await authClient.getSession();
 
-      return result.data;
+      return session;
     },
-    onSuccess: () => {
+    onSuccess: (session) => {
       // Invalidate auth-related queries
       queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
-      navigate({ to: "/organizer/dashboard" });
+      const user = session?.data?.user;
+      navigate({ to: redirectBasedOnRole(user?.role as UserRoleEnum) });
     },
   });
 

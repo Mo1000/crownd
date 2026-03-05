@@ -1,7 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { authClient } from "#/lib/auth-client";
 import { Button } from "#/ui/inputs/Button";
-import ThemeToggle from "#/components/ThemeToggle";
 
 export const Route = createFileRoute("/_authed/admin/dashboard")({
   loader: async ({ context }) => {
@@ -21,40 +19,6 @@ function AdminDashboard() {
 
   return (
     <div className='min-h-screen bg-white dark:bg-[#0A0A0A]'>
-      {/* Header */}
-      <header className='border-b border-gray-200 dark:border-[#1E1E1E] bg-gray-50 dark:bg-[#141414]'>
-        <div className='max-w-7xl mx-auto px-6 py-4 flex items-center justify-between'>
-          <div className='flex items-center gap-3'>
-            <h1 className="text-2xl font-light tracking-tight font-['Cormorant_Garamond'] text-gray-900 dark:text-[#FAFAFA]">
-              Crow
-              <em className='not-italic font-semibold text-[#1A6BFF]'>nd</em>
-            </h1>
-            <span className='px-3 py-1 bg-purple-500/10 text-purple-500 border border-purple-500/25 text-xs font-medium rounded-sm'>
-              ⚡ Super Admin
-            </span>
-          </div>
-          <div className='flex items-center gap-4'>
-            <ThemeToggle variant='circle-blur' start='top-right' />
-            <div className='text-right'>
-              <p className='text-sm font-medium text-gray-900 dark:text-[#FAFAFA]'>
-                {user.name}
-              </p>
-              <p className='text-xs text-gray-500 dark:text-[#6B6B6B]'>
-                {user.email}
-              </p>
-            </div>
-            <Button
-              type='button'
-              onClick={() => authClient.signOut()}
-              variant='outlined'
-              className='px-4 py-2 text-sm'
-            >
-              Déconnexion
-            </Button>
-          </div>
-        </div>
-      </header>
-
       {/* Main content */}
       <main className='max-w-7xl mx-auto px-6 py-8'>
         {/* Welcome section */}
