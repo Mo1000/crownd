@@ -40,7 +40,7 @@ const navSections: NavSection[] = [
       {
         icon: TrendingUp,
         label: "Vue Globale",
-        href: "/admin",
+        href: "/admin/dashboard",
       },
       {
         icon: Users,

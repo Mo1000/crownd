@@ -39,9 +39,9 @@ const getActiveEvents = createServerFn({ method: "GET" }).handler(async () => {
     bannerUrl: event.bannerUrl,
     logoUrl: event.logoUrl,
     status: event.status,
-    votingOpenAt: event.votingOpenAt.toISOString(),
-    votingCloseAt: event.votingCloseAt.toISOString(),
-    ceremonyAt: event.ceremonyAt?.toISOString(),
+    votingOpenAt: event.votingOpenAt.toString(),
+    votingCloseAt: event.votingCloseAt.toString(),
+    ceremonyAt: event.ceremonyAt?.toString(),
   }));
 });
 
