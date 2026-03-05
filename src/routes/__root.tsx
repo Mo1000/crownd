@@ -16,7 +16,7 @@ import { getSessionFromServer } from "#/lib/servers/auth/auth";
 import { useEffect } from "react";
 import { useRootStore } from "#/stores/root.store";
 import { createClientOnlyFn } from "@tanstack/react-start";
-
+import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
 interface MyRouterContext {
   queryClient: QueryClient;
 }
@@ -103,7 +103,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body className='font-sans antialiased [overflow-wrap:anywhere] selection:bg-[rgba(79,184,178,0.24)]'>
         <TanStackQueryProvider>
-          {children}
+          <NuqsAdapter>{children}</NuqsAdapter>
           <Toaster />
           <TanStackDevtools
             config={{

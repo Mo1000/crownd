@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import {
   useAdminKPIs,
   useAdminRevenue,
@@ -47,6 +47,7 @@ interface OrganizerData {
 }
 function AdminDashboard() {
   const { user } = Route.useLoaderData();
+  const navigate = useNavigate();
   // Fetch real data from database
   const { data: kpis, isLoading: kpisLoading } = useAdminKPIs();
   const { data: revenue, isLoading: revenueLoading } = useAdminRevenue();
@@ -77,7 +78,7 @@ function AdminDashboard() {
 
   // Pagination logic
   const totalOrganizers = organizers?.count || 0;
-  const totalPages = Math.ceil(totalOrganizers / itemsPerPage);
+  const totalPages = 1;
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedOrganizers = (organizers?.data || []).slice(
@@ -324,6 +325,7 @@ function AdminDashboard() {
             <button
               type='button'
               className='text-[10px] md:text-[11px] font-semibold text-crownd-blue hover:underline'
+              onClick={() => navigate({ to: "/admin/organizers" })}
             >
               Tout voir →
             </button>

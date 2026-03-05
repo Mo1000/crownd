@@ -104,6 +104,9 @@ export const queryKeys = {
 		organizers: () => [...queryKeys.admin.all, "organizers"] as const,
 		organizersList: (filters?: Record<string, unknown>) =>
 			[...queryKeys.admin.organizers(), filters] as const,
+		events: () => [...queryKeys.admin.all, "events"] as const,
+		eventsList: (filters?: Record<string, unknown>) =>
+			[...queryKeys.admin.events(), filters] as const,
 	},
 } as const;
 

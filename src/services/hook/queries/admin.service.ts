@@ -4,6 +4,7 @@ import {
 	getAdminKPIs,
 	getAdminRevenue,
 	getAdminOrganizers,
+	getAdminEvents,
 } from "#/services/api/admin.api";
 
 /**
@@ -36,6 +37,17 @@ export const useAdminOrganizers = () => {
 	return useQuery({
 		queryKey: queryKeys.admin.organizersList(),
 		queryFn: () => getAdminOrganizers(),
+		staleTime: 1000 * 60, // 1 minute
+	});
+};
+
+/**
+ * Hook to fetch events list with stats
+ */
+export const useAdminEvents = () => {
+	return useQuery({
+		queryKey: queryKeys.admin.eventsList(),
+		queryFn: () => getAdminEvents(),
 		staleTime: 1000 * 60, // 1 minute
 	});
 };

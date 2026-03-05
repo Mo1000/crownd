@@ -7,107 +7,93 @@ import {
 	Users,
 	Vote,
 	DollarSign,
+	Loader2,
+	ChevronLeft,
+	ChevronRight,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useAdminEvents } from "#/services/hook/queries/admin.service";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "#/components/ui/table";
 
 export const Route = createFileRoute("/_authed/admin/events/")({
 	component: RouteComponent,
 });
-
-// Mock data - will be replaced with real data from API
-const mockEvents = [
-	{
-		id: 1,
-		name: "Bénin Music Awards 2026",
-		slug: "benin-music-awards-2026",
-		organizer: "Bénin Music Awards",
-		organizerId: 1,
-		status: "active" as const,
-		emoji: "🎵",
-		categories: 12,
-		nominees: 48,
-		totalVotes: 12840,
-		revenue: 840000,
-		votingOpenAt: "2026-02-01",
-		votingCloseAt: "2026-03-15",
-		ceremonyAt: "2026-03-20",
-		daysRemaining: 10,
-	},
-	{
-		id: 2,
-		name: "Festival Cotonou 2026",
-		slug: "festival-cotonou-2026",
-		organizer: "Festival Cotonou",
-		organizerId: 2,
-		status: "active" as const,
-		emoji: "🎭",
-		categories: 8,
-		nominees: 32,
-		totalVotes: 8420,
-		revenue: 520000,
-		votingOpenAt: "2026-02-10",
-		votingCloseAt: "2026-03-25",
-		ceremonyAt: "2026-03-30",
-		daysRemaining: 20,
-	},
-	{
-		id: 3,
-		name: "Talent Awards Lomé",
-		slug: "talent-awards-lome",
-		organizer: "Talent Awards Lomé",
-		organizerId: 3,
-		status: "draft" as const,
-		emoji: "🏆",
-		categories: 6,
-		nominees: 24,
-		totalVotes: 0,
-		revenue: 0,
-		votingOpenAt: "2026-03-15",
-		votingCloseAt: "2026-04-30",
-		ceremonyAt: null,
-		daysRemaining: null,
-	},
-	{
-		id: 4,
-		name: "Miss Abomey 2025",
-		slug: "miss-abomey-2025",
-		organizer: "Miss Abomey 2026",
-		organizerId: 4,
-		status: "closed" as const,
-		emoji: "👗",
-		categories: 5,
-		nominees: 15,
-		totalVotes: 24500,
-		revenue: 1840000,
-		votingOpenAt: "2026-01-10",
-		votingCloseAt: "2026-02-14",
-		ceremonyAt: "2026-02-20",
-		daysRemaining: null,
-	},
-];
 
 type EventStatus = "all" | "active" | "draft" | "closed";
 
 function RouteComponent() {
 	const [selectedStatus, setSelectedStatus] = useState<EventStatus>("all");
 	const [searchQuery, setSearchQuery] = useState("");
+	const [currentPage, setCurrentPage] = useState(1);
+	const itemsPerPage = 10;
+
+	// Fetch real data from database
+	const { data, isLoading, error } = useAdminEvents();
 
 	// Filter events based on status and search
-	const filteredEvents = mockEvents.filter((event) => {
-		const matchesStatus =
-			selectedStatus === "all" || event.status === selectedStatus;
-		const matchesSearch =
-			event.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-			event.organizer.toLowerCase().includes(searchQuery.toLowerCase());
-		return matchesStatus && matchesSearch;
-	});
+	const filteredEvents = useMemo(() => {
+		if (!data?.data) return [];
 
-	// Calculate stats
-	const stats = {
-		total: mockEvents.length,
-		active: mockEvents.filter((e) => e.status === "active").length,
-		draft: mockEvents.filter((e) => e.status === "draft").length,
-		closed: mockEvents.filter((e) => e.status === "closed").length,
+		return data.data.filter((event) => {
+			const matchesStatus =
+				selectedStatus === "all" || event.status === selectedStatus;
+			const matchesSearch =
+				event.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+				event.organizer.toLowerCase().includes(searchQuery.toLowerCase());
+			return matchesStatus && matchesSearch;
+		});
+	}, [data?.data, selectedStatus, searchQuery]);
+
+	// Pagination logic
+	const totalEvents = filteredEvents.length;
+	const totalPages = Math.ceil(totalEvents / itemsPerPage);
+	const startIndex = (currentPage - 1) * itemsPerPage;
+	const endIndex = startIndex + itemsPerPage;
+	const paginatedEvents = filteredEvents.slice(startIndex, endIndex);
+
+	// Reset to page 1 when filters change
+	useEffect(() => {
+		setCurrentPage(1);
+	}, [selectedStatus, searchQuery]);
+
+	// Show loading state
+	if (isLoading) {
+		return (
+			<div className="flex items-center justify-center h-full">
+				<Loader2 className="w-8 h-8 text-crownd-blue animate-spin" />
+			</div>
+		);
+	}
+
+	// Show error state
+	if (error) {
+		return (
+			<div className="flex items-center justify-center h-full">
+				<div className="text-center">
+					<p className="text-sm text-red-500 mb-2">
+						Erreur de chargement des événements
+					</p>
+					<p className="text-xs text-(--text-tertiary)">
+						{error instanceof Error ? error.message : "Une erreur est survenue"}
+					</p>
+				</div>
+			</div>
+		);
+	}
+
+	// Get stats from data
+	const stats = data?.stats || {
+		total: 0,
+		active: 0,
+		draft: 0,
+		closed: 0,
 	};
 
 	const formatDate = (dateString: string | null) => {
@@ -272,34 +258,147 @@ function RouteComponent() {
 				</div>
 
 				{/* Events List */}
-				<div className="space-y-3">
-					{filteredEvents.length === 0 ? (
-						<div className="rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-12 text-center">
-							<p className="text-sm text-(--text-tertiary)">
-								Aucun événement trouvé
-							</p>
-						</div>
-					) : (
-						filteredEvents.map((event) => (
-							<div
-								key={event.id}
-								className="rounded-[10px] border border-(--border-primary) bg-(--bg-primary) overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer"
-							>
-								{/* Mobile Layout */}
-								<div className="md:hidden p-4 space-y-3">
-									<div className="flex items-start justify-between">
-										<div className="flex items-start gap-3 flex-1 min-w-0">
-											<div className="w-10 h-10 rounded-lg bg-(--bg-tertiary) flex items-center justify-center text-xl flex-shrink-0">
-												{event.emoji}
-											</div>
-											<div className="flex-1 min-w-0">
-												<h3 className="text-[13px] font-bold text-(--text-primary) mb-0.5 truncate">
+				{paginatedEvents.length === 0 ? (
+					<div className="rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-12 text-center">
+						<p className="text-sm text-(--text-tertiary)">
+							Aucun événement trouvé
+						</p>
+					</div>
+				) : (
+					<>
+						{/* Desktop Table */}
+						<div className="hidden md:block rounded-[10px] border border-(--border-primary) bg-(--bg-primary) overflow-hidden shadow-sm">
+							<Table>
+								<TableHeader>
+									<TableRow className="bg-(--bg-tertiary) hover:bg-(--bg-tertiary)">
+										<TableHead className="text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary) w-[30%]">
+											Événement
+										</TableHead>
+										<TableHead className="text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)">
+											Organisateur
+										</TableHead>
+										<TableHead className="text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary) text-center">
+											Votes
+										</TableHead>
+										<TableHead className="text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary) text-center">
+											Revenus
+										</TableHead>
+										<TableHead className="text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary) text-center">
+											Clôture
+										</TableHead>
+										<TableHead className="text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary) text-center">
+											Statut
+										</TableHead>
+										<TableHead className="text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary) text-center">
+											Actions
+										</TableHead>
+									</TableRow>
+								</TableHeader>
+								<TableBody>
+									{paginatedEvents.map((event) => (
+										<TableRow key={event.id} className="cursor-pointer">
+											<TableCell>
+												<div className="text-[13px] font-bold text-(--text-primary)">
 													{event.name}
-												</h3>
-												<p className="text-[11px] text-(--text-tertiary)">
+												</div>
+												<div className="text-[11px] text-(--text-tertiary) mt-0.5">
+													{event.categories} catégories · {event.nominees}{" "}
+													nominés
+												</div>
+											</TableCell>
+											<TableCell>
+												<div className="text-[12px] text-(--text-secondary) flex items-center gap-1.5">
+													<Users className="w-3 h-3" />
 													{event.organizer}
-												</p>
-											</div>
+												</div>
+											</TableCell>
+											<TableCell className="text-center">
+												<div className="text-[13px] font-bold text-crownd-blue flex items-center justify-center gap-1">
+													<Vote className="w-3.5 h-3.5" />
+													{formatNumber(event.totalVotes)}
+												</div>
+											</TableCell>
+											<TableCell className="text-center">
+												<div className="text-[13px] font-bold text-crownd-green">
+													{formatNumber(event.revenue / 1000)}K
+												</div>
+												<div className="text-[10px] text-(--text-tertiary)">
+													FCFA
+												</div>
+											</TableCell>
+											<TableCell className="text-center">
+												<div className="text-[11px] font-medium text-(--text-primary)">
+													{formatDate(event.votingCloseAt)}
+												</div>
+												{event.daysRemaining !== null &&
+													event.status === "active" && (
+														<div className="text-[10px] text-crownd-amber font-semibold mt-0.5">
+															{event.daysRemaining}j restants
+														</div>
+													)}
+											</TableCell>
+											<TableCell className="text-center">
+												{getStatusBadge(event.status)}
+											</TableCell>
+											<TableCell className="text-center">
+												<button
+													type="button"
+													className="px-2.5 py-1 rounded border border-crownd-blue-border text-crownd-blue text-[10px] font-bold hover:bg-crownd-blue-dim transition-colors"
+												>
+													Détails
+												</button>
+											</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+
+							{/* Pagination Controls */}
+							{totalPages > 1 && (
+								<div className="flex items-center justify-between px-5 py-3 border-t border-(--border-primary) bg-(--bg-secondary)">
+									<div className="text-[11px] text-(--text-secondary)">
+										Page {currentPage} sur {totalPages} · {totalEvents}{" "}
+										événement{totalEvents > 1 ? "s" : ""}
+									</div>
+									<div className="flex items-center gap-2">
+										<button
+											type="button"
+											onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+											disabled={currentPage === 1}
+											className="p-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+										>
+											<ChevronLeft className="w-4 h-4" />
+										</button>
+										<button
+											type="button"
+											onClick={() =>
+												setCurrentPage(Math.min(totalPages, currentPage + 1))
+											}
+											disabled={currentPage === totalPages}
+											className="p-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+										>
+											<ChevronRight className="w-4 h-4" />
+										</button>
+									</div>
+								</div>
+							)}
+						</div>
+
+						{/* Mobile Card Layout */}
+						<div className="md:hidden space-y-3">
+							{paginatedEvents.map((event) => (
+								<div
+									key={event.id}
+									className="rounded-[10px] border border-(--border-primary) bg-(--bg-primary) overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer p-4 space-y-3"
+								>
+									<div className="flex items-start justify-between">
+										<div className="flex-1 min-w-0">
+											<h3 className="text-[13px] font-bold text-(--text-primary) mb-0.5 truncate">
+												{event.name}
+											</h3>
+											<p className="text-[11px] text-(--text-tertiary)">
+												{event.organizer}
+											</p>
 										</div>
 										{getStatusBadge(event.status)}
 									</div>
@@ -339,70 +438,39 @@ function RouteComponent() {
 										</div>
 									)}
 								</div>
+							))}
 
-								{/* Desktop Layout */}
-								<div className="hidden md:flex items-center gap-6 p-5">
-									{/* Event Info */}
-									<div className="flex items-center gap-3 flex-1 min-w-0">
-										<div className="w-12 h-12 rounded-lg bg-(--bg-tertiary) flex items-center justify-center text-2xl flex-shrink-0">
-											{event.emoji}
-										</div>
-										<div className="flex-1 min-w-0">
-											<h3 className="text-[13px] font-bold text-(--text-primary) mb-0.5 truncate">
-												{event.name}
-											</h3>
-											<p className="text-[11px] text-(--text-tertiary) flex items-center gap-1.5">
-												<Users className="w-3 h-3" />
-												{event.organizer}
-											</p>
-										</div>
+							{/* Mobile Pagination */}
+							{totalPages > 1 && (
+								<div className="flex items-center justify-between p-4 rounded-lg border border-(--border-primary) bg-(--bg-secondary)">
+									<div className="text-[11px] text-(--text-secondary)">
+										Page {currentPage}/{totalPages}
 									</div>
-
-									{/* Stats */}
-									<div className="flex items-center gap-6">
-										<div className="text-center">
-											<div className="text-[10px] text-(--text-tertiary) mb-1">
-												Votes
-											</div>
-											<div className="text-sm font-bold text-crownd-blue flex items-center gap-1">
-												<Vote className="w-3.5 h-3.5" />
-												{formatNumber(event.totalVotes)}
-											</div>
-										</div>
-										<div className="text-center">
-											<div className="text-[10px] text-(--text-tertiary) mb-1">
-												Revenus
-											</div>
-											<div className="text-sm font-bold text-crownd-green flex items-center gap-1">
-												<DollarSign className="w-3.5 h-3.5" />
-												{formatNumber(event.revenue / 1000)}K
-											</div>
-										</div>
-										<div className="text-center min-w-[80px]">
-											<div className="text-[10px] text-(--text-tertiary) mb-1">
-												Clôture
-											</div>
-											<div className="text-[11px] font-medium text-(--text-primary)">
-												{formatDate(event.votingCloseAt)}
-											</div>
-										</div>
-									</div>
-
-									{/* Status & Actions */}
-									<div className="flex items-center gap-3">
-										{getStatusBadge(event.status)}
+									<div className="flex items-center gap-2">
 										<button
 											type="button"
-											className="px-3 py-1.5 rounded border border-crownd-blue-border text-crownd-blue text-[10px] font-bold hover:bg-crownd-blue-dim transition-colors"
+											onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+											disabled={currentPage === 1}
+											className="p-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
 										>
-											Voir détails
+											<ChevronLeft className="w-4 h-4" />
+										</button>
+										<button
+											type="button"
+											onClick={() =>
+												setCurrentPage(Math.min(totalPages, currentPage + 1))
+											}
+											disabled={currentPage === totalPages}
+											className="p-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+										>
+											<ChevronRight className="w-4 h-4" />
 										</button>
 									</div>
 								</div>
-							</div>
-						))
-					)}
-				</div>
+							)}
+						</div>
+					</>
+				)}
 			</div>
 		</div>
 	);

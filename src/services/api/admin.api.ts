@@ -155,3 +155,87 @@ export const getAdminOrganizers = createServerFn({ method: "GET" }).handler(
     }
   },
 );
+
+/**
+ * Server function to get events list with stats
+ */
+export const getAdminEvents = createServerFn({ method: "GET" }).handler(
+  async () => {
+    const em = await getEm();
+
+    try {
+      // Get all events with organizer and related data
+      const events = await em.find(
+        Event,
+        {},
+        {
+          populate: ["organizer", "categories", "nominees"],
+          orderBy: { createdAt: "DESC" },
+        },
+      );
+
+      // Calculate stats for each event
+      const eventsData = await Promise.all(
+        events.map(async (event) => {
+          // Count total votes for this event
+          const totalVotes = await em.count(Vote, { event: event.id });
+
+          // Calculate revenue from vote transactions
+          const voteTransactions = await em.find(VoteTransaction, {
+            event: event.id,
+          });
+          const revenue = voteTransactions.reduce(
+            (sum, t) => sum + (t.totalAmount || 0),
+            0,
+          );
+
+          // Calculate days remaining
+          const now = new Date();
+          const closeDate = new Date(event.votingCloseAt);
+          const daysRemaining =
+            event.status === EventStatus.ACTIVE
+              ? Math.max(
+                  0,
+                  Math.ceil(
+                    (closeDate.getTime() - now.getTime()) /
+                      (1000 * 60 * 60 * 24),
+                  ),
+                )
+              : null;
+
+          return {
+            id: event.id,
+            name: event.name,
+            slug: event.slug,
+            organizer: event.organizer.name,
+            organizerId: event.organizer.id,
+            status: event.status,
+            categories: event.categories.length,
+            nominees: event.nominees.length,
+            totalVotes,
+            revenue,
+            votingOpenAt: event.votingOpenAt.toISOString(),
+            votingCloseAt: event.votingCloseAt.toISOString(),
+            ceremonyAt: event.ceremonyAt?.toISOString() || null,
+            daysRemaining,
+          };
+        }),
+      );
+
+      // Calculate status counts
+      const stats = {
+        total: eventsData.length,
+        active: eventsData.filter((e) => e.status === EventStatus.ACTIVE)
+          .length,
+        draft: eventsData.filter((e) => e.status === EventStatus.DRAFT).length,
+        closed: eventsData.filter((e) => e.status === EventStatus.CLOSED)
+          .length,
+      };
+
+      console.log(eventsData, "amos");
+      return { data: eventsData, stats };
+    } catch (error) {
+      throw error;
+    }
+  },
+);
