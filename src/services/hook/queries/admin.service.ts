@@ -32,11 +32,18 @@ export const useAdminRevenue = () => {
 
 /**
  * Hook to fetch organizers list with stats
+ * Accepts pagination and search parameters
  */
-export const useAdminOrganizers = () => {
+export const useAdminOrganizers = (
+  params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+  } = {},
+) => {
   return useQuery({
-    queryKey: queryKeys.admin.organizersList(),
-    queryFn: () => getAdminOrganizers(),
+    queryKey: queryKeys.admin.organizersList(params),
+    queryFn: () => getAdminOrganizers({ data: params }),
     staleTime: 1000 * 60, // 1 minute
   });
 };

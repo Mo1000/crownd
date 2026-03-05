@@ -77,7 +77,7 @@ function AdminDashboard() {
   ).length;
 
   // Pagination logic
-  const totalOrganizers = organizers?.count || 0;
+  const totalOrganizers = organizers?.pagination.totalCount || 0;
   const totalPages = 1;
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
