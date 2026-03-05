@@ -530,9 +530,10 @@ function AdminDashboard() {
                   type='button'
                   onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                   disabled={currentPage === 1}
-                  className='p-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors'
+                  className='px-3 py-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 text-[11px] font-medium'
                 >
-                  <ChevronLeft className='w-4 h-4' />
+                  <ChevronLeft className='w-3.5 h-3.5' />
+                  Précédent
                 </button>
                 <button
                   type='button'
@@ -540,9 +541,10 @@ function AdminDashboard() {
                     setCurrentPage(Math.min(totalPages, currentPage + 1))
                   }
                   disabled={currentPage === totalPages}
-                  className='p-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors'
+                  className='px-3 py-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 text-[11px] font-medium'
                 >
-                  <ChevronRight className='w-4 h-4' />
+                  Suivant
+                  <ChevronRight className='w-3.5 h-3.5' />
                 </button>
               </div>
             </div>

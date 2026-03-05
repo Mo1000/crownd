@@ -8,14 +8,14 @@ import {
 } from "#/components/ui/table";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-type Column<T> = {
+type Column<T = any> = {
   header: string;
   accessor: keyof T | ((row: T) => React.ReactNode);
   className?: string;
   headerClassName?: string;
 };
 
-type AdminTableProps<T> = {
+type AdminTableProps<T = any> = {
   data: T[];
   columns: Column<T>[];
   pagination?: {
@@ -28,7 +28,7 @@ type AdminTableProps<T> = {
   getRowKey: (row: T) => string | number;
 };
 
-export function AdminTable<T>({
+export function AdminTable<T = any>({
   data,
   columns,
   pagination,
