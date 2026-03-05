@@ -27,6 +27,7 @@ import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthedOrganizerDashboardRouteImport } from './routes/_authed/organizer/dashboard'
 import { Route as AuthedAdminDashboardRouteImport } from './routes/_authed/admin/dashboard'
 import { Route as AuthedOrganizerEventsIndexRouteImport } from './routes/_authed/organizer/events/index'
+import { Route as AuthedAdminEventsIndexRouteImport } from './routes/_authed/admin/events/index'
 import { Route as AuthedOrganizerEventsNewRouteImport } from './routes/_authed/organizer/events/new'
 import { Route as AuthedOrganizerEventsDetailsEventIdRouteImport } from './routes/_authed/organizer/events/details/$eventId'
 
@@ -121,6 +122,11 @@ const AuthedOrganizerEventsIndexRoute =
     path: '/events/',
     getParentRoute: () => AuthedOrganizerRoute,
   } as any)
+const AuthedAdminEventsIndexRoute = AuthedAdminEventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
 const AuthedOrganizerEventsNewRoute =
   AuthedOrganizerEventsNewRouteImport.update({
     id: '/events/new',
@@ -152,6 +158,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthedAdminIndexRoute
   '/organizer/': typeof AuthedOrganizerIndexRoute
   '/organizer/events/new': typeof AuthedOrganizerEventsNewRoute
+  '/admin/events/': typeof AuthedAdminEventsIndexRoute
   '/organizer/events/': typeof AuthedOrganizerEventsIndexRoute
   '/organizer/events/details/$eventId': typeof AuthedOrganizerEventsDetailsEventIdRoute
 }
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthedAdminIndexRoute
   '/organizer': typeof AuthedOrganizerIndexRoute
   '/organizer/events/new': typeof AuthedOrganizerEventsNewRoute
+  '/admin/events': typeof AuthedAdminEventsIndexRoute
   '/organizer/events': typeof AuthedOrganizerEventsIndexRoute
   '/organizer/events/details/$eventId': typeof AuthedOrganizerEventsDetailsEventIdRoute
 }
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/_authed/admin/': typeof AuthedAdminIndexRoute
   '/_authed/organizer/': typeof AuthedOrganizerIndexRoute
   '/_authed/organizer/events/new': typeof AuthedOrganizerEventsNewRoute
+  '/_authed/admin/events/': typeof AuthedAdminEventsIndexRoute
   '/_authed/organizer/events/': typeof AuthedOrganizerEventsIndexRoute
   '/_authed/organizer/events/details/$eventId': typeof AuthedOrganizerEventsDetailsEventIdRoute
 }
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/organizer/'
     | '/organizer/events/new'
+    | '/admin/events/'
     | '/organizer/events/'
     | '/organizer/events/details/$eventId'
   fileRoutesByTo: FileRoutesByTo
@@ -236,6 +246,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/organizer'
     | '/organizer/events/new'
+    | '/admin/events'
     | '/organizer/events'
     | '/organizer/events/details/$eventId'
   id:
@@ -258,6 +269,7 @@ export interface FileRouteTypes {
     | '/_authed/admin/'
     | '/_authed/organizer/'
     | '/_authed/organizer/events/new'
+    | '/_authed/admin/events/'
     | '/_authed/organizer/events/'
     | '/_authed/organizer/events/details/$eventId'
   fileRoutesById: FileRoutesById
@@ -404,6 +416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedOrganizerEventsIndexRouteImport
       parentRoute: typeof AuthedOrganizerRoute
     }
+    '/_authed/admin/events/': {
+      id: '/_authed/admin/events/'
+      path: '/events'
+      fullPath: '/admin/events/'
+      preLoaderRoute: typeof AuthedAdminEventsIndexRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
     '/_authed/organizer/events/new': {
       id: '/_authed/organizer/events/new'
       path: '/events/new'
@@ -424,11 +443,13 @@ declare module '@tanstack/react-router' {
 interface AuthedAdminRouteChildren {
   AuthedAdminDashboardRoute: typeof AuthedAdminDashboardRoute
   AuthedAdminIndexRoute: typeof AuthedAdminIndexRoute
+  AuthedAdminEventsIndexRoute: typeof AuthedAdminEventsIndexRoute
 }
 
 const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
   AuthedAdminDashboardRoute: AuthedAdminDashboardRoute,
   AuthedAdminIndexRoute: AuthedAdminIndexRoute,
+  AuthedAdminEventsIndexRoute: AuthedAdminEventsIndexRoute,
 }
 
 const AuthedAdminRouteWithChildren = AuthedAdminRoute._addFileChildren(

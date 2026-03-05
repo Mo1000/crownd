@@ -36,7 +36,8 @@ const SelectFieldDumb = ({
 	ref,
 	...inputProps
 }: SelectFieldProps) => {
-	const id = useId();
+	// Use stable ID based on name prop to prevent SSR hydration mismatch
+	const id = inputProps.name ? `${inputProps.name}-select` : useId();
 
 	return (
 		<div className={cn("mt-2", className)}>
