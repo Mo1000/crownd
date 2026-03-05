@@ -20,7 +20,7 @@
     "migration:down": "tsx node_modules/.bin/mikro-orm migration:down",
     "migration:fresh": "tsx node_modules/.bin/mikro-orm migration:fresh",
     "migration:pending": "tsx node_modules/.bin/mikro-orm migration:pending",
-    "seed:run": "mikro-orm seeder:run --class=CustomSeeder"
+    "seed:run": "tsx node_modules/.bin/mikro-orm seeder:run --class=CustomSeeder"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

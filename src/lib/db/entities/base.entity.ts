@@ -1,4 +1,4 @@
-import { BaseEntity, PrimaryKey, Property } from "@mikro-orm/core";
+import { BaseEntity, Opt, PrimaryKey, Property } from "@mikro-orm/core";
 
 export abstract class AppBaseEntity extends BaseEntity {
   @PrimaryKey({ type: "uuid", defaultRaw: "gen_random_uuid()" })
@@ -11,12 +11,12 @@ export abstract class AppBaseEntity extends BaseEntity {
     type: "Date",
     onCreate: () => new Date(),
   })
-  createdAt: Date = new Date();
+  createdAt: Date & Opt = new Date();
 
   @Property({
     type: "Date",
     nullable: true,
     onUpdate: () => new Date(),
   })
-  updatedAt?: Date;
+  updatedAt?: Date & Opt;
 }
