@@ -12,7 +12,18 @@ import {
   Vote,
   DollarSign,
   CreditCard,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "#/components/ui/table";
+import { useState } from "react";
 
 export const Route = createFileRoute("/_authed/admin/dashboard")({
   loader: async ({ context }) => {
@@ -42,6 +53,10 @@ function AdminDashboard() {
   const { data: organizers, isLoading: organizersLoading } =
     useAdminOrganizers();
 
+  // Pagination state - limit to 10 per page
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
   // Show loading state
   if (kpisLoading || revenueLoading || organizersLoading) {
     return (
@@ -56,9 +71,19 @@ function AdminDashboard() {
     new Intl.NumberFormat("fr-FR").format(num);
 
   // Calculate low credit organizers
-  const lowCreditOrganizers = (organizers || []).filter(
+  const lowCreditOrganizers = (organizers?.data || []).filter(
     (org: OrganizerData) => org.credits < 15,
   ).length;
+
+  // Pagination logic
+  const totalOrganizers = organizers?.count || 0;
+  const totalPages = Math.ceil(totalOrganizers / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedOrganizers = (organizers?.data || []).slice(
+    startIndex,
+    endIndex,
+  );
 
   if (!user) {
     throw redirect({ to: "/auth/login" });
@@ -288,9 +313,14 @@ function AdminDashboard() {
         {/* Organisateurs Table */}
         <div className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) overflow-hidden shadow-sm'>
           <div className='flex items-center justify-between px-4 md:px-5 py-4 border-b border-(--border-primary)'>
-            <span className='text-xs md:text-[13px] font-bold text-(--text-primary)'>
-              Organisateurs
-            </span>
+            <div className='flex items-center gap-2'>
+              <span className='text-xs md:text-[13px] font-bold text-(--text-primary)'>
+                Organisateurs
+              </span>
+              <span className='text-[10px] text-(--text-tertiary)'>
+                ({totalOrganizers} au total)
+              </span>
+            </div>
             <button
               type='button'
               className='text-[10px] md:text-[11px] font-semibold text-crownd-blue hover:underline'
@@ -299,68 +329,61 @@ function AdminDashboard() {
             </button>
           </div>
 
-          {/* Table Header - hidden on mobile */}
-          <div className='hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-4 px-5 py-2.5 bg-(--bg-tertiary) border-b border-(--border-primary)'>
-            <div className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)'>
-              Organisateur
-            </div>
-            <div className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)'>
-              Statut
-            </div>
-            <div className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)'>
-              Crédits
-            </div>
-            <div className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)'>
-              Événements
-            </div>
-            <div className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)'>
-              Actions
-            </div>
-          </div>
-
-          {/* Table Rows */}
-          {(organizers || []).map((org: OrganizerData) => (
-            <div
-              key={org.id}
-              className='px-4 md:px-5 py-3 border-b border-(--border-primary) last:border-0 hover:bg-(--bg-tertiary) transition-colors cursor-pointer'
-            >
-              {/* Mobile Card Layout */}
-              <div className='md:hidden space-y-3'>
-                <div className='flex items-start justify-between'>
-                  <div className='flex-1'>
-                    <div className='text-[13px] font-medium text-(--text-primary)'>
-                      {org.name}
-                    </div>
-                    <div className='text-[11px] text-(--text-tertiary) mt-0.5'>
-                      Inscrit {org.registeredDate}
-                    </div>
-                  </div>
-                  <div>
-                    {org.status === "active" && (
-                      <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-green-dim text-crownd-green text-[10px] font-bold tracking-wide uppercase'>
-                        <span className='w-1.5 h-1.5 rounded-full bg-crownd-green' />
-                        Actif
-                      </span>
-                    )}
-                    {org.status === "new" && (
-                      <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-blue-dim text-crownd-blue text-[10px] font-bold tracking-wide uppercase'>
-                        <span className='w-1.5 h-1.5 rounded-full bg-crownd-blue' />
-                        Nouveau
-                      </span>
-                    )}
-                    {org.status === "suspended" && (
-                      <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-red-dim text-crownd-red text-[10px] font-bold tracking-wide uppercase'>
-                        <span className='w-1.5 h-1.5 rounded-full bg-crownd-red' />
-                        Suspendu
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div className='flex items-center gap-4 text-xs'>
-                  <div>
-                    <span className='text-(--text-tertiary)'>Crédits: </span>
-                    <span
-                      className={`font-bold ${
+          {/* Desktop Table */}
+          <div className='hidden md:block'>
+            <Table>
+              <TableHeader>
+                <TableRow className='bg-(--bg-tertiary) hover:bg-(--bg-tertiary)'>
+                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary) w-[35%]'>
+                    Organisateur
+                  </TableHead>
+                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)'>
+                    Statut
+                  </TableHead>
+                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)'>
+                    Crédits
+                  </TableHead>
+                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)'>
+                    Événements
+                  </TableHead>
+                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)'>
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {paginatedOrganizers.map((org: OrganizerData) => (
+                  <TableRow key={org.id} className='cursor-pointer'>
+                    <TableCell>
+                      <div className='text-[13px] font-medium text-(--text-primary)'>
+                        {org.name}
+                      </div>
+                      <div className='text-[11px] text-(--text-tertiary) mt-0.5'>
+                        Inscrit {org.registeredDate}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {org.status === "active" && (
+                        <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-green-dim text-crownd-green text-[10px] font-bold tracking-wide uppercase'>
+                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-green' />
+                          Actif
+                        </span>
+                      )}
+                      {org.status === "new" && (
+                        <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-blue-dim text-crownd-blue text-[10px] font-bold tracking-wide uppercase'>
+                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-blue' />
+                          Nouveau
+                        </span>
+                      )}
+                      {org.status === "suspended" && (
+                        <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-red-dim text-crownd-red text-[10px] font-bold tracking-wide uppercase'>
+                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-red' />
+                          Suspendu
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell
+                      className={`text-[13px] font-bold ${
                         org.credits > 20
                           ? "text-crownd-green"
                           : org.credits > 0
@@ -369,110 +392,159 @@ function AdminDashboard() {
                       }`}
                     >
                       {org.credits}
-                    </span>
-                  </div>
-                  <div>
-                    <span className='text-(--text-tertiary)'>Événements: </span>
-                    <span className='font-bold text-(--text-primary)'>
+                    </TableCell>
+                    <TableCell className='text-[13px] font-bold text-(--text-primary)'>
                       {org.events}
-                    </span>
+                    </TableCell>
+                    <TableCell>
+                      <div className='flex items-center gap-1.5'>
+                        <button
+                          type='button'
+                          className='px-2.5 py-1 rounded border border-crownd-blue-border text-crownd-blue text-[10px] font-bold hover:bg-crownd-blue-dim transition-colors'
+                        >
+                          Voir
+                        </button>
+                        {org.status === "suspended" ? (
+                          <button
+                            type='button'
+                            className='px-2.5 py-1 rounded border border-crownd-green/20 text-crownd-green text-[10px] font-bold hover:bg-crownd-green-dim transition-colors'
+                          >
+                            Réactiver
+                          </button>
+                        ) : (
+                          <button
+                            type='button'
+                            className='px-2.5 py-1 rounded border border-crownd-green/20 text-crownd-green text-[10px] font-bold hover:bg-crownd-green-dim transition-colors'
+                          >
+                            + Crédits
+                          </button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* Mobile Card Layout */}
+          <div className='md:hidden'>
+            {paginatedOrganizers.map((org: OrganizerData) => (
+              <div
+                key={org.id}
+                className='px-4 py-3 border-b border-(--border-primary) last:border-0 hover:bg-(--bg-tertiary) transition-colors cursor-pointer'
+              >
+                <div className='space-y-3'>
+                  <div className='flex items-start justify-between'>
+                    <div className='flex-1'>
+                      <div className='text-[13px] font-medium text-(--text-primary)'>
+                        {org.name}
+                      </div>
+                      <div className='text-[11px] text-(--text-tertiary) mt-0.5'>
+                        Inscrit {org.registeredDate}
+                      </div>
+                    </div>
+                    <div>
+                      {org.status === "active" && (
+                        <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-green-dim text-crownd-green text-[10px] font-bold tracking-wide uppercase'>
+                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-green' />
+                          Actif
+                        </span>
+                      )}
+                      {org.status === "new" && (
+                        <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-blue-dim text-crownd-blue text-[10px] font-bold tracking-wide uppercase'>
+                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-blue' />
+                          Nouveau
+                        </span>
+                      )}
+                      {org.status === "suspended" && (
+                        <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-red-dim text-crownd-red text-[10px] font-bold tracking-wide uppercase'>
+                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-red' />
+                          Suspendu
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <div className='flex items-center gap-1.5'>
-                  <button
-                    type='button'
-                    className='flex-1 px-2.5 py-1.5 rounded border border-crownd-blue-border text-crownd-blue text-[10px] font-bold hover:bg-crownd-blue-dim transition-colors'
-                  >
-                    Voir
-                  </button>
-                  {org.status === "suspended" ? (
+                  <div className='flex items-center gap-4 text-xs'>
+                    <div>
+                      <span className='text-(--text-tertiary)'>Crédits: </span>
+                      <span
+                        className={`font-bold ${
+                          org.credits > 20
+                            ? "text-crownd-green"
+                            : org.credits > 0
+                              ? "text-crownd-amber"
+                              : "text-(--text-tertiary)"
+                        }`}
+                      >
+                        {org.credits}
+                      </span>
+                    </div>
+                    <div>
+                      <span className='text-(--text-tertiary)'>
+                        Événements:{" "}
+                      </span>
+                      <span className='font-bold text-(--text-primary)'>
+                        {org.events}
+                      </span>
+                    </div>
+                  </div>
+                  <div className='flex items-center gap-1.5'>
                     <button
                       type='button'
-                      className='flex-1 px-2.5 py-1.5 rounded border border-crownd-green/20 text-crownd-green text-[10px] font-bold hover:bg-crownd-green-dim transition-colors'
+                      className='flex-1 px-2.5 py-1.5 rounded border border-crownd-blue-border text-crownd-blue text-[10px] font-bold hover:bg-crownd-blue-dim transition-colors'
                     >
-                      Réactiver
+                      Voir
                     </button>
-                  ) : (
-                    <button
-                      type='button'
-                      className='flex-1 px-2.5 py-1.5 rounded border border-crownd-green/20 text-crownd-green text-[10px] font-bold hover:bg-crownd-green-dim transition-colors'
-                    >
-                      + Crédits
-                    </button>
-                  )}
+                    {org.status === "suspended" ? (
+                      <button
+                        type='button'
+                        className='flex-1 px-2.5 py-1.5 rounded border border-crownd-green/20 text-crownd-green text-[10px] font-bold hover:bg-crownd-green-dim transition-colors'
+                      >
+                        Réactiver
+                      </button>
+                    ) : (
+                      <button
+                        type='button'
+                        className='flex-1 px-2.5 py-1.5 rounded border border-crownd-green/20 text-crownd-green text-[10px] font-bold hover:bg-crownd-green-dim transition-colors'
+                      >
+                        + Crédits
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
+            ))}
+          </div>
 
-              {/* Desktop Grid Layout */}
-              <div className='hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-4 items-center'>
-                <div>
-                  <div className='text-[13px] font-medium text-(--text-primary)'>
-                    {org.name}
-                  </div>
-                  <div className='text-[11px] text-(--text-tertiary) mt-0.5'>
-                    Inscrit {org.registeredDate}
-                  </div>
-                </div>
-                <div>
-                  {org.status === "active" && (
-                    <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-green-dim text-crownd-green text-[10px] font-bold tracking-wide uppercase'>
-                      <span className='w-1.5 h-1.5 rounded-full bg-crownd-green' />
-                      Actif
-                    </span>
-                  )}
-                  {org.status === "new" && (
-                    <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-blue-dim text-crownd-blue text-[10px] font-bold tracking-wide uppercase'>
-                      <span className='w-1.5 h-1.5 rounded-full bg-crownd-blue' />
-                      Nouveau
-                    </span>
-                  )}
-                  {org.status === "suspended" && (
-                    <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-red-dim text-crownd-red text-[10px] font-bold tracking-wide uppercase'>
-                      <span className='w-1.5 h-1.5 rounded-full bg-crownd-red' />
-                      Suspendu
-                    </span>
-                  )}
-                </div>
-                <div
-                  className={`text-[13px] font-bold ${
-                    org.credits > 20
-                      ? "text-crownd-green"
-                      : org.credits > 0
-                        ? "text-crownd-amber"
-                        : "text-(--text-tertiary)"
-                  }`}
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div className='flex items-center justify-between px-4 md:px-5 py-3 border-t border-(--border-primary) bg-(--bg-secondary)'>
+              <div className='text-[11px] text-(--text-secondary)'>
+                Page {currentPage} sur {totalPages}
+              </div>
+              <div className='flex items-center gap-2'>
+                <button
+                  type='button'
+                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                  disabled={currentPage === 1}
+                  className='p-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors'
                 >
-                  {org.credits}
-                </div>
-                <div className='text-[13px] font-bold text-(--text-primary)'>
-                  {org.events}
-                </div>
-                <div className='flex items-center gap-1.5'>
-                  <button
-                    type='button'
-                    className='px-2.5 py-1 rounded border border-crownd-blue-border text-crownd-blue text-[10px] font-bold hover:bg-crownd-blue-dim transition-colors'
-                  >
-                    Voir
-                  </button>
-                  {org.status === "suspended" ? (
-                    <button
-                      type='button'
-                      className='px-2.5 py-1 rounded border border-crownd-green/20 text-crownd-green text-[10px] font-bold hover:bg-crownd-green-dim transition-colors'
-                    >
-                      Réactiver
-                    </button>
-                  ) : (
-                    <button
-                      type='button'
-                      className='px-2.5 py-1 rounded border border-crownd-green/20 text-crownd-green text-[10px] font-bold hover:bg-crownd-green-dim transition-colors'
-                    >
-                      + Crédits
-                    </button>
-                  )}
-                </div>
+                  <ChevronLeft className='w-4 h-4' />
+                </button>
+                <button
+                  type='button'
+                  onClick={() =>
+                    setCurrentPage(Math.min(totalPages, currentPage + 1))
+                  }
+                  disabled={currentPage === totalPages}
+                  className='p-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors'
+                >
+                  <ChevronRight className='w-4 h-4' />
+                </button>
               </div>
             </div>
-          ))}
+          )}
         </div>
       </div>
     </div>

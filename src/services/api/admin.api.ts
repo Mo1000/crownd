@@ -1,5 +1,3 @@
-import { MikroORM } from "@mikro-orm/core";
-import mikroOrmConfig from "#/lib/db/mikro-orm.config";
 import { User } from "#/lib/db/entities/user.entity";
 import { Event } from "#/lib/db/entities/event.entity";
 import { Vote } from "#/lib/db/entities/vote.entity";
@@ -68,8 +66,7 @@ export const getAdminKPIs = createServerFn({ method: "GET" }).handler(
  */
 export const getAdminRevenue = createServerFn({ method: "GET" }).handler(
   async () => {
-    const orm = await MikroORM.init(mikroOrmConfig);
-    const em = orm.em.fork();
+    const em = await getEm();
 
     try {
       // Get all vote transactions
@@ -102,8 +99,6 @@ export const getAdminRevenue = createServerFn({ method: "GET" }).handler(
       const avgCommissionRate =
         voteTransactions.length > 0 ? (commissions / totalAmount) * 100 : 10;
 
-      await orm.close();
-
       return {
         total: totalAmount + creditsSales,
         creditsSales,
@@ -112,7 +107,6 @@ export const getAdminRevenue = createServerFn({ method: "GET" }).handler(
         paidVotes: paidVotesCount,
       };
     } catch (error) {
-      await orm.close();
       throw error;
     }
   },
@@ -123,18 +117,17 @@ export const getAdminRevenue = createServerFn({ method: "GET" }).handler(
  */
 export const getAdminOrganizers = createServerFn({ method: "GET" }).handler(
   async () => {
-    const orm = await MikroORM.init(mikroOrmConfig);
-    const em = orm.em.fork();
+    const em = await getEm();
 
     try {
       // Get all organizers with their events loaded
-      const organizers = await em.find(
+      const [organizers, count] = await em.findAndCount(
         User,
         { role: UserRoleEnum.ORGANIZER },
         {
           populate: ["events"],
           orderBy: { createdAt: "DESC" },
-          limit: 50,
+          limit: 10,
         },
       );
 
@@ -156,11 +149,8 @@ export const getAdminOrganizers = createServerFn({ method: "GET" }).handler(
         events: org.events.length,
       }));
 
-      await orm.close();
-
-      return organizersData;
+      return { data: organizersData, count };
     } catch (error) {
-      await orm.close();
       throw error;
     }
   },
