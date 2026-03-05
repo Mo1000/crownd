@@ -10,6 +10,7 @@ import { EventStatus } from "#/enums/event.enum";
 import { UserRoleEnum } from "#/enums/user.enum";
 import { createServerFn } from "@tanstack/react-start";
 import { getEm } from "#/lib/db";
+import z from "zod";
 
 /**
  * Server function to get admin dashboard KPIs
@@ -158,21 +159,53 @@ export const getAdminOrganizers = createServerFn({ method: "GET" }).handler(
 
 /**
  * Server function to get events list with stats
+ * Supports server-side pagination, search, and filtering
  */
-export const getAdminEvents = createServerFn({ method: "GET" }).handler(
-  async () => {
+export const getAdminEvents = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({
+      page: z.number().optional().default(1),
+      limit: z.number().optional().default(10),
+      search: z.string().optional().default(""),
+      status: z.string().optional().default("all"),
+    }),
+  )
+  .handler(async ({ data }) => {
     const em = await getEm();
 
+    // Parse and validate input with defaults
+    const page = data?.page || 1;
+    const limit = data?.limit || 10;
+    const search = data?.search || "";
+    const status = data?.status || "all";
+
     try {
-      // Get all events with organizer and related data
-      const events = await em.find(
-        Event,
-        {},
-        {
-          populate: ["organizer", "categories", "nominees"],
-          orderBy: { createdAt: "DESC" },
-        },
-      );
+      // Build filter conditions
+      const where: any = {};
+
+      // Filter by status
+      if (status !== "all") {
+        where.status = status;
+      }
+
+      // Filter by search (name or organizer name)
+      if (search) {
+        where.$or = [
+          { name: { $ilike: `%${search}%` } },
+          { organizer: { name: { $ilike: `%${search}%` } } },
+        ];
+      }
+
+      // Calculate pagination
+      const offset = (page - 1) * limit;
+
+      // Get events with count (server-side pagination)
+      const [events, totalCount] = await em.findAndCount(Event, where, {
+        populate: ["organizer", "categories", "nominees"],
+        orderBy: { createdAt: "DESC" },
+        limit,
+        offset,
+      });
 
       // Calculate stats for each event
       const eventsData = await Promise.all(
@@ -214,28 +247,44 @@ export const getAdminEvents = createServerFn({ method: "GET" }).handler(
             nominees: event.nominees.length,
             totalVotes,
             revenue,
-            votingOpenAt: event.votingOpenAt.toISOString(),
-            votingCloseAt: event.votingCloseAt.toISOString(),
-            ceremonyAt: event.ceremonyAt?.toISOString() || null,
+            votingOpenAt: event.votingOpenAt.toString(),
+            votingCloseAt: event.votingCloseAt.toString(),
+            ceremonyAt: event.ceremonyAt?.toString() || null,
             daysRemaining,
           };
         }),
       );
 
-      // Calculate status counts
+      // Calculate total stats (across all events, not just current page)
+      const allActiveCount = await em.count(Event, {
+        status: EventStatus.ACTIVE,
+      });
+      const allDraftCount = await em.count(Event, {
+        status: EventStatus.DRAFT,
+      });
+      const allClosedCount = await em.count(Event, {
+        status: EventStatus.CLOSED,
+      });
+      const allTotalCount = await em.count(Event);
+
       const stats = {
-        total: eventsData.length,
-        active: eventsData.filter((e) => e.status === EventStatus.ACTIVE)
-          .length,
-        draft: eventsData.filter((e) => e.status === EventStatus.DRAFT).length,
-        closed: eventsData.filter((e) => e.status === EventStatus.CLOSED)
-          .length,
+        total: allTotalCount,
+        active: allActiveCount,
+        draft: allDraftCount,
+        closed: allClosedCount,
       };
 
-      console.log(eventsData, "amos");
-      return { data: eventsData, stats };
+      return {
+        data: eventsData,
+        stats,
+        pagination: {
+          page,
+          limit,
+          totalCount,
+          totalPages: Math.ceil(totalCount / limit),
+        },
+      };
     } catch (error) {
       throw error;
     }
-  },
-);
+  });
