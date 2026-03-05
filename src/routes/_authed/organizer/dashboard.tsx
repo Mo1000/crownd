@@ -1,8 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "#/ui/inputs/Button";
-import { hasPermission } from "#/utils/auth";
-import { UserRoleEnum } from "#/enums/user.enum";
-import { redirect } from "@tanstack/react-router";
 import { KpiGrid } from "#/components/dashboard/KpiGrid";
 import { VotesChart } from "#/components/dashboard/VotesChart";
 import { RevenuePanel } from "#/components/dashboard/RevenuePanel";
@@ -11,16 +8,6 @@ import { CategoriesConfig } from "#/components/dashboard/CategoriesConfig";
 import { EventsTable } from "#/components/dashboard/EventsTable";
 
 export const Route = createFileRoute("/_authed/organizer/dashboard")({
-  beforeLoad: async ({ context }) => {
-    const session = context?.session;
-
-    if (session) {
-      if (!hasPermission(session.user.role ?? "", UserRoleEnum.ORGANIZER)) {
-        throw redirect({ to: "/unauthorized" });
-      }
-    }
-  },
-
   loader: async ({ context }) => {
     const session = context?.session;
 

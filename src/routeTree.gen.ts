@@ -20,7 +20,9 @@ import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthedOrganizerRouteImport } from './routes/_authed/organizer'
+import { Route as AuthedAdminRouteImport } from './routes/_authed/admin'
 import { Route as AuthedOrganizerIndexRouteImport } from './routes/_authed/organizer/index'
+import { Route as AuthedAdminIndexRouteImport } from './routes/_authed/admin/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthedOrganizerDashboardRouteImport } from './routes/_authed/organizer/dashboard'
 import { Route as AuthedAdminDashboardRouteImport } from './routes/_authed/admin/dashboard'
@@ -82,10 +84,20 @@ const AuthedOrganizerRoute = AuthedOrganizerRouteImport.update({
   path: '/organizer',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedAdminRoute = AuthedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedOrganizerIndexRoute = AuthedOrganizerIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthedOrganizerRoute,
+} as any)
+const AuthedAdminIndexRoute = AuthedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedAdminRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
@@ -99,9 +111,9 @@ const AuthedOrganizerDashboardRoute =
     getParentRoute: () => AuthedOrganizerRoute,
   } as any)
 const AuthedAdminDashboardRoute = AuthedAdminDashboardRouteImport.update({
-  id: '/admin/dashboard',
-  path: '/admin/dashboard',
-  getParentRoute: () => AuthedRoute,
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthedAdminRoute,
 } as any)
 const AuthedOrganizerEventsIndexRoute =
   AuthedOrganizerEventsIndexRouteImport.update({
@@ -128,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/account-suspended': typeof AccountSuspendedRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/admin': typeof AuthedAdminRouteWithChildren
   '/organizer': typeof AuthedOrganizerRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
@@ -136,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/admin/dashboard': typeof AuthedAdminDashboardRoute
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/admin/': typeof AuthedAdminIndexRoute
   '/organizer/': typeof AuthedOrganizerIndexRoute
   '/organizer/events/new': typeof AuthedOrganizerEventsNewRoute
   '/organizer/events/': typeof AuthedOrganizerEventsIndexRoute
@@ -154,6 +168,7 @@ export interface FileRoutesByTo {
   '/admin/dashboard': typeof AuthedAdminDashboardRoute
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/admin': typeof AuthedAdminIndexRoute
   '/organizer': typeof AuthedOrganizerIndexRoute
   '/organizer/events/new': typeof AuthedOrganizerEventsNewRoute
   '/organizer/events': typeof AuthedOrganizerEventsIndexRoute
@@ -167,6 +182,7 @@ export interface FileRoutesById {
   '/account-suspended': typeof AccountSuspendedRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/_authed/admin': typeof AuthedAdminRouteWithChildren
   '/_authed/organizer': typeof AuthedOrganizerRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
@@ -175,6 +191,7 @@ export interface FileRoutesById {
   '/_authed/admin/dashboard': typeof AuthedAdminDashboardRoute
   '/_authed/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/_authed/admin/': typeof AuthedAdminIndexRoute
   '/_authed/organizer/': typeof AuthedOrganizerIndexRoute
   '/_authed/organizer/events/new': typeof AuthedOrganizerEventsNewRoute
   '/_authed/organizer/events/': typeof AuthedOrganizerEventsIndexRoute
@@ -188,6 +205,7 @@ export interface FileRouteTypes {
     | '/account-suspended'
     | '/rss.xml'
     | '/unauthorized'
+    | '/admin'
     | '/organizer'
     | '/auth/login'
     | '/auth/register'
@@ -196,6 +214,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/organizer/dashboard'
     | '/api/auth/$'
+    | '/admin/'
     | '/organizer/'
     | '/organizer/events/new'
     | '/organizer/events/'
@@ -214,6 +233,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/organizer/dashboard'
     | '/api/auth/$'
+    | '/admin'
     | '/organizer'
     | '/organizer/events/new'
     | '/organizer/events'
@@ -226,6 +246,7 @@ export interface FileRouteTypes {
     | '/account-suspended'
     | '/rss.xml'
     | '/unauthorized'
+    | '/_authed/admin'
     | '/_authed/organizer'
     | '/auth/login'
     | '/auth/register'
@@ -234,6 +255,7 @@ export interface FileRouteTypes {
     | '/_authed/admin/dashboard'
     | '/_authed/organizer/dashboard'
     | '/api/auth/$'
+    | '/_authed/admin/'
     | '/_authed/organizer/'
     | '/_authed/organizer/events/new'
     | '/_authed/organizer/events/'
@@ -333,12 +355,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedOrganizerRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/admin': {
+      id: '/_authed/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthedAdminRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/organizer/': {
       id: '/_authed/organizer/'
       path: '/'
       fullPath: '/organizer/'
       preLoaderRoute: typeof AuthedOrganizerIndexRouteImport
       parentRoute: typeof AuthedOrganizerRoute
+    }
+    '/_authed/admin/': {
+      id: '/_authed/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthedAdminIndexRouteImport
+      parentRoute: typeof AuthedAdminRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -356,10 +392,10 @@ declare module '@tanstack/react-router' {
     }
     '/_authed/admin/dashboard': {
       id: '/_authed/admin/dashboard'
-      path: '/admin/dashboard'
+      path: '/dashboard'
       fullPath: '/admin/dashboard'
       preLoaderRoute: typeof AuthedAdminDashboardRouteImport
-      parentRoute: typeof AuthedRoute
+      parentRoute: typeof AuthedAdminRoute
     }
     '/_authed/organizer/events/': {
       id: '/_authed/organizer/events/'
@@ -385,6 +421,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthedAdminRouteChildren {
+  AuthedAdminDashboardRoute: typeof AuthedAdminDashboardRoute
+  AuthedAdminIndexRoute: typeof AuthedAdminIndexRoute
+}
+
+const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
+  AuthedAdminDashboardRoute: AuthedAdminDashboardRoute,
+  AuthedAdminIndexRoute: AuthedAdminIndexRoute,
+}
+
+const AuthedAdminRouteWithChildren = AuthedAdminRoute._addFileChildren(
+  AuthedAdminRouteChildren,
+)
+
 interface AuthedOrganizerRouteChildren {
   AuthedOrganizerDashboardRoute: typeof AuthedOrganizerDashboardRoute
   AuthedOrganizerIndexRoute: typeof AuthedOrganizerIndexRoute
@@ -407,13 +457,13 @@ const AuthedOrganizerRouteWithChildren = AuthedOrganizerRoute._addFileChildren(
 )
 
 interface AuthedRouteChildren {
+  AuthedAdminRoute: typeof AuthedAdminRouteWithChildren
   AuthedOrganizerRoute: typeof AuthedOrganizerRouteWithChildren
-  AuthedAdminDashboardRoute: typeof AuthedAdminDashboardRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedAdminRoute: AuthedAdminRouteWithChildren,
   AuthedOrganizerRoute: AuthedOrganizerRouteWithChildren,
-  AuthedAdminDashboardRoute: AuthedAdminDashboardRoute,
 }
 
 const AuthedRouteWithChildren =

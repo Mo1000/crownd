@@ -9,13 +9,16 @@ import InputField from "#/ui/inputs/InputField";
 import PasswordInput from "#/ui/inputs/PasswordInput";
 import { registerValidator } from "#/utils/form/validator/auth.validator";
 import { Button } from "#/ui/inputs/Button";
+import { redirectBasedOnRole } from "#/utils/auth/auth.utils";
+import { UserRoleEnum } from "#/enums/user.enum";
 
 export const Route = createFileRoute("/auth/register")({
   beforeLoad: async ({ context: _context }) => {
     const session = await authClient.getSession();
 
-    if (session.data?.session) {
-      throw redirect({ to: "/organizer/dashboard" });
+    const user = session.data?.user;
+    if (user) {
+      throw redirect({ to: redirectBasedOnRole(user.role as UserRoleEnum) });
     }
   },
   component: RegisterPage,

@@ -16,6 +16,7 @@ import { EventStatus } from "#/enums/event.enum";
 import { Button } from "#/ui/inputs/Button";
 import { useRootStore } from "#/stores/root.store";
 import { UserRoleEnum } from "#/enums/user.enum";
+import { redirectBasedOnRole } from "#/utils/auth/auth.utils";
 
 // Server function to fetch active events
 const getActiveEvents = createServerFn({ method: "GET" }).handler(async () => {
@@ -79,11 +80,7 @@ function Home() {
   };
 
   const handleDashboardClick = () => {
-    if (user?.role === UserRoleEnum.ADMIN) {
-      navigate({ to: "/admin/dashboard" });
-    } else {
-      navigate({ to: "/organizer/dashboard" });
-    }
+    navigate({ to: redirectBasedOnRole(user?.role as UserRoleEnum) });
   };
 
   return (

@@ -2,19 +2,8 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { authClient } from "#/lib/auth-client";
 import { Button } from "#/ui/inputs/Button";
 import ThemeToggle from "#/components/ThemeToggle";
-import { hasPermission } from "#/utils/auth";
-import { UserRoleEnum } from "#/enums/user.enum";
 
 export const Route = createFileRoute("/_authed/admin/dashboard")({
-  beforeLoad: async ({ context }) => {
-    const session = context?.session;
-
-    if (session) {
-      if (!hasPermission(session.user.role ?? "", UserRoleEnum.ADMIN)) {
-        throw redirect({ to: "/unauthorized" });
-      }
-    }
-  },
   loader: async ({ context }) => {
     const session = context?.session;
 
