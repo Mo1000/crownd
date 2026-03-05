@@ -1,9 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { useAdminOrganizers } from "#/services/hook/queries/admin.service";
 import { AdminTable, StatusBadge } from "#/components/admin/AdminTable";
-import { Users, UserCheck, UserPlus, UserX, Search } from "lucide-react";
+import {
+  AdminFilters,
+  AdminFilter,
+} from "#/components/admin/AdminFilters";
+import { Users, UserCheck, UserPlus, UserX, Search, Filter } from "lucide-react";
 
 export const Route = createFileRoute("/_authed/admin/organizers/")({
   component: OrganizersPage,
@@ -25,23 +28,20 @@ function OrganizersPage() {
   // URL-synced state with nuqs
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
   const [search, setSearch] = useQueryState("search", { defaultValue: "" });
+  const [status, setStatus] = useQueryState("status", {
+    defaultValue: "all" as OrganizerStatus,
+  });
 
-  // Local state for status filter (not in URL for simplicity)
-  const [selectedStatus, setSelectedStatus] =
-    useState<OrganizerStatus>("all");
-
-  // Fetch organizers with server-side pagination
+  // Fetch organizers with server-side pagination and filtering
   const { data, isLoading, error } = useAdminOrganizers({
     page,
     limit: 10,
     search,
+    status,
   });
 
-  // Filter by status (client-side for now, can be moved to server if needed)
-  const filteredData = data?.data.filter((org) => {
-    if (selectedStatus === "all") return true;
-    return org.status === selectedStatus;
-  });
+  // No need for client-side filtering anymore - all done server-side
+  const filteredData = data?.data;
 
   const stats = data?.stats || { total: 0, active: 0, new: 0, suspended: 0 };
   const pagination = data?.pagination || {
@@ -51,11 +51,43 @@ function OrganizersPage() {
     totalPages: 0,
   };
 
-  // Handle status filter
-  const handleStatusFilter = (status: OrganizerStatus) => {
-    setSelectedStatus(status);
-    setPage(1); // Reset to first page on filter
+  // Handle status filter - updates URL and resets to page 1
+  const handleStatusFilter = (newStatus: string) => {
+    setStatus(newStatus as OrganizerStatus);
+    setPage(1);
   };
+
+  // Filter options for the dropdown
+  const statusFilterOptions = [
+    {
+      value: "all",
+      label: "Tous",
+      count: stats.total,
+      icon: <Users className='w-3.5 h-3.5 text-crownd-purple' />,
+      color: "bg-crownd-purple-dim text-crownd-purple",
+    },
+    {
+      value: "active",
+      label: "Actifs",
+      count: stats.active,
+      icon: <UserCheck className='w-3.5 h-3.5 text-crownd-green' />,
+      color: "bg-crownd-green-dim text-crownd-green",
+    },
+    {
+      value: "new",
+      label: "Nouveaux",
+      count: stats.new,
+      icon: <UserPlus className='w-3.5 h-3.5 text-crownd-amber' />,
+      color: "bg-crownd-amber-dim text-crownd-amber",
+    },
+    {
+      value: "suspended",
+      label: "Suspendus",
+      count: stats.suspended,
+      icon: <UserX className='w-3.5 h-3.5 text-crownd-red' />,
+      color: "bg-crownd-red-dim text-crownd-red",
+    },
+  ];
 
   // Define columns for AdminTable
   const columns = [
@@ -158,7 +190,7 @@ function OrganizersPage() {
             type='button'
             onClick={() => handleStatusFilter("all")}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
-              selectedStatus === "all"
+              status === "all"
                 ? "border-crownd-purple shadow-lg"
                 : "border-(--border-primary) shadow-sm hover:border-crownd-purple/30"
             }`}
@@ -179,7 +211,7 @@ function OrganizersPage() {
             type='button'
             onClick={() => handleStatusFilter("active")}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
-              selectedStatus === "active"
+              status === "active"
                 ? "border-crownd-green shadow-lg"
                 : "border-(--border-primary) shadow-sm hover:border-crownd-green/30"
             }`}
@@ -200,7 +232,7 @@ function OrganizersPage() {
             type='button'
             onClick={() => handleStatusFilter("new")}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
-              selectedStatus === "new"
+              status === "new"
                 ? "border-crownd-amber shadow-lg"
                 : "border-(--border-primary) shadow-sm hover:border-crownd-amber/30"
             }`}
@@ -221,7 +253,7 @@ function OrganizersPage() {
             type='button'
             onClick={() => handleStatusFilter("suspended")}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
-              selectedStatus === "suspended"
+              status === "suspended"
                 ? "border-crownd-red shadow-lg"
                 : "border-(--border-primary) shadow-sm hover:border-crownd-red/30"
             }`}
@@ -238,9 +270,10 @@ function OrganizersPage() {
           </button>
         </div>
 
-        {/* Search Bar */}
-        <div className='mb-4'>
-          <div className='relative'>
+        {/* Filters and Search */}
+        <div className='flex flex-col md:flex-row gap-3 mb-4'>
+          {/* Search Bar */}
+          <div className='relative flex-1'>
             <Search className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-(--text-tertiary)' />
             <input
               type='text'
@@ -253,6 +286,17 @@ function OrganizersPage() {
               className='w-full pl-10 pr-4 py-2.5 rounded-lg border border-(--border-primary) bg-(--bg-primary) text-sm text-(--text-primary) placeholder:text-(--text-tertiary) focus:border-crownd-blue focus:outline-none focus:ring-1 focus:ring-crownd-blue'
             />
           </div>
+
+          {/* Status Filter Dropdown */}
+          <AdminFilters>
+            <AdminFilter
+              label='Statut'
+              value={status}
+              options={statusFilterOptions}
+              onChange={handleStatusFilter}
+              icon={<Filter className='w-3.5 h-3.5 text-(--text-tertiary)' />}
+            />
+          </AdminFilters>
         </div>
 
         {/* Loading State */}
@@ -276,7 +320,7 @@ function OrganizersPage() {
         {/* Table */}
         {!isLoading && !error && (
           <AdminTable
-            data={filteredData || []}
+            data={(filteredData as any) || []}
             columns={columns}
             pagination={pagination}
             onPageChange={setPage}

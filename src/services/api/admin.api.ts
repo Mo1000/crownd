@@ -115,7 +115,7 @@ export const getAdminRevenue = createServerFn({ method: "GET" }).handler(
 
 /**
  * Server function to get organizers list with stats
- * Supports server-side pagination and search
+ * Supports server-side pagination, search, and status filtering
  */
 export const getAdminOrganizers = createServerFn({ method: "POST" })
   .inputValidator(
@@ -123,6 +123,7 @@ export const getAdminOrganizers = createServerFn({ method: "POST" })
       page: z.number().optional().default(1),
       limit: z.number().optional().default(10),
       search: z.string().optional().default(""),
+      status: z.string().optional().default("all"),
     }),
   )
   .handler(async ({ data }) => {
@@ -132,12 +133,26 @@ export const getAdminOrganizers = createServerFn({ method: "POST" })
     const page = data?.page || 1;
     const limit = data?.limit || 10;
     const search = data?.search || "";
+    const status = data?.status || "all";
 
     try {
       // Build filter conditions
       const where: any = {
         role: UserRoleEnum.ORGANIZER,
       };
+
+      // Filter by status
+      if (status !== "all") {
+        if (status === "suspended") {
+          where.banned = true;
+        } else if (status === "new") {
+          where.banned = false;
+          where.creditBalance = { $lt: 10 };
+        } else if (status === "active") {
+          where.banned = false;
+          where.creditBalance = { $gte: 10 };
+        }
+      }
 
       // Filter by search (name or email)
       if (search) {

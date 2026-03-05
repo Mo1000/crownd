@@ -32,13 +32,14 @@ export const useAdminRevenue = () => {
 
 /**
  * Hook to fetch organizers list with stats
- * Accepts pagination and search parameters
+ * Accepts pagination, search, and status filter parameters
  */
 export const useAdminOrganizers = (
   params: {
     page?: number;
     limit?: number;
     search?: string;
+    status?: string;
   } = {},
 ) => {
   return useQuery({
