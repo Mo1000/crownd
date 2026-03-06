@@ -1,18 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { parseAsInteger, useQueryState } from "nuqs";
+import { parseAsInteger, parseAsStringEnum, useQueryState } from "nuqs";
 import { useAdminOrganizers } from "#/services/hook/queries/admin.service";
 import { AdminTable, StatusBadge } from "#/components/admin/AdminTable";
+import { AdminFilters, AdminFilter } from "#/components/admin/AdminFilters";
 import {
-  AdminFilters,
-  AdminFilter,
-} from "#/components/admin/AdminFilters";
-import { Users, UserCheck, UserPlus, UserX, Search, Filter } from "lucide-react";
+  Users,
+  UserCheck,
+  UserPlus,
+  UserX,
+  Search,
+  Filter,
+} from "lucide-react";
+import { OrganizerStatusEnum } from "#/enums/user.enum";
+import { convertEnumToStringList } from "#/utils";
 
 export const Route = createFileRoute("/_authed/admin/organizers/")({
   component: OrganizersPage,
 });
-
-type OrganizerStatus = "all" | "active" | "new" | "suspended";
 
 type OrganizerData = {
   id: number;
@@ -28,9 +32,12 @@ function OrganizersPage() {
   // URL-synced state with nuqs
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
   const [search, setSearch] = useQueryState("search", { defaultValue: "" });
-  const [status, setStatus] = useQueryState("status", {
-    defaultValue: "all" as OrganizerStatus,
-  });
+  const [status, setStatus] = useQueryState<OrganizerStatusEnum>(
+    "status",
+    parseAsStringEnum(convertEnumToStringList(OrganizerStatusEnum)).withDefault(
+      OrganizerStatusEnum.ALL
+    )
+  );
 
   // Fetch organizers with server-side pagination and filtering
   const { data, isLoading, error } = useAdminOrganizers({
@@ -52,8 +59,8 @@ function OrganizersPage() {
   };
 
   // Handle status filter - updates URL and resets to page 1
-  const handleStatusFilter = (newStatus: string) => {
-    setStatus(newStatus as OrganizerStatus);
+  const handleStatusFilter = (newStatus: OrganizerStatusEnum) => {
+    setStatus(newStatus);
     setPage(1);
   };
 
@@ -188,7 +195,7 @@ function OrganizersPage() {
           {/* Total */}
           <button
             type='button'
-            onClick={() => handleStatusFilter("all")}
+            onClick={() => handleStatusFilter(OrganizerStatusEnum.ALL)}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
               status === "all"
                 ? "border-crownd-purple shadow-lg"
@@ -209,7 +216,7 @@ function OrganizersPage() {
           {/* Active */}
           <button
             type='button'
-            onClick={() => handleStatusFilter("active")}
+            onClick={() => handleStatusFilter(OrganizerStatusEnum.ACTIVE)}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
               status === "active"
                 ? "border-crownd-green shadow-lg"
@@ -230,7 +237,7 @@ function OrganizersPage() {
           {/* New */}
           <button
             type='button'
-            onClick={() => handleStatusFilter("new")}
+            onClick={() => handleStatusFilter(OrganizerStatusEnum.NEW)}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
               status === "new"
                 ? "border-crownd-amber shadow-lg"
@@ -251,7 +258,7 @@ function OrganizersPage() {
           {/* Suspended */}
           <button
             type='button'
-            onClick={() => handleStatusFilter("suspended")}
+            onClick={() => handleStatusFilter(OrganizerStatusEnum.SUSPENDED)}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
               status === "suspended"
                 ? "border-crownd-red shadow-lg"
@@ -293,7 +300,7 @@ function OrganizersPage() {
               label='Statut'
               value={status}
               options={statusFilterOptions}
-              onChange={handleStatusFilter}
+              onChange={handleStatusFilter as (value: string) => void}
               icon={<Filter className='w-3.5 h-3.5 text-(--text-tertiary)' />}
             />
           </AdminFilters>
@@ -350,9 +357,9 @@ function OrganizersPage() {
                     <StatusBadge
                       status={org.status}
                       label={
-                        org.status === "active"
+                        org.status === OrganizerStatusEnum.ACTIVE
                           ? "Actif"
-                          : org.status === "new"
+                          : org.status === OrganizerStatusEnum.NEW
                             ? "Nouveau"
                             : "Suspendu"
                       }

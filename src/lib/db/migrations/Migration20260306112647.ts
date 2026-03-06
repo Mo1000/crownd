@@ -1,11 +1,11 @@
 import { Migration } from '@mikro-orm/migrations';
 
-export class Migration20260306112145 extends Migration {
+export class Migration20260306112647 extends Migration {
 
   override async up(): Promise<void> {
     this.addSql(`create table "jwks" ("id" uuid not null default gen_random_uuid(), "version" int null default 1, "created_at" timestamptz not null, "updated_at" timestamptz null, "private_key" text not null, "public_key" text not null, "expires_at" timestamptz null, constraint "jwks_pkey" primary key ("id"));`);
 
-    this.addSql(`create table "users" ("id" uuid not null default gen_random_uuid(), "version" int null default 1, "created_at" timestamptz not null, "updated_at" timestamptz null, "email" varchar(255) not null, "name" varchar(255) not null, "role" text check ("role" in ('organizer', 'admin')) not null default 'organizer', "credit_balance" int not null default 0, "email_verified" boolean not null default false, "status" smallint not null default 'active', "banned" boolean not null default false, "ban_reason" varchar(255) null, "ban_expires" timestamptz null, constraint "users_pkey" primary key ("id"));`);
+    this.addSql(`create table "users" ("id" uuid not null default gen_random_uuid(), "version" int null default 1, "created_at" timestamptz not null, "updated_at" timestamptz null, "email" varchar(255) not null, "name" varchar(255) not null, "role" text check ("role" in ('organizer', 'admin')) not null default 'organizer', "credit_balance" int not null default 0, "email_verified" boolean not null default false, "status" text check ("status" in ('active', 'new', 'suspended')) not null default 'active', "banned" boolean not null default false, "ban_reason" varchar(255) null, "ban_expires" timestamptz null, constraint "users_pkey" primary key ("id"));`);
     this.addSql(`alter table "users" add constraint "users_email_unique" unique ("email");`);
 
     this.addSql(`create table "session" ("id" uuid not null default gen_random_uuid(), "version" int null default 1, "created_at" timestamptz not null, "updated_at" timestamptz null, "user_id" uuid not null, "token" text not null, "expires_at" timestamptz not null, "ip_address" varchar(255) null, "user_agent" varchar(255) null, constraint "session_pkey" primary key ("id"));`);

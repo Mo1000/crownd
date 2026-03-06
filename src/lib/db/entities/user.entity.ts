@@ -39,11 +39,10 @@ export class User extends AppBaseEntity {
   emailVerified: boolean = false;
 
   @Enum({
-    items: () => [
+    items: () =>
       Object.values(OrganizerStatusEnum).filter(
         (v) => v !== OrganizerStatusEnum.ALL,
       ),
-    ],
     default: OrganizerStatusEnum.ACTIVE,
     type: "string",
   })

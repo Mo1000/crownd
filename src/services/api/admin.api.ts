@@ -7,7 +7,7 @@ import {
 } from "#/lib/db/entities/credit-transaction.entity";
 import { VoteTransaction } from "#/lib/db/entities/vote-transaction.entity";
 import { EventStatus } from "#/enums/event.enum";
-import { UserRoleEnum } from "#/enums/user.enum";
+import { OrganizerStatusEnum, UserRoleEnum } from "#/enums/user.enum";
 import { createServerFn } from "@tanstack/react-start";
 import { getEm } from "#/lib/db";
 import z from "zod";
@@ -37,7 +37,7 @@ export const getAdminKPIs = createServerFn({ method: "GET" }).handler(
       const voteTransactions = await em.find(VoteTransaction, {});
       const totalRevenue = voteTransactions.reduce(
         (sum, t) => sum + (t.totalAmount || 0),
-        0,
+        0
       );
 
       // Count credits sold (sum of purchase transactions)
@@ -46,7 +46,7 @@ export const getAdminKPIs = createServerFn({ method: "GET" }).handler(
       });
       const totalCreditsSold = creditTransactions.reduce(
         (sum, t) => sum + (t.creditCount || 0),
-        0,
+        0
       );
 
       return {
@@ -59,7 +59,7 @@ export const getAdminKPIs = createServerFn({ method: "GET" }).handler(
     } catch (error) {
       throw error;
     }
-  },
+  }
 );
 
 /**
@@ -76,15 +76,15 @@ export const getAdminRevenue = createServerFn({ method: "GET" }).handler(
       // Calculate totals
       const totalAmount = voteTransactions.reduce(
         (sum, t) => sum + (t.totalAmount || 0),
-        0,
+        0
       );
       const commissions = voteTransactions.reduce(
         (sum, t) => sum + (t.crowndCommission || 0),
-        0,
+        0
       );
       const paidVotesCount = voteTransactions.reduce(
         (sum, t) => sum + (t.voteCount || 0),
-        0,
+        0
       );
 
       // Get credit sales
@@ -93,7 +93,7 @@ export const getAdminRevenue = createServerFn({ method: "GET" }).handler(
       });
       const creditsSales = creditTransactions.reduce(
         (sum, t) => sum + (t.amount || 0),
-        0,
+        0
       );
 
       // Calculate commission rate (average)
@@ -110,7 +110,7 @@ export const getAdminRevenue = createServerFn({ method: "GET" }).handler(
     } catch (error) {
       throw error;
     }
-  },
+  }
 );
 
 /**
@@ -123,8 +123,11 @@ export const getAdminOrganizers = createServerFn({ method: "POST" })
       page: z.number().optional().default(1),
       limit: z.number().optional().default(10),
       search: z.string().optional().default(""),
-      status: z.string().optional().default("all"),
-    }),
+      status: z
+        .enum(OrganizerStatusEnum)
+        .optional()
+        .default(OrganizerStatusEnum.ALL),
+    })
   )
   .handler(async ({ data }) => {
     const em = await getEm();
@@ -137,21 +140,12 @@ export const getAdminOrganizers = createServerFn({ method: "POST" })
 
     try {
       // Build filter conditions
-      const where: any = {
+      const where: Record<string, any> = {
         role: UserRoleEnum.ORGANIZER,
       };
 
-      // Filter by status
-      if (status !== "all") {
-        if (status === "suspended") {
-          where.banned = true;
-        } else if (status === "new") {
-          where.banned = false;
-          where.creditBalance = { $lt: 10 };
-        } else if (status === "active") {
-          where.banned = false;
-          where.creditBalance = { $gte: 10 };
-        }
+      if (status && status !== OrganizerStatusEnum.ALL) {
+        where.status = status;
       }
 
       // Filter by search (name or email)
@@ -182,11 +176,7 @@ export const getAdminOrganizers = createServerFn({ method: "POST" })
           month: "short",
           year: "numeric",
         }),
-        status: org.banned
-          ? ("suspended" as const)
-          : org.creditBalance < 10
-            ? ("new" as const)
-            : ("active" as const),
+        status: org.status,
         credits: org.creditBalance,
         events: org.events.length,
       }));
@@ -194,17 +184,15 @@ export const getAdminOrganizers = createServerFn({ method: "POST" })
       // Calculate total stats (across all organizers, not just current page)
       const allActiveCount = await em.count(User, {
         role: UserRoleEnum.ORGANIZER,
-        banned: false,
-        creditBalance: { $gte: 10 },
+        status: OrganizerStatusEnum.ACTIVE,
       });
       const allNewCount = await em.count(User, {
         role: UserRoleEnum.ORGANIZER,
-        banned: false,
-        creditBalance: { $lt: 10 },
+        status: OrganizerStatusEnum.NEW,
       });
       const allSuspendedCount = await em.count(User, {
         role: UserRoleEnum.ORGANIZER,
-        banned: true,
+        status: OrganizerStatusEnum.SUSPENDED,
       });
       const allTotalCount = await em.count(User, {
         role: UserRoleEnum.ORGANIZER,
@@ -243,7 +231,7 @@ export const getAdminEvents = createServerFn({ method: "POST" })
       limit: z.number().optional().default(10),
       search: z.string().optional().default(""),
       status: z.string().optional().default("all"),
-    }),
+    })
   )
   .handler(async ({ data }) => {
     const em = await getEm();
@@ -294,7 +282,7 @@ export const getAdminEvents = createServerFn({ method: "POST" })
           });
           const revenue = voteTransactions.reduce(
             (sum, t) => sum + (t.totalAmount || 0),
-            0,
+            0
           );
 
           // Calculate days remaining
@@ -306,8 +294,8 @@ export const getAdminEvents = createServerFn({ method: "POST" })
                   0,
                   Math.ceil(
                     (closeDate.getTime() - now.getTime()) /
-                      (1000 * 60 * 60 * 24),
-                  ),
+                      (1000 * 60 * 60 * 24)
+                  )
                 )
               : null;
 
@@ -327,7 +315,7 @@ export const getAdminEvents = createServerFn({ method: "POST" })
             ceremonyAt: event.ceremonyAt?.toString() || null,
             daysRemaining,
           };
-        }),
+        })
       );
 
       // Calculate total stats (across all events, not just current page)

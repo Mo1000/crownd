@@ -6,6 +6,7 @@ import {
   getAdminOrganizers,
   getAdminEvents,
 } from "#/services/api/admin.api";
+import type { OrganizerStatusEnum } from "#/enums/user.enum";
 
 /**
  * Hook to fetch admin dashboard KPIs
@@ -39,8 +40,8 @@ export const useAdminOrganizers = (
     page?: number;
     limit?: number;
     search?: string;
-    status?: string;
-  } = {},
+    status?: OrganizerStatusEnum;
+  } = {}
 ) => {
   return useQuery({
     queryKey: queryKeys.admin.organizersList(params),
@@ -59,7 +60,7 @@ export const useAdminEvents = (
     limit?: number;
     search?: string;
     status?: string;
-  } = {},
+  } = {}
 ) => {
   return useQuery({
     queryKey: queryKeys.admin.eventsList(params),

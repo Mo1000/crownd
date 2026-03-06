@@ -6,7 +6,7 @@ import { User } from "../entities/user.entity";
 import { Event } from "../entities/event.entity";
 import { Category, VoteType } from "../entities/category.entity";
 import { Nominee } from "../entities/nominee.entity";
-import { UserRoleEnum } from "#/enums/user.enum";
+import { UserRoleEnum, OrganizerStatusEnum } from "#/enums/user.enum";
 import { EventStatus } from "#/enums/event.enum";
 import process from "process";
 
@@ -24,7 +24,7 @@ export interface SeederConfig {
  */
 export class CustomSeeder extends ProductionSafeSeeder {
   private config: SeederConfig = {
-    userCount: 10,
+    userCount: 30,
     eventCount: 20,
     categoriesPerEvent: 5,
     nomineesPerCategory: 6,
@@ -80,7 +80,7 @@ export class CustomSeeder extends ProductionSafeSeeder {
     const existingCount = await em.count(User);
     if (existingCount > 5) {
       console.log(
-        `⚠️  ${existingCount} users already exist. Fetching existing users...`,
+        `⚠️  ${existingCount} users already exist. Fetching existing users...`
       );
       const existingUsers = await em.find(User, {}, { limit: 100 });
       return existingUsers.map((u) => u.id);
@@ -136,6 +136,21 @@ export class CustomSeeder extends ProductionSafeSeeder {
               user.role = UserRoleEnum.ORGANIZER;
               user.creditBalance = faker.number.int({ min: 10, max: 100 });
               user.emailVerified = faker.datatype.boolean();
+
+              // Randomly assign suspended status (~20% chance)
+              if (faker.datatype.boolean(0.2)) {
+                user.status = OrganizerStatusEnum.SUSPENDED;
+                user.banned = true;
+                user.banReason = faker.helpers.arrayElement([
+                  "Violation des conditions d'utilisation",
+                  "Comportement frauduleux détecté",
+                  "Activité suspecte sur le compte",
+                  "Non-respect des règles de la communauté",
+                  "Tentative de manipulation des votes",
+                ]);
+                user.banExpires = faker.date.future({ years: 1 });
+              }
+
               await em.flush();
               createdUserIds.push(user.id);
             }
@@ -143,7 +158,7 @@ export class CustomSeeder extends ProductionSafeSeeder {
 
           if ((i + 1) % 10 === 0) {
             console.log(
-              `    ✓ Created ${i + 1}/${this.config.userCount} organizers`,
+              `    ✓ Created ${i + 1}/${this.config.userCount} organizers`
             );
           }
         } catch (error) {
@@ -153,7 +168,7 @@ export class CustomSeeder extends ProductionSafeSeeder {
       }
 
       console.log(
-        `  ✅ Created ${createdUserIds.length} users (${createdUserIds.length - 1} organizers + 1 admin)`,
+        `  ✅ Created ${createdUserIds.length} users (${createdUserIds.length - 1} organizers + 1 admin)`
       );
     } catch (error) {
       console.error("  ❌ User seeding error:", error);
@@ -168,7 +183,7 @@ export class CustomSeeder extends ProductionSafeSeeder {
    */
   private async seedEvents(
     em: EntityManager,
-    userIds: string[],
+    userIds: string[]
   ): Promise<void> {
     console.log(`\n📅 Creating ${this.config.eventCount} events...`);
 
@@ -307,7 +322,7 @@ export class CustomSeeder extends ProductionSafeSeeder {
         await em.commit();
         totalEventsCreated += events.length;
         console.log(
-          `  ✓ Batch ${batch + 1}: ${events.length} events (${totalEventsCreated}/${this.config.eventCount})`,
+          `  ✓ Batch ${batch + 1}: ${events.length} events (${totalEventsCreated}/${this.config.eventCount})`
         );
       } catch (err) {
         await em.rollback();
