@@ -24,6 +24,7 @@ import {
   TableRow,
 } from "#/components/ui/table";
 import { useState } from "react";
+import { OrganizerStatusEnum } from "#/enums/user.enum";
 
 export const Route = createFileRoute("/_authed/admin/dashboard")({
   loader: async ({ context }) => {
@@ -34,14 +35,12 @@ export const Route = createFileRoute("/_authed/admin/dashboard")({
   component: AdminDashboard,
 });
 // Type definitions
-type OrganizerStatus = "active" | "new" | "suspended";
-
 interface OrganizerData {
   id: string;
   name: string;
   email: string;
   registeredDate: string;
-  status: OrganizerStatus;
+  status: OrganizerStatusEnum;
   credits: number;
   events: number;
 }
@@ -73,7 +72,7 @@ function AdminDashboard() {
 
   // Calculate low credit organizers
   const lowCreditOrganizers = (organizers?.data || []).filter(
-    (org: OrganizerData) => org.credits < 15,
+    (org: OrganizerData) => org.credits < 15
   ).length;
 
   // Pagination logic
@@ -83,7 +82,7 @@ function AdminDashboard() {
   const endIndex = startIndex + itemsPerPage;
   const paginatedOrganizers = (organizers?.data || []).slice(
     startIndex,
-    endIndex,
+    endIndex
   );
 
   if (!user) {
@@ -365,19 +364,19 @@ function AdminDashboard() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      {org.status === "active" && (
+                      {org.status === OrganizerStatusEnum.ACTIVE && (
                         <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-green-dim text-crownd-green text-[10px] font-bold tracking-wide uppercase'>
                           <span className='w-1.5 h-1.5 rounded-full bg-crownd-green' />
                           Actif
                         </span>
                       )}
-                      {org.status === "new" && (
+                      {org.status === OrganizerStatusEnum.NEW && (
                         <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-blue-dim text-crownd-blue text-[10px] font-bold tracking-wide uppercase'>
                           <span className='w-1.5 h-1.5 rounded-full bg-crownd-blue' />
                           Nouveau
                         </span>
                       )}
-                      {org.status === "suspended" && (
+                      {org.status === OrganizerStatusEnum.SUSPENDED && (
                         <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-red-dim text-crownd-red text-[10px] font-bold tracking-wide uppercase'>
                           <span className='w-1.5 h-1.5 rounded-full bg-crownd-red' />
                           Suspendu
@@ -406,7 +405,7 @@ function AdminDashboard() {
                         >
                           Voir
                         </button>
-                        {org.status === "suspended" ? (
+                        {org.status === OrganizerStatusEnum.SUSPENDED ? (
                           <button
                             type='button'
                             className='px-2.5 py-1 rounded border border-crownd-green/20 text-crownd-green text-[10px] font-bold hover:bg-crownd-green-dim transition-colors'
@@ -447,19 +446,19 @@ function AdminDashboard() {
                       </div>
                     </div>
                     <div>
-                      {org.status === "active" && (
+                      {org.status === OrganizerStatusEnum.ACTIVE && (
                         <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-green-dim text-crownd-green text-[10px] font-bold tracking-wide uppercase'>
                           <span className='w-1.5 h-1.5 rounded-full bg-crownd-green' />
                           Actif
                         </span>
                       )}
-                      {org.status === "new" && (
+                      {org.status === OrganizerStatusEnum.NEW && (
                         <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-blue-dim text-crownd-blue text-[10px] font-bold tracking-wide uppercase'>
                           <span className='w-1.5 h-1.5 rounded-full bg-crownd-blue' />
                           Nouveau
                         </span>
                       )}
-                      {org.status === "suspended" && (
+                      {org.status === OrganizerStatusEnum.SUSPENDED && (
                         <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-red-dim text-crownd-red text-[10px] font-bold tracking-wide uppercase'>
                           <span className='w-1.5 h-1.5 rounded-full bg-crownd-red' />
                           Suspendu
@@ -498,7 +497,7 @@ function AdminDashboard() {
                     >
                       Voir
                     </button>
-                    {org.status === "suspended" ? (
+                    {org.status === OrganizerStatusEnum.SUSPENDED ? (
                       <button
                         type='button'
                         className='flex-1 px-2.5 py-1.5 rounded border border-crownd-green/20 text-crownd-green text-[10px] font-bold hover:bg-crownd-green-dim transition-colors'
