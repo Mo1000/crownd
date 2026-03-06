@@ -14,3 +14,10 @@ export enum VoteTypeEnum {
   FREE = "free",
   PAID = "paid",
 }
+
+export enum OrganizerStatusEnum {
+  ALL = "all",
+  ACTIVE = "active",
+  NEW = "new",
+  SUSPENDED = "suspended",
+}

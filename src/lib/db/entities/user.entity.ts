@@ -8,7 +8,7 @@ import {
   Unique,
 } from "@mikro-orm/core";
 import { AppBaseEntity } from "./base.entity";
-import { UserRoleEnum } from "#/enums/user.enum";
+import { OrganizerStatusEnum, UserRoleEnum } from "#/enums/user.enum";
 import { Session } from "./session.entity";
 import { Account } from "./account.entity";
 
@@ -37,6 +37,17 @@ export class User extends AppBaseEntity {
 
   @Property({ type: "boolean", default: false })
   emailVerified: boolean = false;
+
+  @Enum({
+    items: () => [
+      Object.values(OrganizerStatusEnum).filter(
+        (v) => v !== OrganizerStatusEnum.ALL,
+      ),
+    ],
+    default: OrganizerStatusEnum.ACTIVE,
+    type: "string",
+  })
+  status: OrganizerStatusEnum = OrganizerStatusEnum.ACTIVE;
 
   @Property({ type: "boolean", default: false })
   banned: boolean = false;
