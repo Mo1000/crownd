@@ -230,7 +230,10 @@ export const getAdminEvents = createServerFn({ method: "POST" })
       page: z.number().optional().default(1),
       limit: z.number().optional().default(10),
       search: z.string().optional().default(""),
-      status: z.string().optional().default("all"),
+      status: z
+        .enum(OrganizerStatusEnum)
+        .optional()
+        .default(OrganizerStatusEnum.ALL),
     })
   )
   .handler(async ({ data }) => {
@@ -240,14 +243,14 @@ export const getAdminEvents = createServerFn({ method: "POST" })
     const page = data?.page || 1;
     const limit = data?.limit || 10;
     const search = data?.search || "";
-    const status = data?.status || "all";
+    const status = data?.status || OrganizerStatusEnum.ALL;
 
     try {
       // Build filter conditions
       const where: any = {};
 
       // Filter by status
-      if (status !== "all") {
+      if (status !== OrganizerStatusEnum.ALL) {
         where.status = status;
       }
 

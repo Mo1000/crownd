@@ -59,7 +59,7 @@ export const useAdminEvents = (
     page?: number;
     limit?: number;
     search?: string;
-    status?: string;
+    status?: OrganizerStatusEnum;
   } = {}
 ) => {
   return useQuery({

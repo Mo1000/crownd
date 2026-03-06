@@ -355,7 +355,7 @@ function OrganizersPage() {
                       </p>
                     </div>
                     <StatusBadge
-                      status={org.status}
+                      status={org.status as any}
                       label={
                         org.status === OrganizerStatusEnum.ACTIVE
                           ? "Actif"
