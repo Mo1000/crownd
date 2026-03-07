@@ -26,6 +26,7 @@ import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthedOrganizerDashboardRouteImport } from './routes/_authed/organizer/dashboard'
 import { Route as AuthedAdminVotesRouteImport } from './routes/_authed/admin/votes'
 import { Route as AuthedAdminRevenueRouteImport } from './routes/_authed/admin/revenue'
+import { Route as AuthedAdminReportsRouteImport } from './routes/_authed/admin/reports'
 import { Route as AuthedAdminDashboardRouteImport } from './routes/_authed/admin/dashboard'
 import { Route as AuthedAdminCreditsRouteImport } from './routes/_authed/admin/credits'
 import { Route as AuthedAdminCommissionsRouteImport } from './routes/_authed/admin/commissions'
@@ -120,6 +121,11 @@ const AuthedAdminRevenueRoute = AuthedAdminRevenueRouteImport.update({
   path: '/revenue',
   getParentRoute: () => AuthedAdminRoute,
 } as any)
+const AuthedAdminReportsRoute = AuthedAdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
 const AuthedAdminDashboardRoute = AuthedAdminDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -180,6 +186,7 @@ export interface FileRoutesByFullPath {
   '/admin/commissions': typeof AuthedAdminCommissionsRoute
   '/admin/credits': typeof AuthedAdminCreditsRoute
   '/admin/dashboard': typeof AuthedAdminDashboardRoute
+  '/admin/reports': typeof AuthedAdminReportsRoute
   '/admin/revenue': typeof AuthedAdminRevenueRoute
   '/admin/votes': typeof AuthedAdminVotesRoute
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
@@ -205,6 +212,7 @@ export interface FileRoutesByTo {
   '/admin/commissions': typeof AuthedAdminCommissionsRoute
   '/admin/credits': typeof AuthedAdminCreditsRoute
   '/admin/dashboard': typeof AuthedAdminDashboardRoute
+  '/admin/reports': typeof AuthedAdminReportsRoute
   '/admin/revenue': typeof AuthedAdminRevenueRoute
   '/admin/votes': typeof AuthedAdminVotesRoute
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
@@ -233,6 +241,7 @@ export interface FileRoutesById {
   '/_authed/admin/commissions': typeof AuthedAdminCommissionsRoute
   '/_authed/admin/credits': typeof AuthedAdminCreditsRoute
   '/_authed/admin/dashboard': typeof AuthedAdminDashboardRoute
+  '/_authed/admin/reports': typeof AuthedAdminReportsRoute
   '/_authed/admin/revenue': typeof AuthedAdminRevenueRoute
   '/_authed/admin/votes': typeof AuthedAdminVotesRoute
   '/_authed/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
@@ -261,6 +270,7 @@ export interface FileRouteTypes {
     | '/admin/commissions'
     | '/admin/credits'
     | '/admin/dashboard'
+    | '/admin/reports'
     | '/admin/revenue'
     | '/admin/votes'
     | '/organizer/dashboard'
@@ -286,6 +296,7 @@ export interface FileRouteTypes {
     | '/admin/commissions'
     | '/admin/credits'
     | '/admin/dashboard'
+    | '/admin/reports'
     | '/admin/revenue'
     | '/admin/votes'
     | '/organizer/dashboard'
@@ -313,6 +324,7 @@ export interface FileRouteTypes {
     | '/_authed/admin/commissions'
     | '/_authed/admin/credits'
     | '/_authed/admin/dashboard'
+    | '/_authed/admin/reports'
     | '/_authed/admin/revenue'
     | '/_authed/admin/votes'
     | '/_authed/organizer/dashboard'
@@ -460,6 +472,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminRevenueRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
+    '/_authed/admin/reports': {
+      id: '/_authed/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AuthedAdminReportsRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
     '/_authed/admin/dashboard': {
       id: '/_authed/admin/dashboard'
       path: '/dashboard'
@@ -523,6 +542,7 @@ interface AuthedAdminRouteChildren {
   AuthedAdminCommissionsRoute: typeof AuthedAdminCommissionsRoute
   AuthedAdminCreditsRoute: typeof AuthedAdminCreditsRoute
   AuthedAdminDashboardRoute: typeof AuthedAdminDashboardRoute
+  AuthedAdminReportsRoute: typeof AuthedAdminReportsRoute
   AuthedAdminRevenueRoute: typeof AuthedAdminRevenueRoute
   AuthedAdminVotesRoute: typeof AuthedAdminVotesRoute
   AuthedAdminEventsIndexRoute: typeof AuthedAdminEventsIndexRoute
@@ -533,6 +553,7 @@ const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
   AuthedAdminCommissionsRoute: AuthedAdminCommissionsRoute,
   AuthedAdminCreditsRoute: AuthedAdminCreditsRoute,
   AuthedAdminDashboardRoute: AuthedAdminDashboardRoute,
+  AuthedAdminReportsRoute: AuthedAdminReportsRoute,
   AuthedAdminRevenueRoute: AuthedAdminRevenueRoute,
   AuthedAdminVotesRoute: AuthedAdminVotesRoute,
   AuthedAdminEventsIndexRoute: AuthedAdminEventsIndexRoute,

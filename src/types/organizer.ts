@@ -297,5 +297,5 @@ export function isLiveEvent(
 export function hasPaidVotes(
   settings: EventSettings
 ): settings is EventSettings & { paidVotes: true; pricePerVote: number } {
-  return settings.paidVotes === true && !!settings.pricePerVote;
+  return settings.paidVotes && !!settings.pricePerVote;
 }
