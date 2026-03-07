@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   debounce,
   parseAsInteger,
@@ -159,13 +159,14 @@ function OrganizersPage() {
     },
     {
       header: "Actions",
-      accessor: () => (
-        <button
-          type='button'
-          className='px-2.5 py-1 rounded border border-crownd-blue-border text-crownd-blue text-[10px] font-bold hover:bg-crownd-blue-dim transition-colors'
+      accessor: (org: OrganizerData) => (
+        <Link
+          to='/admin/organizers/$organizerId'
+          params={{ organizerId: String(org.id) }}
+          className='inline-block px-2.5 py-1 rounded border border-crownd-blue-border text-crownd-blue text-[10px] font-bold hover:bg-crownd-blue-dim transition-colors'
         >
           Détails
-        </button>
+        </Link>
       ),
       headerClassName: "text-center",
       className: "text-center",
@@ -344,9 +345,11 @@ function OrganizersPage() {
           <div className='md:hidden space-y-3 mt-4'>
             {filteredData && filteredData.length > 0 ? (
               filteredData.map((org) => (
-                <div
+                <Link
                   key={org.id}
-                  className='rounded-[10px] border border-divider bg-surface overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer p-4 space-y-3'
+                  to='/admin/organizers/$organizerId'
+                  params={{ organizerId: String(org.id) }}
+                  className='block rounded-[10px] border border-divider bg-surface overflow-hidden shadow-sm hover:shadow-md transition-shadow p-4 space-y-3'
                 >
                   <div className='flex items-start justify-between'>
                     <div className='flex-1 min-w-0'>
@@ -389,7 +392,7 @@ function OrganizersPage() {
                       </span>
                     </div>
                   </div>
-                </div>
+                </Link>
               ))
             ) : (
               <div className='flex items-center justify-center py-12 rounded-[10px] border border-divider bg-surface'>

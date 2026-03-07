@@ -1,4 +1,4 @@
-import {createFileRoute, redirect, useNavigate} from "@tanstack/react-router";
+import {createFileRoute, Link as RouterLink, redirect, useNavigate} from "@tanstack/react-router";
 import {useAdminKPIs, useAdminOrganizers, useAdminRevenue,} from "#/services/hook/queries/admin.service";
 import {
   AlertCircle,
@@ -536,12 +536,13 @@ function AdminDashboard() {
                     </TableCell>
                     <TableCell>
                       <div className='flex items-center gap-1.5'>
-                        <button
-                          type='button'
+                        <RouterLink
+                          to='/admin/organizers/$organizerId'
+                          params={{ organizerId: String(org.id) }}
                           className='px-2.5 py-1 rounded border border-crownd-blue-border text-crownd-blue text-[10px] font-bold hover:bg-crownd-blue-dim transition-colors'
                         >
                           Voir
-                        </button>
+                        </RouterLink>
                         {org.status === OrganizerStatusEnum.SUSPENDED ? (
                           <button
                             type='button'

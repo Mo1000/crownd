@@ -4,6 +4,9 @@ import {
   getAdminKPIs,
   getAdminRevenue,
   getAdminOrganizers,
+  getAdminOrganizerDetail,
+  updateOrganizerStatus,
+  addCreditsToOrganizer,
   getAdminEvents,
   getAdminVotes,
   getAdminCredits,
@@ -70,6 +73,52 @@ export const useAdminOrganizers = (
     queryKey: queryKeys.admin.organizersList({...params,search:debouncedSearch}),
     queryFn: () => getAdminOrganizers({ data: params }),
     staleTime: 1000 * 60, // 1 minute
+  });
+};
+
+/**
+ * Hook to fetch a single organizer's full details
+ */
+export const useAdminOrganizerDetail = (id: string) => {
+  return useQuery({
+    queryKey: queryKeys.admin.organizerDetail(id),
+    queryFn: () => getAdminOrganizerDetail({ data: { id } }),
+    staleTime: 1000 * 60,
+    enabled: !!id,
+  });
+};
+
+/**
+ * Hook to update an organizer's status
+ */
+export const useUpdateOrganizerStatus = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { id: string; status: "active" | "suspended" }) =>
+      updateOrganizerStatus({ data: data as any }),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.organizers() });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.admin.organizerDetail(variables.id),
+      });
+    },
+  });
+};
+
+/**
+ * Hook to manually add credits to an organizer
+ */
+export const useAddCreditsToOrganizer = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { id: string; creditCount: number; description?: string }) =>
+      addCreditsToOrganizer({ data }),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.organizers() });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.admin.organizerDetail(variables.id),
+      });
+    },
   });
 };
 
