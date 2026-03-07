@@ -24,8 +24,9 @@ import {
   TableHeader,
   TableRow,
 } from "#/components/ui/table";
-import { ErrorState, LoadingState } from "#/components/states";
+import { ErrorState, TableLoadingState } from "#/components/states";
 import StatsCard from "#/components/StatsCard";
+import { StatsCardsSkeletonGrid } from "#/components/StatsCardSkeleton";
 import { EventStatusEnum } from "#/enums/event.enum";
 import { convertEnumToStringList } from "#/utils";
 
@@ -49,7 +50,7 @@ function RouteComponent() {
 
   // Fetch data from server with pagination and filters
   // React Query will automatically refetch when query params change
-  const { data, isLoading, error } = useAdminEvents({
+  const { data, isLoading, isFetching, error } = useAdminEvents({
     page,
     limit: 10,
     search,
@@ -62,13 +63,8 @@ function RouteComponent() {
   const totalPages = pagination?.totalPages || 0;
   const totalCount = pagination?.totalCount || 0;
 
-  // Show loading state
-  if (isLoading) {
-    return <LoadingState />;
-  }
-
-  // Show error state
-  if (error) {
+  // Show error state (full page — only when there is no data at all)
+  if (error && !data) {
     return <ErrorState />;
   }
 
@@ -144,44 +140,48 @@ function RouteComponent() {
 
       {/* Content */}
       <div className='flex-1 overflow-y-auto p-4 md:p-7 bg-app pb-20 md:pb-7'>
-        {/* Stats Cards */}
-        <div className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-6'>
-          <StatsCard
-            color='crownd-purple'
-            condition={status === EventStatusEnum.All}
-            onClick={() => { setStatus(EventStatusEnum.All); setPage(1); }}
-            stats={{ value: stats.total, title: "Total" }}
-          >
-            <Calendar className='w-4 h-4 text-crownd-purple' />
-          </StatsCard>
+        {/* Stats Cards — skeleton on first load, real data otherwise */}
+        {isLoading ? (
+          <StatsCardsSkeletonGrid count={4} />
+        ) : (
+          <div className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-6'>
+            <StatsCard
+              color='crownd-purple'
+              condition={status === EventStatusEnum.All}
+              onClick={() => { setStatus(EventStatusEnum.All); setPage(1); }}
+              stats={{ value: stats.total, title: "Total" }}
+            >
+              <Calendar className='w-4 h-4 text-crownd-purple' />
+            </StatsCard>
 
-          <StatsCard
-            color='crownd-green'
-            condition={status === EventStatusEnum.ACTIVE}
-            onClick={() => { setStatus(EventStatusEnum.ACTIVE); setPage(1); }}
-            stats={{ value: stats.active, title: "Live" }}
-          >
-            <TrendingUp className='w-4 h-4 text-crownd-green' />
-          </StatsCard>
+            <StatsCard
+              color='crownd-green'
+              condition={status === EventStatusEnum.ACTIVE}
+              onClick={() => { setStatus(EventStatusEnum.ACTIVE); setPage(1); }}
+              stats={{ value: stats.active, title: "Live" }}
+            >
+              <TrendingUp className='w-4 h-4 text-crownd-green' />
+            </StatsCard>
 
-          <StatsCard
-            color='crownd-amber'
-            condition={status === EventStatusEnum.DRAFT}
-            onClick={() => { setStatus(EventStatusEnum.DRAFT); setPage(1); }}
-            stats={{ value: stats.draft, title: "Brouillon" }}
-          >
-            <Filter className='w-4 h-4 text-crownd-amber' />
-          </StatsCard>
+            <StatsCard
+              color='crownd-amber'
+              condition={status === EventStatusEnum.DRAFT}
+              onClick={() => { setStatus(EventStatusEnum.DRAFT); setPage(1); }}
+              stats={{ value: stats.draft, title: "Brouillon" }}
+            >
+              <Filter className='w-4 h-4 text-crownd-amber' />
+            </StatsCard>
 
-          <StatsCard
-            color='content-secondary'
-            condition={status === EventStatusEnum.CLOSED}
-            onClick={() => { setStatus(EventStatusEnum.CLOSED); setPage(1); }}
-            stats={{ value: stats.closed, title: "Terminé" }}
-          >
-            <Calendar className='w-4 h-4 text-content-secondary' />
-          </StatsCard>
-        </div>
+            <StatsCard
+              color='content-secondary'
+              condition={status === EventStatusEnum.CLOSED}
+              onClick={() => { setStatus(EventStatusEnum.CLOSED); setPage(1); }}
+              stats={{ value: stats.closed, title: "Terminé" }}
+            >
+              <Calendar className='w-4 h-4 text-content-secondary' />
+            </StatsCard>
+          </div>
+        )}
 
         {/* Search Bar */}
         <div className='mb-4'>
@@ -198,7 +198,7 @@ function RouteComponent() {
         </div>
 
         {/* Events List */}
-        {events.length === 0 ? (
+        {!isFetching && events.length === 0 ? (
           <div className='rounded-[10px] border border-divider bg-surface p-12 text-center'>
             <p className='text-sm text-content-subtle'>
               Aucun événement trouvé
@@ -235,7 +235,14 @@ function RouteComponent() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {events.map((event) => (
+                  {isFetching ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className='p-0'>
+                        <TableLoadingState rows={Math.max(events.length, 5)} />
+                      </TableCell>
+                    </TableRow>
+                  ) : null}
+                  {!isFetching && events.map((event) => (
                     <TableRow key={event.id} className='cursor-pointer'>
                       <TableCell>
                         <div className='text-[13px] font-bold text-content'>
@@ -326,7 +333,12 @@ function RouteComponent() {
 
             {/* Mobile Card Layout */}
             <div className='md:hidden space-y-3'>
-              {events.map((event) => (
+              {isFetching && (
+                <div className='rounded-[10px] border border-divider bg-surface overflow-hidden shadow-sm'>
+                  <TableLoadingState rows={Math.max(events.length, 3)} />
+                </div>
+              )}
+              {!isFetching && events.map((event) => (
                 <div
                   key={event.id}
                   className='rounded-[10px] border border-divider bg-surface overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer p-4 space-y-3'

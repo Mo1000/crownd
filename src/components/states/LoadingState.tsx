@@ -43,6 +43,31 @@ export function LoadingState({
 	);
 }
 
+/**
+ * Compact loading state designed to live inside a table container.
+ * Shows the Crown + Loader2 animation without taking over the full page.
+ */
+export function TableLoadingState({ rows = 5 }: { rows?: number }) {
+	return (
+		<div className="relative">
+			{/* Ghost rows to preserve table height */}
+			<div className="divide-y divide-divider">
+				{Array.from({ length: rows }).map((_, i) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton
+					<div key={i} className="h-[52px] animate-pulse bg-surface-alt/40" />
+				))}
+			</div>
+			{/* Crown spinner overlay */}
+			<div className="absolute inset-0 flex items-center justify-center bg-surface/70 backdrop-blur-[1px]">
+				<div className="relative">
+					<Crown className="w-8 h-8 text-crownd-blue mx-auto animate-pulse" />
+					<Loader2 className="w-8 h-8 text-crownd-blue/30 absolute top-0 left-0 animate-spin" />
+				</div>
+			</div>
+		</div>
+	);
+}
+
 // Alternative spinner-only component
 export function Spinner({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
 	const sizeClasses = {
