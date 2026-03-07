@@ -1,39 +1,30 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import {createFileRoute, redirect, useNavigate} from "@tanstack/react-router";
+import {useAdminKPIs, useAdminOrganizers, useAdminRevenue,} from "#/services/hook/queries/admin.service";
 import {
-  useAdminKPIs,
-  useAdminRevenue,
-  useAdminOrganizers,
-} from "#/services/hook/queries/admin.service";
-import {
-  Loader2,
   AlertCircle,
-  Users,
   Calendar,
-  Vote,
-  DollarSign,
-  CreditCard,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
+  DollarSign,
+  Loader2,
+  Users,
+  Vote,
 } from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "#/components/ui/table";
-import { useState } from "react";
-import { OrganizerStatusEnum } from "#/enums/user.enum";
+import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow,} from "#/components/ui/table";
+import {useState} from "react";
+import {OrganizerStatusEnum} from "#/enums/user.enum";
+import {Link} from "#/ui/navigation";
 
 export const Route = createFileRoute("/_authed/admin/dashboard")({
-  loader: async ({ context }) => {
+  loader: async ({context}) => {
     const session = context?.session;
 
-    return { user: session.user };
+    return {user: session.user};
   },
   component: AdminDashboard,
 });
+
 // Type definitions
 interface OrganizerData {
   id: string;
@@ -44,13 +35,14 @@ interface OrganizerData {
   credits: number;
   events: number;
 }
+
 function AdminDashboard() {
-  const { user } = Route.useLoaderData();
+  const {user} = Route.useLoaderData();
   const navigate = useNavigate();
   // Fetch real data from database
-  const { data: kpis, isLoading: kpisLoading } = useAdminKPIs();
-  const { data: revenue, isLoading: revenueLoading } = useAdminRevenue();
-  const { data: organizers, isLoading: organizersLoading } =
+  const {data: kpis, isLoading: kpisLoading} = useAdminKPIs();
+  const {data: revenue, isLoading: revenueLoading} = useAdminRevenue();
+  const {data: organizers, isLoading: organizersLoading} =
     useAdminOrganizers();
 
   // Pagination state - limit to 10 per page
@@ -61,7 +53,7 @@ function AdminDashboard() {
   if (kpisLoading || revenueLoading || organizersLoading) {
     return (
       <div className='flex items-center justify-center h-full'>
-        <Loader2 className='w-8 h-8 text-crownd-blue animate-spin' />
+        <Loader2 className='w-8 h-8 text-crownd-blue animate-spin'/>
       </div>
     );
   }
@@ -86,13 +78,14 @@ function AdminDashboard() {
   );
 
   if (!user) {
-    throw redirect({ to: "/auth/login" });
+    throw redirect({to: "/auth/login"});
   }
 
   return (
     <div className='flex flex-col h-full'>
       {/* Topbar */}
-      <div className='flex-shrink-0 flex items-center justify-between px-4 md:px-7 py-4 border-b border-divider bg-surface'>
+      <div
+        className='flex-shrink-0 flex items-center justify-between px-4 md:px-7 py-4 border-b border-divider bg-surface'>
         <div className='flex flex-col gap-0.5'>
           <h1 className='text-sm md:text-base font-bold text-content'>
             Vue Globale Plateforme
@@ -123,8 +116,9 @@ function AdminDashboard() {
       <div className='flex-1 overflow-y-auto p-4 md:p-7 bg-app pb-20 md:pb-7'>
         {/* Alert - Only show if there are low credit organizers */}
         {lowCreditOrganizers > 0 && (
-          <div className='flex items-center gap-3 p-3 mb-4 rounded-lg border border-crownd-amber/25 bg-crownd-amber-dim'>
-            <AlertCircle className='w-4 h-4 text-crownd-amber flex-shrink-0' />
+          <div
+            className='flex items-center gap-3 p-3 mb-4 rounded-lg border border-crownd-amber/25 bg-crownd-amber-dim'>
+            <AlertCircle className='w-4 h-4 text-crownd-amber flex-shrink-0'/>
             <div className='flex-1 text-xs text-crownd-amber leading-relaxed'>
               <strong className='font-bold block mb-0.5'>
                 {lowCreditOrganizers} organisateur
@@ -152,7 +146,7 @@ function AdminDashboard() {
                 Organisateurs
               </span>
               <div className='w-7 h-7 rounded-[7px] bg-crownd-blue-dim flex items-center justify-center'>
-                <Users className='w-[13px] h-[13px] text-crownd-blue' />
+                <Users className='w-[13px] h-[13px] text-crownd-blue'/>
               </div>
             </div>
             <div className='text-[26px] font-extrabold leading-none mb-1 text-crownd-blue'>
@@ -170,7 +164,7 @@ function AdminDashboard() {
                 Événements actifs
               </span>
               <div className='w-7 h-7 rounded-[7px] bg-crownd-green-dim flex items-center justify-center'>
-                <Calendar className='w-[13px] h-[13px] text-crownd-green' />
+                <Calendar className='w-[13px] h-[13px] text-crownd-green'/>
               </div>
             </div>
             <div className='text-[26px] font-extrabold leading-none mb-1 text-crownd-green'>
@@ -188,7 +182,7 @@ function AdminDashboard() {
                 Votes totaux
               </span>
               <div className='w-7 h-7 rounded-[7px] bg-crownd-blue-dim flex items-center justify-center'>
-                <Vote className='w-[13px] h-[13px] text-crownd-blue' />
+                <Vote className='w-[13px] h-[13px] text-crownd-blue'/>
               </div>
             </div>
             <div className='text-[26px] font-extrabold leading-none mb-1 text-content'>
@@ -206,7 +200,7 @@ function AdminDashboard() {
                 Revenus Crownd
               </span>
               <div className='w-7 h-7 rounded-[7px] bg-crownd-green-dim flex items-center justify-center'>
-                <DollarSign className='w-[13px] h-[13px] text-crownd-green' />
+                <DollarSign className='w-[13px] h-[13px] text-crownd-green'/>
               </div>
             </div>
             <div className='text-[26px] font-extrabold leading-none mb-1 text-crownd-green'>
@@ -224,7 +218,7 @@ function AdminDashboard() {
                 Crédits vendus
               </span>
               <div className='w-7 h-7 rounded-[7px] bg-crownd-purple-dim flex items-center justify-center'>
-                <CreditCard className='w-[13px] h-[13px] text-crownd-purple' />
+                <CreditCard className='w-[13px] h-[13px] text-crownd-purple'/>
               </div>
             </div>
             <div className='text-[26px] font-extrabold leading-none mb-1 text-crownd-purple'>
@@ -243,12 +237,12 @@ function AdminDashboard() {
               <span className='text-[13px] font-bold text-content'>
                 Revenus Crownd
               </span>
-              <button
-                type='button'
+              <Link
                 className='text-[11px] font-semibold text-crownd-blue hover:underline'
+                to="/admin/revenue"
               >
                 Détails →
-              </button>
+              </Link>
             </div>
             <div className='p-5'>
               <div className='pb-4 mb-4 border-b border-divider'>
@@ -298,12 +292,14 @@ function AdminDashboard() {
           </div>
 
           {/* Placeholder panels */}
-          <div className='rounded-[10px] border border-divider bg-surface p-5 shadow-sm flex items-center justify-center'>
+          <div
+            className='rounded-[10px] border border-divider bg-surface p-5 shadow-sm flex items-center justify-center'>
             <p className='text-sm text-content-subtle'>
               Répartition Revenus (à implémenter)
             </p>
           </div>
-          <div className='rounded-[10px] border border-divider bg-surface p-5 shadow-sm flex items-center justify-center'>
+          <div
+            className='rounded-[10px] border border-divider bg-surface p-5 shadow-sm flex items-center justify-center'>
             <p className='text-sm text-content-subtle'>
               Stats Plateforme (à implémenter)
             </p>
@@ -324,7 +320,7 @@ function AdminDashboard() {
             <button
               type='button'
               className='text-[10px] md:text-[11px] font-semibold text-crownd-blue hover:underline'
-              onClick={() => navigate({ to: "/admin/organizers" })}
+              onClick={() => navigate({to: "/admin/organizers"})}
             >
               Tout voir →
             </button>
@@ -365,20 +361,23 @@ function AdminDashboard() {
                     </TableCell>
                     <TableCell>
                       {org.status === OrganizerStatusEnum.ACTIVE && (
-                        <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-green-dim text-crownd-green text-[10px] font-bold tracking-wide uppercase'>
-                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-green' />
+                        <span
+                          className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-green-dim text-crownd-green text-[10px] font-bold tracking-wide uppercase'>
+                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-green'/>
                           Actif
                         </span>
                       )}
                       {org.status === OrganizerStatusEnum.NEW && (
-                        <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-blue-dim text-crownd-blue text-[10px] font-bold tracking-wide uppercase'>
-                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-blue' />
+                        <span
+                          className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-blue-dim text-crownd-blue text-[10px] font-bold tracking-wide uppercase'>
+                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-blue'/>
                           Nouveau
                         </span>
                       )}
                       {org.status === OrganizerStatusEnum.SUSPENDED && (
-                        <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-red-dim text-crownd-red text-[10px] font-bold tracking-wide uppercase'>
-                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-red' />
+                        <span
+                          className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-red-dim text-crownd-red text-[10px] font-bold tracking-wide uppercase'>
+                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-red'/>
                           Suspendu
                         </span>
                       )}
@@ -447,20 +446,23 @@ function AdminDashboard() {
                     </div>
                     <div>
                       {org.status === OrganizerStatusEnum.ACTIVE && (
-                        <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-green-dim text-crownd-green text-[10px] font-bold tracking-wide uppercase'>
-                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-green' />
+                        <span
+                          className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-green-dim text-crownd-green text-[10px] font-bold tracking-wide uppercase'>
+                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-green'/>
                           Actif
                         </span>
                       )}
                       {org.status === OrganizerStatusEnum.NEW && (
-                        <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-blue-dim text-crownd-blue text-[10px] font-bold tracking-wide uppercase'>
-                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-blue' />
+                        <span
+                          className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-blue-dim text-crownd-blue text-[10px] font-bold tracking-wide uppercase'>
+                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-blue'/>
                           Nouveau
                         </span>
                       )}
                       {org.status === OrganizerStatusEnum.SUSPENDED && (
-                        <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-red-dim text-crownd-red text-[10px] font-bold tracking-wide uppercase'>
-                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-red' />
+                        <span
+                          className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-red-dim text-crownd-red text-[10px] font-bold tracking-wide uppercase'>
+                          <span className='w-1.5 h-1.5 rounded-full bg-crownd-red'/>
                           Suspendu
                         </span>
                       )}
@@ -531,7 +533,7 @@ function AdminDashboard() {
                   disabled={currentPage === 1}
                   className='px-3 py-1.5 rounded border border-divider text-content-secondary hover:bg-surface-elevated disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 text-[11px] font-medium'
                 >
-                  <ChevronLeft className='w-3.5 h-3.5' />
+                  <ChevronLeft className='w-3.5 h-3.5'/>
                   Précédent
                 </button>
                 <button
@@ -543,7 +545,7 @@ function AdminDashboard() {
                   className='px-3 py-1.5 rounded border border-divider text-content-secondary hover:bg-surface-elevated disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 text-[11px] font-medium'
                 >
                   Suivant
-                  <ChevronRight className='w-3.5 h-3.5' />
+                  <ChevronRight className='w-3.5 h-3.5'/>
                 </button>
               </div>
             </div>

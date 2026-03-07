@@ -1,4 +1,4 @@
-import { Link as RouterLink, LinkProps } from "@tanstack/react-router";
+import { Link as RouterLink, type LinkProps } from "@tanstack/react-router";
 import { forwardRef } from "react";
 
 type LinkVariant =

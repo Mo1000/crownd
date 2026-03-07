@@ -1453,9 +1453,14 @@ export const deleteCreditPack = createServerFn({ method: "POST" })
 
     try {
       const pack = await em.findOneOrFail(CreditPack, data.id);
-      await em.removeAndFlush(pack);
+     const res= await em.nativeDelete(CreditPack,{
+        id: pack.id,
+      });
 
+      if(res===1)
       return { success: true };
+      else
+      return { success: false };
     } catch (error) {
       console.error("Error deleting credit pack:", error);
       throw error;
