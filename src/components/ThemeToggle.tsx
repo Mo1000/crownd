@@ -132,10 +132,8 @@ export default function ThemeToggle({
 		if (
 			typeof window !== "undefined" &&
 			"startViewTransition" in document &&
-			// @ts-expect-error
 			document.startViewTransition
 		) {
-			// @ts-expect-error
 			document.startViewTransition(switchTheme);
 		} else {
 			switchTheme();
