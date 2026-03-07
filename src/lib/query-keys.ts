@@ -120,6 +120,11 @@ export const queryKeys = {
     auditLogs: () => [...queryKeys.admin.all, "audit-logs"] as const,
     auditLogsList: (filters?: Record<string, unknown>) =>
       [...queryKeys.admin.auditLogs(), filters] as const,
+    complaints: () => [...queryKeys.admin.all, "complaints"] as const,
+    complaintsList: (filters?: Record<string, unknown>) =>
+      [...queryKeys.admin.complaints(), filters] as const,
+    settings: () => [...queryKeys.admin.all, "settings"] as const,
+    creditPacks: () => [...queryKeys.admin.all, "credit-packs"] as const,
   },
 } as const;
 

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "#/lib/query-keys";
 import {
   getAdminKPIs,
@@ -10,11 +10,23 @@ import {
   getAdminCommissions,
   getAdminReports,
   getAdminAuditLogs,
+  getAdminComplaints,
+  updateComplaintStatus,
+  getPlatformSettings,
+  updatePlatformSetting,
+  getCreditPacks,
+  createCreditPack,
+  updateCreditPack,
+  deleteCreditPack,
 } from "#/services/api/admin.api";
 import type { OrganizerStatusEnum, VoteTypeEnum } from "#/enums/user.enum";
 import type { EventStatusEnum } from "#/enums/event.enum";
 import type { CreditTransactionTypeEnum } from "#/enums/credit.enum";
 import type { AuditActionEnum, AuditEntityEnum } from "#/enums/audit.enum";
+import type {
+  ComplaintStatusEnum,
+  ComplaintTypeEnum,
+} from "#/enums/complaint.enum";
 import useDebounce from "#/hooks/use-debounce.ts";
 
 /**
@@ -154,6 +166,44 @@ export const useAdminAuditLogs = (
 };
 
 /**
+ * Hook to fetch complaints list with stats
+ * Accepts pagination, search, status, and type filter parameters
+ */
+export const useAdminComplaints = (
+  params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    status?: ComplaintStatusEnum;
+    type?: ComplaintTypeEnum;
+  } = {}
+) => {
+  const debouncedSearch = useDebounce(params.search, 500);
+  return useQuery({
+    queryKey: queryKeys.admin.complaintsList({ ...params, search: debouncedSearch }),
+    queryFn: () => getAdminComplaints({ data: params }),
+    staleTime: 1000 * 60,
+  });
+};
+
+/**
+ * Hook to update complaint status
+ */
+export const useUpdateComplaintStatus = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: {
+      id: string;
+      status: ComplaintStatusEnum;
+      adminNote?: string;
+    }) => updateComplaintStatus({ data }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.complaints() });
+    },
+  });
+};
+
+/**
  * Hook to fetch votes list with stats
  * Accepts pagination, search, and type filter parameters
  */
@@ -170,5 +220,82 @@ export const useAdminVotes = (
     queryKey: queryKeys.admin.votesList({...params,search:debouncedSearch}),
     queryFn: () => getAdminVotes({ data: params }),
     staleTime: 1000 * 60, // 1 minute
+  });
+};
+
+/**
+ * Hook to fetch platform settings
+ */
+export const usePlatformSettings = () => {
+  return useQuery({
+    queryKey: queryKeys.admin.settings(),
+    queryFn: () => getPlatformSettings(),
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+/**
+ * Hook to update a platform setting
+ */
+export const useUpdatePlatformSetting = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { key: string; value: string }) =>
+      updatePlatformSetting({ data }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.settings() });
+    },
+  });
+};
+
+/**
+ * Hook to fetch credit packs
+ */
+export const useCreditPacks = () => {
+  return useQuery({
+    queryKey: queryKeys.admin.creditPacks(),
+    queryFn: () => getCreditPacks(),
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+export const useCreateCreditPack = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: {
+      name: string;
+      creditCount: number;
+      priceFcfa: number;
+      isActive?: boolean;
+    }) => createCreditPack({ data }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.creditPacks() });
+    },
+  });
+};
+
+export const useUpdateCreditPack = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: {
+      id: string;
+      name?: string;
+      creditCount?: number;
+      priceFcfa?: number;
+      isActive?: boolean;
+    }) => updateCreditPack({ data }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.creditPacks() });
+    },
+  });
+};
+
+export const useDeleteCreditPack = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteCreditPack({ data: { id } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.creditPacks() });
+    },
   });
 };

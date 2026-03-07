@@ -25,10 +25,13 @@ import { Route as AuthedOrganizerIndexRouteImport } from './routes/_authed/organ
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthedOrganizerDashboardRouteImport } from './routes/_authed/organizer/dashboard'
 import { Route as AuthedAdminVotesRouteImport } from './routes/_authed/admin/votes'
+import { Route as AuthedAdminSettingsRouteImport } from './routes/_authed/admin/settings'
 import { Route as AuthedAdminRevenueRouteImport } from './routes/_authed/admin/revenue'
 import { Route as AuthedAdminReportsRouteImport } from './routes/_authed/admin/reports'
+import { Route as AuthedAdminPricingRouteImport } from './routes/_authed/admin/pricing'
 import { Route as AuthedAdminDashboardRouteImport } from './routes/_authed/admin/dashboard'
 import { Route as AuthedAdminCreditsRouteImport } from './routes/_authed/admin/credits'
+import { Route as AuthedAdminComplaintsRouteImport } from './routes/_authed/admin/complaints'
 import { Route as AuthedAdminCommissionsRouteImport } from './routes/_authed/admin/commissions'
 import { Route as AuthedAdminAuditLogsRouteImport } from './routes/_authed/admin/audit-logs'
 import { Route as AuthedOrganizerEventsIndexRouteImport } from './routes/_authed/organizer/events/index'
@@ -117,6 +120,11 @@ const AuthedAdminVotesRoute = AuthedAdminVotesRouteImport.update({
   path: '/votes',
   getParentRoute: () => AuthedAdminRoute,
 } as any)
+const AuthedAdminSettingsRoute = AuthedAdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
 const AuthedAdminRevenueRoute = AuthedAdminRevenueRouteImport.update({
   id: '/revenue',
   path: '/revenue',
@@ -127,6 +135,11 @@ const AuthedAdminReportsRoute = AuthedAdminReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => AuthedAdminRoute,
 } as any)
+const AuthedAdminPricingRoute = AuthedAdminPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
 const AuthedAdminDashboardRoute = AuthedAdminDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -135,6 +148,11 @@ const AuthedAdminDashboardRoute = AuthedAdminDashboardRouteImport.update({
 const AuthedAdminCreditsRoute = AuthedAdminCreditsRouteImport.update({
   id: '/credits',
   path: '/credits',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminComplaintsRoute = AuthedAdminComplaintsRouteImport.update({
+  id: '/complaints',
+  path: '/complaints',
   getParentRoute: () => AuthedAdminRoute,
 } as any)
 const AuthedAdminCommissionsRoute = AuthedAdminCommissionsRouteImport.update({
@@ -191,10 +209,13 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/admin/audit-logs': typeof AuthedAdminAuditLogsRoute
   '/admin/commissions': typeof AuthedAdminCommissionsRoute
+  '/admin/complaints': typeof AuthedAdminComplaintsRoute
   '/admin/credits': typeof AuthedAdminCreditsRoute
   '/admin/dashboard': typeof AuthedAdminDashboardRoute
+  '/admin/pricing': typeof AuthedAdminPricingRoute
   '/admin/reports': typeof AuthedAdminReportsRoute
   '/admin/revenue': typeof AuthedAdminRevenueRoute
+  '/admin/settings': typeof AuthedAdminSettingsRoute
   '/admin/votes': typeof AuthedAdminVotesRoute
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -218,10 +239,13 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/admin/audit-logs': typeof AuthedAdminAuditLogsRoute
   '/admin/commissions': typeof AuthedAdminCommissionsRoute
+  '/admin/complaints': typeof AuthedAdminComplaintsRoute
   '/admin/credits': typeof AuthedAdminCreditsRoute
   '/admin/dashboard': typeof AuthedAdminDashboardRoute
+  '/admin/pricing': typeof AuthedAdminPricingRoute
   '/admin/reports': typeof AuthedAdminReportsRoute
   '/admin/revenue': typeof AuthedAdminRevenueRoute
+  '/admin/settings': typeof AuthedAdminSettingsRoute
   '/admin/votes': typeof AuthedAdminVotesRoute
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -248,10 +272,13 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/_authed/admin/audit-logs': typeof AuthedAdminAuditLogsRoute
   '/_authed/admin/commissions': typeof AuthedAdminCommissionsRoute
+  '/_authed/admin/complaints': typeof AuthedAdminComplaintsRoute
   '/_authed/admin/credits': typeof AuthedAdminCreditsRoute
   '/_authed/admin/dashboard': typeof AuthedAdminDashboardRoute
+  '/_authed/admin/pricing': typeof AuthedAdminPricingRoute
   '/_authed/admin/reports': typeof AuthedAdminReportsRoute
   '/_authed/admin/revenue': typeof AuthedAdminRevenueRoute
+  '/_authed/admin/settings': typeof AuthedAdminSettingsRoute
   '/_authed/admin/votes': typeof AuthedAdminVotesRoute
   '/_authed/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -278,10 +305,13 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/admin/audit-logs'
     | '/admin/commissions'
+    | '/admin/complaints'
     | '/admin/credits'
     | '/admin/dashboard'
+    | '/admin/pricing'
     | '/admin/reports'
     | '/admin/revenue'
+    | '/admin/settings'
     | '/admin/votes'
     | '/organizer/dashboard'
     | '/api/auth/$'
@@ -305,10 +335,13 @@ export interface FileRouteTypes {
     | '/blog'
     | '/admin/audit-logs'
     | '/admin/commissions'
+    | '/admin/complaints'
     | '/admin/credits'
     | '/admin/dashboard'
+    | '/admin/pricing'
     | '/admin/reports'
     | '/admin/revenue'
+    | '/admin/settings'
     | '/admin/votes'
     | '/organizer/dashboard'
     | '/api/auth/$'
@@ -334,10 +367,13 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/_authed/admin/audit-logs'
     | '/_authed/admin/commissions'
+    | '/_authed/admin/complaints'
     | '/_authed/admin/credits'
     | '/_authed/admin/dashboard'
+    | '/_authed/admin/pricing'
     | '/_authed/admin/reports'
     | '/_authed/admin/revenue'
+    | '/_authed/admin/settings'
     | '/_authed/admin/votes'
     | '/_authed/organizer/dashboard'
     | '/api/auth/$'
@@ -477,6 +513,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminVotesRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
+    '/_authed/admin/settings': {
+      id: '/_authed/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AuthedAdminSettingsRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
     '/_authed/admin/revenue': {
       id: '/_authed/admin/revenue'
       path: '/revenue'
@@ -491,6 +534,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminReportsRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
+    '/_authed/admin/pricing': {
+      id: '/_authed/admin/pricing'
+      path: '/pricing'
+      fullPath: '/admin/pricing'
+      preLoaderRoute: typeof AuthedAdminPricingRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
     '/_authed/admin/dashboard': {
       id: '/_authed/admin/dashboard'
       path: '/dashboard'
@@ -503,6 +553,13 @@ declare module '@tanstack/react-router' {
       path: '/credits'
       fullPath: '/admin/credits'
       preLoaderRoute: typeof AuthedAdminCreditsRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/complaints': {
+      id: '/_authed/admin/complaints'
+      path: '/complaints'
+      fullPath: '/admin/complaints'
+      preLoaderRoute: typeof AuthedAdminComplaintsRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
     '/_authed/admin/commissions': {
@@ -560,10 +617,13 @@ declare module '@tanstack/react-router' {
 interface AuthedAdminRouteChildren {
   AuthedAdminAuditLogsRoute: typeof AuthedAdminAuditLogsRoute
   AuthedAdminCommissionsRoute: typeof AuthedAdminCommissionsRoute
+  AuthedAdminComplaintsRoute: typeof AuthedAdminComplaintsRoute
   AuthedAdminCreditsRoute: typeof AuthedAdminCreditsRoute
   AuthedAdminDashboardRoute: typeof AuthedAdminDashboardRoute
+  AuthedAdminPricingRoute: typeof AuthedAdminPricingRoute
   AuthedAdminReportsRoute: typeof AuthedAdminReportsRoute
   AuthedAdminRevenueRoute: typeof AuthedAdminRevenueRoute
+  AuthedAdminSettingsRoute: typeof AuthedAdminSettingsRoute
   AuthedAdminVotesRoute: typeof AuthedAdminVotesRoute
   AuthedAdminEventsIndexRoute: typeof AuthedAdminEventsIndexRoute
   AuthedAdminOrganizersIndexRoute: typeof AuthedAdminOrganizersIndexRoute
@@ -572,10 +632,13 @@ interface AuthedAdminRouteChildren {
 const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
   AuthedAdminAuditLogsRoute: AuthedAdminAuditLogsRoute,
   AuthedAdminCommissionsRoute: AuthedAdminCommissionsRoute,
+  AuthedAdminComplaintsRoute: AuthedAdminComplaintsRoute,
   AuthedAdminCreditsRoute: AuthedAdminCreditsRoute,
   AuthedAdminDashboardRoute: AuthedAdminDashboardRoute,
+  AuthedAdminPricingRoute: AuthedAdminPricingRoute,
   AuthedAdminReportsRoute: AuthedAdminReportsRoute,
   AuthedAdminRevenueRoute: AuthedAdminRevenueRoute,
+  AuthedAdminSettingsRoute: AuthedAdminSettingsRoute,
   AuthedAdminVotesRoute: AuthedAdminVotesRoute,
   AuthedAdminEventsIndexRoute: AuthedAdminEventsIndexRoute,
   AuthedAdminOrganizersIndexRoute: AuthedAdminOrganizersIndexRoute,
