@@ -291,18 +291,156 @@ function AdminDashboard() {
             </div>
           </div>
 
-          {/* Placeholder panels */}
-          <div
-            className='rounded-[10px] border border-divider bg-surface p-5 shadow-sm flex items-center justify-center'>
-            <p className='text-sm text-content-subtle'>
-              Répartition Revenus (à implémenter)
-            </p>
+          {/* Répartition Revenus */}
+          <div className='rounded-[10px] border border-divider bg-surface overflow-hidden shadow-sm'>
+            <div className='flex items-center justify-between px-5 py-4 border-b border-divider'>
+              <span className='text-[13px] font-bold text-content'>
+                Répartition Revenus
+              </span>
+            </div>
+            <div className='p-5'>
+              {(() => {
+                const creditsAmount = revenue?.creditsSales || 0;
+                const commissionsAmount = revenue?.commissions || 0;
+                const total = creditsAmount + commissionsAmount || 1;
+                const creditsPercent = Math.round((creditsAmount / total) * 100);
+                const commissionsPercent = 100 - creditsPercent;
+
+                return (
+                  <>
+                    {/* Stacked bar */}
+                    <div className='flex h-2.5 rounded-full overflow-hidden mb-4 bg-surface-alt'>
+                      <div
+                        className='bg-crownd-purple transition-all duration-500'
+                        style={{ width: `${creditsPercent}%` }}
+                      />
+                      <div
+                        className='bg-crownd-green transition-all duration-500'
+                        style={{ width: `${commissionsPercent}%` }}
+                      />
+                    </div>
+
+                    {/* Legend */}
+                    <div className='space-y-2.5'>
+                      <div className='flex items-center justify-between'>
+                        <div className='flex items-center gap-2'>
+                          <div className='w-2.5 h-2.5 rounded-sm bg-crownd-purple shrink-0' />
+                          <span className='text-xs text-content-secondary'>
+                            Ventes crédits
+                          </span>
+                        </div>
+                        <div className='text-right'>
+                          <span className='text-xs font-bold text-crownd-purple'>
+                            {formatNumber(creditsAmount)}
+                          </span>
+                          <span className='text-[10px] text-content-subtle ml-1'>
+                            ({creditsPercent}%)
+                          </span>
+                        </div>
+                      </div>
+                      <div className='flex items-center justify-between'>
+                        <div className='flex items-center gap-2'>
+                          <div className='w-2.5 h-2.5 rounded-sm bg-crownd-green shrink-0' />
+                          <span className='text-xs text-content-secondary'>
+                            Commissions votes
+                          </span>
+                        </div>
+                        <div className='text-right'>
+                          <span className='text-xs font-bold text-crownd-green'>
+                            {formatNumber(commissionsAmount)}
+                          </span>
+                          <span className='text-[10px] text-content-subtle ml-1'>
+                            ({commissionsPercent}%)
+                          </span>
+                        </div>
+                      </div>
+                      <div className='pt-2 mt-2 border-t border-divider flex items-center justify-between'>
+                        <span className='text-xs text-content-secondary'>Total</span>
+                        <span className='text-xs font-extrabold text-content'>
+                          {formatNumber(revenue?.total || 0)} FCFA
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
           </div>
-          <div
-            className='rounded-[10px] border border-divider bg-surface p-5 shadow-sm flex items-center justify-center'>
-            <p className='text-sm text-content-subtle'>
-              Stats Plateforme (à implémenter)
-            </p>
+
+          {/* Stats Plateforme */}
+          <div className='rounded-[10px] border border-divider bg-surface overflow-hidden shadow-sm'>
+            <div className='flex items-center justify-between px-5 py-4 border-b border-divider'>
+              <span className='text-[13px] font-bold text-content'>
+                Stats Plateforme
+              </span>
+            </div>
+            <div className='p-5 space-y-3'>
+              {/* Votes payants ratio */}
+              {(() => {
+                const paid = revenue?.paidVotes || 0;
+                const total = kpis?.totalVotes || 0;
+                const free = total - paid;
+                const paidPercent = total > 0 ? Math.round((paid / total) * 100) : 0;
+
+                return (
+                  <>
+                    <div>
+                      <div className='flex items-center justify-between mb-1.5'>
+                        <span className='text-[11px] text-content-secondary'>
+                          Votes payants
+                        </span>
+                        <span className='text-[11px] font-bold text-crownd-amber'>
+                          {paidPercent}%
+                        </span>
+                      </div>
+                      <div className='h-1.5 rounded-full bg-surface-alt overflow-hidden'>
+                        <div
+                          className='h-full bg-crownd-amber rounded-full transition-all duration-500'
+                          style={{ width: `${paidPercent}%` }}
+                        />
+                      </div>
+                      <div className='flex justify-between mt-1'>
+                        <span className='text-[10px] text-content-subtle'>
+                          {formatNumber(paid)} payants
+                        </span>
+                        <span className='text-[10px] text-content-subtle'>
+                          {formatNumber(free)} gratuits
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className='border-t border-divider pt-3 space-y-2'>
+                      <div className='flex items-center justify-between'>
+                        <span className='text-[11px] text-content-secondary'>
+                          Crédits vendus
+                        </span>
+                        <span className='text-[11px] font-bold text-crownd-purple'>
+                          {formatNumber(kpis?.creditsSold || 0)}
+                        </span>
+                      </div>
+                      <div className='flex items-center justify-between'>
+                        <span className='text-[11px] text-content-secondary'>
+                          Taux commission moy.
+                        </span>
+                        <span className='text-[11px] font-bold text-crownd-green'>
+                          {revenue?.commissionRate || "0%"}
+                        </span>
+                      </div>
+                      <div className='flex items-center justify-between'>
+                        <span className='text-[11px] text-content-secondary'>
+                          Votes / organisateur
+                        </span>
+                        <span className='text-[11px] font-bold text-content'>
+                          {kpis?.organizers
+                            ? formatNumber(Math.round((kpis.totalVotes || 0) / kpis.organizers))
+                            : "0"}
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
           </div>
         </div>
 
