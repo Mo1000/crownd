@@ -6,7 +6,7 @@ import { jwt } from "better-auth/plugins";
 import mikroOrmConfig from "./db/mikro-orm.config";
 // import { tanstackStartCookies } from "better-auth/tanstack-start";
 
-// Initialize MikroORM synchronously for Better Auth
+// Initialize MikroORM synchronously for Better Auth (separate from server ORM)
 const orm = MikroORM.initSync(mikroOrmConfig);
 
 export const auth = betterAuth({

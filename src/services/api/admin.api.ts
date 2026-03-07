@@ -1,10 +1,7 @@
 import { User } from "#/lib/db/entities/user.entity";
 import { Event } from "#/lib/db/entities/event.entity";
 import { Vote } from "#/lib/db/entities/vote.entity";
-import {
-  CreditTransaction,
-  CreditTransactionType,
-} from "#/lib/db/entities/credit-transaction.entity";
+import { CreditTransaction } from "#/lib/db/entities/credit-transaction.entity";
 import { VoteTransaction } from "#/lib/db/entities/vote-transaction.entity";
 import { EventStatusEnum } from "#/enums/event.enum";
 import {
@@ -15,6 +12,7 @@ import {
 import { createServerFn } from "@tanstack/react-start";
 import { getEm } from "#/lib/db";
 import z from "zod";
+import { CreditTransactionTypeEnum } from "#/enums/credit.enum";
 
 /**
  * Server function to get admin dashboard KPIs
@@ -46,7 +44,7 @@ export const getAdminKPIs = createServerFn({ method: "GET" }).handler(
 
       // Count credits sold (sum of purchase transactions)
       const creditTransactions = await em.find(CreditTransaction, {
-        type: CreditTransactionType.PURCHASE,
+        type: CreditTransactionTypeEnum.PURCHASE,
       });
       const totalCreditsSold = creditTransactions.reduce(
         (sum, t) => sum + (t.creditCount || 0),
@@ -93,7 +91,7 @@ export const getAdminRevenue = createServerFn({ method: "GET" }).handler(
 
       // Get credit sales
       const creditTransactions = await em.find(CreditTransaction, {
-        type: CreditTransactionType.PURCHASE,
+        type: CreditTransactionTypeEnum.PURCHASE,
       });
       const creditsSales = creditTransactions.reduce(
         (sum, t) => sum + (t.amount || 0),
@@ -460,6 +458,144 @@ export const getAdminVotes = createServerFn({ method: "POST" })
 
       return {
         data: votesData,
+        stats,
+        pagination: {
+          page,
+          limit,
+          totalCount,
+          totalPages: Math.ceil(totalCount / limit),
+        },
+      };
+    } catch (error) {
+      throw error;
+    }
+  });
+
+/**
+ * Server function to get credits list with stats
+ * Supports server-side pagination, search, and type filtering
+ */
+export const getAdminCredits = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({
+      page: z.number().optional().default(1),
+      limit: z.number().optional().default(10),
+      search: z.string().optional().default(""),
+      type: z
+        .enum(CreditTransactionTypeEnum)
+        .optional()
+        .default(CreditTransactionTypeEnum.ALL),
+    })
+  )
+  .handler(async ({ data }) => {
+    const em = await getEm();
+
+    // Parse and validate input with defaults
+    const page = data?.page || 1;
+    const limit = data?.limit || 10;
+    const search = data?.search || "";
+    const type = data?.type || "all";
+
+    try {
+      // Build filter conditions
+      const where: Record<string, any> = {};
+
+      // Filter by transaction type
+      if (type && type !== "all") {
+        where.type = type;
+      }
+
+      // Filter by search (organizer name or email)
+      if (search) {
+        where.organizer = {
+          $or: [
+            { name: { $ilike: `%${search}%` } },
+            { email: { $ilike: `%${search}%` } },
+          ],
+        };
+      }
+
+      // Calculate pagination
+      const offset = (page - 1) * limit;
+
+      // Get credits with count (server-side pagination)
+      const [credits, totalCount] = await em.findAndCount(
+        CreditTransaction,
+        where,
+        {
+          populate: ["organizer"],
+          orderBy: { createdAt: "DESC" },
+          limit,
+          offset,
+        }
+      );
+
+      const creditsData = credits.map((credit) => ({
+        id: credit.id,
+        organizer: credit.organizer.name,
+        organizerEmail: credit.organizer.email,
+        amount: credit.amount,
+        creditCount: credit.creditCount,
+        type: credit.type,
+        description: credit.description,
+        paymentRef: credit.paymentRef,
+        createdAt: credit.createdAt.toLocaleDateString("fr-FR", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      }));
+
+      // Calculate total stats (across all credits, not just current page)
+      const allPurchaseCount = await em.count(CreditTransaction, {
+        type: CreditTransactionTypeEnum.PURCHASE,
+      });
+      const allDeductionCount = await em.count(CreditTransaction, {
+        type: CreditTransactionTypeEnum.DEDUCTION,
+      });
+      const allManualCount = await em.count(CreditTransaction, {
+        type: CreditTransactionTypeEnum.MANUAL,
+      });
+      const allTotalCount = await em.count(CreditTransaction);
+
+      // Calculate total credits sold
+      const purchaseTransactions = await em.find(CreditTransaction, {
+        type: CreditTransactionTypeEnum.PURCHASE,
+      });
+      const totalSold = purchaseTransactions.reduce(
+        (sum, t) => sum + (t.creditCount || 0),
+        0
+      );
+
+      // Calculate total credits deducted
+      const deductionTransactions = await em.find(CreditTransaction, {
+        type: CreditTransactionTypeEnum.DEDUCTION,
+      });
+      const totalDeducted = deductionTransactions.reduce(
+        (sum, t) => sum + (t.creditCount || 0),
+        0
+      );
+
+      // Calculate total revenue
+      const totalRevenue = purchaseTransactions.reduce(
+        (sum, t) => sum + (t.amount || 0),
+        0
+      );
+
+      const stats = {
+        total: allTotalCount,
+        purchase: allPurchaseCount,
+        deduction: allDeductionCount,
+        manual: allManualCount,
+        totalSold,
+        totalDeducted,
+        totalRevenue,
+      };
+
+      return {
+        data: creditsData,
         stats,
         pagination: {
           page,

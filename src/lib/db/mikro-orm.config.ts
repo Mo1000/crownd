@@ -14,14 +14,22 @@ import { Account } from "./entities/account.entity";
 import { Session } from "./entities/session.entity";
 import { Jwks } from "./entities/jwks.entity";
 import { SeedManager } from "@mikro-orm/seeder";
+
 dotenv.config();
 
-export default defineConfig({
+const mikroOrmConfig = defineConfig({
   allowGlobalContext: true,
   preferReadReplicas: true,
   driver: PostgreSqlDriver,
   ensureDatabase: true,
   clientUrl: process.env.DATABASE_URL,
+  // Connection pool configuration to prevent "too many clients" error
+  pool: {
+    min: 2,
+    max: 10,
+    acquireTimeoutMillis: 30000,
+    idleTimeoutMillis: 600000,
+  },
   entities: [
     Account,
     Session,
@@ -57,3 +65,5 @@ export default defineConfig({
   },
   extensions: [Migrator, SeedManager],
 });
+
+export default mikroOrmConfig;

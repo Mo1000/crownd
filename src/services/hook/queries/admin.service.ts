@@ -6,9 +6,11 @@ import {
   getAdminOrganizers,
   getAdminEvents,
   getAdminVotes,
+  getAdminCredits,
 } from "#/services/api/admin.api";
 import type { OrganizerStatusEnum, VoteTypeEnum } from "#/enums/user.enum";
 import type { EventStatusEnum } from "#/enums/event.enum";
+import type { CreditTransactionTypeEnum } from "#/enums/credit.enum";
 
 /**
  * Hook to fetch admin dashboard KPIs
@@ -67,6 +69,25 @@ export const useAdminEvents = (
   return useQuery({
     queryKey: queryKeys.admin.eventsList(params),
     queryFn: () => getAdminEvents({ data: params }),
+    staleTime: 1000 * 60, // 1 minute
+  });
+};
+
+/**
+ * Hook to fetch credits list with stats
+ * Accepts pagination, search, and type filter parameters
+ */
+export const useAdminCredits = (
+  params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    type?: CreditTransactionTypeEnum;
+  } = {}
+) => {
+  return useQuery({
+    queryKey: queryKeys.admin.creditsList(params),
+    queryFn: () => getAdminCredits({ data: params }),
     staleTime: 1000 * 60, // 1 minute
   });
 };

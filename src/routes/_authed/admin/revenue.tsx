@@ -7,6 +7,9 @@ import {
   Wallet,
   Calendar,
 } from "lucide-react";
+import { useMemo } from "react";
+import ReactECharts from "echarts-for-react";
+import type { EChartsOption } from "echarts";
 import { useAdminRevenue } from "#/services/hook/queries/admin.service";
 import { ErrorState, LoadingState } from "#/components/states";
 
@@ -17,14 +20,7 @@ export const Route = createFileRoute("/_authed/admin/revenue")({
 function RevenuePage() {
   const { data, isLoading, error } = useAdminRevenue();
 
-  if (isLoading) {
-    return <LoadingState />;
-  }
-
-  if (error) {
-    return <ErrorState />;
-  }
-
+  // Default stats for when data is not yet loaded
   const stats = data || {
     total: 0,
     creditsSales: 0,
@@ -32,6 +28,120 @@ function RevenuePage() {
     commissionRate: "0%",
     paidVotes: 0,
   };
+
+  // Chart configurations - must be called before any early returns
+  const revenuePieChart: EChartsOption = useMemo(
+    () => ({
+      tooltip: {
+        trigger: "item",
+        formatter: "{b}: {c} FCFA ({d}%)",
+      },
+      legend: {
+        bottom: "0%",
+        left: "center",
+      },
+      series: [
+        {
+          name: "Revenus",
+          type: "pie",
+          radius: ["40%", "70%"],
+          center: ["50%", "45%"],
+          avoidLabelOverlap: false,
+          itemStyle: {
+            borderRadius: 10,
+            borderColor: "#fff",
+            borderWidth: 2,
+          },
+          label: {
+            show: false,
+            position: "center",
+          },
+          emphasis: {
+            label: {
+              show: true,
+              fontSize: 16,
+              fontWeight: "bold",
+            },
+          },
+          labelLine: {
+            show: false,
+          },
+          data: [
+            {
+              value: stats.total - stats.creditsSales,
+              name: "Votes payants",
+              itemStyle: { color: "#22c55e" },
+            },
+            {
+              value: stats.creditsSales,
+              name: "Ventes crédits",
+              itemStyle: { color: "#3b82f6" },
+            },
+          ],
+        },
+      ],
+    }),
+    [stats]
+  );
+
+  const commissionsBarChart: EChartsOption = useMemo(
+    () => ({
+      tooltip: {
+        trigger: "axis",
+        axisPointer: {
+          type: "shadow",
+        },
+        formatter: "{b}: {c} FCFA",
+      },
+      grid: {
+        left: "3%",
+        right: "4%",
+        bottom: "3%",
+        containLabel: true,
+      },
+      xAxis: {
+        type: "category",
+        data: ["Revenus bruts", "Commissions", "Revenus nets"],
+        axisTick: {
+          alignWithLabel: true,
+        },
+      },
+      yAxis: {
+        type: "value",
+      },
+      series: [
+        {
+          name: "Montant",
+          type: "bar",
+          barWidth: "60%",
+          data: [
+            {
+              value: stats.total,
+              itemStyle: { color: "#8b5cf6" },
+            },
+            {
+              value: stats.commissions,
+              itemStyle: { color: "#f59e0b" },
+            },
+            {
+              value: stats.total - stats.commissions,
+              itemStyle: { color: "#22c55e" },
+            },
+          ],
+        },
+      ],
+    }),
+    [stats]
+  );
+
+  // Early returns after all hooks are called
+  if (isLoading) {
+    return <LoadingState />;
+  }
+
+  if (error) {
+    return <ErrorState />;
+  }
 
   const formatNumber = (num: number) => {
     return new Intl.NumberFormat("fr-FR").format(num);
@@ -136,7 +246,40 @@ function RevenuePage() {
           </div>
         </div>
 
-        {/* Revenue Breakdown Section */}
+        {/* Revenue Charts Section */}
+        <div className='grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6'>
+          {/* Revenue Pie Chart */}
+          <div className='rounded-[10px] border border-divider bg-surface p-5 shadow-sm'>
+            <div className='flex items-center gap-2 mb-4'>
+              <TrendingUp className='w-4 h-4 text-crownd-purple' />
+              <h2 className='text-sm font-bold text-content'>
+                Répartition des Revenus
+              </h2>
+            </div>
+            <ReactECharts
+              option={revenuePieChart}
+              style={{ height: "300px", width: "100%" }}
+              opts={{ renderer: "svg" }}
+            />
+          </div>
+
+          {/* Commissions Bar Chart */}
+          <div className='rounded-[10px] border border-divider bg-surface p-5 shadow-sm'>
+            <div className='flex items-center gap-2 mb-4'>
+              <Percent className='w-4 h-4 text-crownd-amber' />
+              <h2 className='text-sm font-bold text-content'>
+                Analyse des Commissions
+              </h2>
+            </div>
+            <ReactECharts
+              option={commissionsBarChart}
+              style={{ height: "300px", width: "100%" }}
+              opts={{ renderer: "svg" }}
+            />
+          </div>
+        </div>
+
+        {/* Revenue Breakdown Cards */}
         <div className='grid grid-cols-1 lg:grid-cols-2 gap-6'>
           {/* Revenue by Source */}
           <div className='rounded-[10px] border border-divider bg-surface p-5 shadow-sm'>
@@ -168,7 +311,8 @@ function RevenuePage() {
                   <div className='text-[10px] text-content-subtle'>
                     {stats.total > 0
                       ? Math.round(
-                          ((stats.total - stats.creditsSales) / stats.total) * 100
+                          ((stats.total - stats.creditsSales) / stats.total) *
+                            100
                         )
                       : 0}
                     %

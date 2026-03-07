@@ -110,6 +110,9 @@ export const queryKeys = {
     votes: () => [...queryKeys.admin.all, "votes"] as const,
     votesList: (filters?: Record<string, unknown>) =>
       [...queryKeys.admin.votes(), filters] as const,
+    credits: () => [...queryKeys.admin.all, "credits"] as const,
+    creditsList: (filters?: Record<string, unknown>) =>
+      [...queryKeys.admin.credits(), filters] as const,
   },
 } as const;
 
