@@ -13,6 +13,7 @@ import {
   Settings,
   Receipt,
   Zap,
+  BookIcon
 } from "lucide-react";
 import { cn } from "#/lib/utils";
 import { useRootStore } from "#/stores/root.store";
@@ -81,6 +82,12 @@ const navSections: NavSection[] = [
         label: "Commissions",
         href: "/admin/commissions",
       },
+      {
+        icon: BookIcon,
+        label: "Rapports",
+        href: "/admin/reports",
+        badge: { value: 2, variant: "purple" },
+      },
     ],
   },
   {
@@ -89,7 +96,7 @@ const navSections: NavSection[] = [
       {
         icon: Flag,
         label: "Signalements",
-        href: "/admin/reports",
+        href: "/admin/complaints",
         badge: { value: 2, variant: "purple" },
       },
       {
@@ -171,9 +178,9 @@ export function AdminSidebar() {
   };
 
   return (
-    <section className='md:w-[60px] lg:w-[230px]'>
+    <section className='md:w-15 lg:w-57.5'>
       {/* Desktop/Tablet Sidebar - hidden on mobile */}
-      <aside className='hidden fixed md:flex md:w-[60px] lg:w-[230px] shrink-0 flex-col bg-surface-alt border-r border-divider h-screen overflow-hidden'>
+      <aside className='hidden fixed md:flex md:w-15 lg:w-57.5 shrink-0 flex-col bg-surface-alt border-r border-divider h-screen overflow-hidden'>
         {/* Logo */}
         <div className='px-3 lg:px-5 py-6 border-b border-divider'>
           <Link to='/admin' className='block'>
@@ -187,7 +194,7 @@ export function AdminSidebar() {
                 <Zap className='w-4 h-4 text-crownd-purple' />
               </div>
             </div>
-            <div className='lg:inline-flex hidden items-center gap-1.5 mt-1 px-[7px] py-[2px] bg-crownd-purple-dim border border-crownd-purple/25 rounded text-[8px] font-bold tracking-[2px] uppercase text-crownd-purple'>
+            <div className='lg:inline-flex hidden items-center gap-1.5 mt-1 px-1.75 py-0.5 bg-crownd-purple-dim border border-crownd-purple/25 rounded text-[8px] font-bold tracking-[2px] uppercase text-crownd-purple'>
               Super Admin
             </div>
           </Link>
@@ -227,7 +234,7 @@ export function AdminSidebar() {
                           )}
                           title={item.label}
                         >
-                          <Icon className='w-[18px] h-[18px] flex-shrink-0' />
+                          <Icon className='w-4.5 h-4.5 shrink-0' />
                           <span className='flex-1 lg:block hidden'>
                             {item.label}
                           </span>

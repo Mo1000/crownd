@@ -8,7 +8,7 @@ interface LoadingStateProps {
 
 export function LoadingState({
 	message = "Chargement...",
-	fullScreen = false,
+	fullScreen = true,
 	size = "md",
 }: LoadingStateProps) {
 	const sizeClasses = {
@@ -18,7 +18,7 @@ export function LoadingState({
 	};
 
 	const containerClasses = fullScreen
-		? "min-h-screen flex items-center justify-center bg-[#0A0A0A]"
+		? "min-h-screen flex items-center justify-center "
 		: "flex items-center justify-center py-16";
 
 	return (

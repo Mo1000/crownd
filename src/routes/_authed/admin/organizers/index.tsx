@@ -38,6 +38,7 @@ function OrganizersPage() {
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
   const [search, setSearch] = useQueryState("search", {
     defaultValue: "",
+
     limitUrlUpdates: debounce(500),
   });
   const [status, setStatus] = useQueryState<OrganizerStatusEnum>(
@@ -54,6 +55,7 @@ function OrganizersPage() {
     search,
     status,
   });
+
 
   // No need for client-side filtering anymore - all done server-side
   const filteredData = data?.data;
@@ -157,7 +159,7 @@ function OrganizersPage() {
     },
     {
       header: "Actions",
-      accessor: (org: OrganizerData) => (
+      accessor: () => (
         <button
           type='button'
           className='px-2.5 py-1 rounded border border-crownd-blue-border text-crownd-blue text-[10px] font-bold hover:bg-crownd-blue-dim transition-colors'

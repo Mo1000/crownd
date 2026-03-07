@@ -15,6 +15,7 @@ import type { OrganizerStatusEnum, VoteTypeEnum } from "#/enums/user.enum";
 import type { EventStatusEnum } from "#/enums/event.enum";
 import type { CreditTransactionTypeEnum } from "#/enums/credit.enum";
 import type { AuditActionEnum, AuditEntityEnum } from "#/enums/audit.enum";
+import useDebounce from "#/hooks/use-debounce.ts";
 
 /**
  * Hook to fetch admin dashboard KPIs
@@ -51,8 +52,10 @@ export const useAdminOrganizers = (
     status?: OrganizerStatusEnum;
   } = {}
 ) => {
+
+  const debouncedSearch=useDebounce(params.search, 500);
   return useQuery({
-    queryKey: queryKeys.admin.organizersList(params),
+    queryKey: queryKeys.admin.organizersList({...params,search:debouncedSearch}),
     queryFn: () => getAdminOrganizers({ data: params }),
     staleTime: 1000 * 60, // 1 minute
   });
@@ -70,8 +73,9 @@ export const useAdminEvents = (
     status?: EventStatusEnum;
   } = {}
 ) => {
+  const debouncedSearch=useDebounce(params.search, 500);
   return useQuery({
-    queryKey: queryKeys.admin.eventsList(params),
+    queryKey: queryKeys.admin.eventsList({...params,search:debouncedSearch}),
     queryFn: () => getAdminEvents({ data: params }),
     staleTime: 1000 * 60, // 1 minute
   });
@@ -89,8 +93,9 @@ export const useAdminCredits = (
     type?: CreditTransactionTypeEnum;
   } = {}
 ) => {
+  const debouncedSearch=useDebounce(params.search, 500);
   return useQuery({
-    queryKey: queryKeys.admin.creditsList(params),
+    queryKey: queryKeys.admin.creditsList({...params,search:debouncedSearch}),
     queryFn: () => getAdminCredits({ data: params }),
     staleTime: 1000 * 60, // 1 minute
   });
@@ -107,8 +112,9 @@ export const useAdminCommissions = (
     search?: string;
   } = {}
 ) => {
+  const debouncedSearch=useDebounce(params.search, 500);
   return useQuery({
-    queryKey: queryKeys.admin.commissionsList(params),
+    queryKey: queryKeys.admin.commissionsList({...params,search:debouncedSearch}),
     queryFn: () => getAdminCommissions({ data: params }),
     staleTime: 1000 * 60, // 1 minute
   });
@@ -139,8 +145,9 @@ export const useAdminAuditLogs = (
     entityType?: AuditEntityEnum;
   } = {}
 ) => {
+  const debouncedSearch=useDebounce(params.search, 500);
   return useQuery({
-    queryKey: queryKeys.admin.auditLogsList(params),
+    queryKey: queryKeys.admin.auditLogsList({...params,search:debouncedSearch}),
     queryFn: () => getAdminAuditLogs({ data: params }),
     staleTime: 1000 * 60, // 1 minute
   });
@@ -158,8 +165,9 @@ export const useAdminVotes = (
     type?: VoteTypeEnum;
   } = {}
 ) => {
+  const debouncedSearch=useDebounce(params.search, 500);
   return useQuery({
-    queryKey: queryKeys.admin.votesList(params),
+    queryKey: queryKeys.admin.votesList({...params,search:debouncedSearch}),
     queryFn: () => getAdminVotes({ data: params }),
     staleTime: 1000 * 60, // 1 minute
   });
