@@ -3,6 +3,7 @@ import { Event } from "#/lib/db/entities/event.entity";
 import { Vote } from "#/lib/db/entities/vote.entity";
 import { CreditTransaction } from "#/lib/db/entities/credit-transaction.entity";
 import { VoteTransaction } from "#/lib/db/entities/vote-transaction.entity";
+import { AuditLog } from "#/lib/db/entities/audit-log.entity";
 import { EventStatusEnum } from "#/enums/event.enum";
 import {
   OrganizerStatusEnum,
@@ -13,6 +14,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { Category, getEm, Nominee } from "#/lib/db";
 import z from "zod";
 import { CreditTransactionTypeEnum } from "#/enums/credit.enum";
+import { AuditActionEnum, AuditEntityEnum } from "#/enums/audit.enum";
 
 /**
  * Server function to get admin dashboard KPIs
@@ -65,6 +67,117 @@ export const getAdminKPIs = createServerFn({ method: "GET" }).handler(
 );
 
 /**
+ * Server function to get audit logs list
+ * Shows system activity with pagination, search, and filters
+ */
+// export const getAdminAuditLogs = createServerFn({ method: "POST" })
+//   .inputValidator(
+//     z.object({
+//       page: z.number().optional().default(1),
+//       limit: z.number().optional().default(10),
+//       search: z.string().optional().default(""),
+//       action: z.nativeEnum(AuditActionEnum).optional(),
+//       entityType: z.nativeEnum(AuditEntityEnum).optional(),
+//     })
+//   )
+//   .handler(async ({ data }) => {
+//     const em = await getEm();
+
+//     // Parse and validate input with defaults
+//     const page = data?.page || 1;
+//     const limit = data?.limit || 10;
+//     const search = data?.search || "";
+//     const action = data?.action;
+//     const entityType = data?.entityType;
+
+//     try {
+//       // Build filter conditions
+//       const where: Record<string, any> = {};
+
+//       if (search) {
+//         where.$or = [
+//           { description: { $ilike: `%${search}%` } },
+//           { user: { name: { $ilike: `%${search}%` } } },
+//           { user: { email: { $ilike: `%${search}%` } } },
+//         ];
+//       }
+
+//       if (action) {
+//         where.action = action;
+//       }
+
+//       if (entityType) {
+//         where.entityType = entityType;
+//       }
+
+//       // Calculate pagination
+//       const offset = (page - 1) * limit;
+
+//       // Get audit logs with pagination
+//       const [auditLogs, totalCount] = await em.findAndCount(AuditLog, where, {
+//         populate: ["user"],
+//         orderBy: { createdAt: "DESC" },
+//         limit,
+//         offset,
+//       });
+
+//       const auditLogsData = auditLogs.map((log) => ({
+//         id: log.id,
+//         user: log.user?.name || "Système",
+//         userEmail: log.user?.email || "-",
+//         action: log.action,
+//         entityType: log.entityType,
+//         entityId: log.entityId,
+//         description: log.description,
+//         ipAddress: log.ipAddress || "-",
+//         createdAt:
+//           log.createdAt?.toLocaleDateString("fr-FR", {
+//             day: "numeric",
+//             month: "short",
+//             year: "numeric",
+//             hour: "2-digit",
+//             minute: "2-digit",
+//           }) || "",
+//       }));
+
+//       // Calculate stats
+//       const totalLogs = await em.count(AuditLog);
+//       const today = new Date();
+//       today.setHours(0, 0, 0, 0);
+//       const todayLogs = await em.count(AuditLog, {
+//         createdAt: { $gte: today },
+//       });
+
+//       // Get counts by action type
+//       const actionCounts: Record<string, number> = {};
+//       for (const actionType of Object.values(AuditActionEnum)) {
+//         actionCounts[actionType] = await em.count(AuditLog, {
+//           action: actionType,
+//         });
+//       }
+
+//       const stats = {
+//         total: totalLogs,
+//         today: todayLogs,
+//         actionCounts,
+//       };
+
+//       return {
+//         data: auditLogsData,
+//         stats,
+//         pagination: {
+//           page,
+//           limit,
+//           totalCount,
+//           totalPages: Math.ceil(totalCount / limit),
+//         },
+//       };
+//     } catch (error) {
+//       throw error;
+//     }
+//   });
+
+/**
  * Server function to get revenue breakdown
  */
 export const getAdminRevenue = createServerFn({ method: "GET" }).handler(
@@ -114,6 +227,117 @@ export const getAdminRevenue = createServerFn({ method: "GET" }).handler(
     }
   }
 );
+
+/**
+ * Server function to get audit logs list
+ * Shows system activity with pagination, search, and filters
+ */
+// export const getAdminAuditLogs = createServerFn({ method: "POST" })
+//   .inputValidator(
+//     z.object({
+//       page: z.number().optional().default(1),
+//       limit: z.number().optional().default(10),
+//       search: z.string().optional().default(""),
+//       action: z.nativeEnum(AuditActionEnum).optional(),
+//       entityType: z.nativeEnum(AuditEntityEnum).optional(),
+//     })
+//   )
+//   .handler(async ({ data }) => {
+//     const em = await getEm();
+
+//     // Parse and validate input with defaults
+//     const page = data?.page || 1;
+//     const limit = data?.limit || 10;
+//     const search = data?.search || "";
+//     const action = data?.action;
+//     const entityType = data?.entityType;
+
+//     try {
+//       // Build filter conditions
+//       const where: Record<string, any> = {};
+
+//       if (search) {
+//         where.$or = [
+//           { description: { $ilike: `%${search}%` } },
+//           { user: { name: { $ilike: `%${search}%` } } },
+//           { user: { email: { $ilike: `%${search}%` } } },
+//         ];
+//       }
+
+//       if (action) {
+//         where.action = action;
+//       }
+
+//       if (entityType) {
+//         where.entityType = entityType;
+//       }
+
+//       // Calculate pagination
+//       const offset = (page - 1) * limit;
+
+//       // Get audit logs with pagination
+//       const [auditLogs, totalCount] = await em.findAndCount(AuditLog, where, {
+//         populate: ["user"],
+//         orderBy: { createdAt: "DESC" },
+//         limit,
+//         offset,
+//       });
+
+//       const auditLogsData = auditLogs.map((log) => ({
+//         id: log.id,
+//         user: log.user?.name || "Système",
+//         userEmail: log.user?.email || "-",
+//         action: log.action,
+//         entityType: log.entityType,
+//         entityId: log.entityId,
+//         description: log.description,
+//         ipAddress: log.ipAddress || "-",
+//         createdAt:
+//           log.createdAt?.toLocaleDateString("fr-FR", {
+//             day: "numeric",
+//             month: "short",
+//             year: "numeric",
+//             hour: "2-digit",
+//             minute: "2-digit",
+//           }) || "",
+//       }));
+
+//       // Calculate stats
+//       const totalLogs = await em.count(AuditLog);
+//       const today = new Date();
+//       today.setHours(0, 0, 0, 0);
+//       const todayLogs = await em.count(AuditLog, {
+//         createdAt: { $gte: today },
+//       });
+
+//       // Get counts by action type
+//       const actionCounts: Record<string, number> = {};
+//       for (const actionType of Object.values(AuditActionEnum)) {
+//         actionCounts[actionType] = await em.count(AuditLog, {
+//           action: actionType,
+//         });
+//       }
+
+//       const stats = {
+//         total: totalLogs,
+//         today: todayLogs,
+//         actionCounts,
+//       };
+
+//       return {
+//         data: auditLogsData,
+//         stats,
+//         pagination: {
+//           page,
+//           limit,
+//           totalCount,
+//           totalPages: Math.ceil(totalCount / limit),
+//         },
+//       };
+//     } catch (error) {
+//       throw error;
+//     }
+//   });
 
 /**
  * Server function to get organizers list with stats
@@ -881,3 +1105,115 @@ export const getAdminReports = createServerFn({ method: "GET" }).handler(
     }
   }
 );
+
+/**
+ * Server function to get audit logs list
+ * Shows system activity with pagination, search, and filters
+ */
+export const getAdminAuditLogs = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({
+      page: z.number().optional().default(1),
+      limit: z.number().optional().default(10),
+      search: z.string().optional().default(""),
+      action: z.enum(AuditActionEnum).optional(),
+      entityType: z.enum(AuditEntityEnum).optional(),
+    })
+  )
+  .handler(async ({ data }) => {
+    const em = await getEm();
+
+    // Parse and validate input with defaults
+    const page = data?.page || 1;
+    const limit = data?.limit || 10;
+    const search = data?.search || "";
+    const action = data?.action;
+    const entityType = data?.entityType;
+
+    try {
+      // Build filter conditions
+      const where: Record<string, any> = {};
+
+      if (search) {
+        where.$or = [
+          { description: { $ilike: `%${search}%` } },
+          { user: { name: { $ilike: `%${search}%` } } },
+          { user: { email: { $ilike: `%${search}%` } } },
+        ];
+      }
+
+      if (action) {
+        where.action = action;
+      }
+
+      if (entityType) {
+        where.entityType = entityType;
+      }
+
+      // Calculate pagination
+      const offset = (page - 1) * limit;
+
+      // Get audit logs with pagination
+      const [auditLogs, totalCount] = await em.findAndCount(AuditLog, where, {
+        populate: ["user"],
+        orderBy: { createdAt: "DESC" },
+        limit,
+        offset,
+      });
+
+      const auditLogsData = auditLogs.map((log) => ({
+        id: log.id,
+        user: log.user?.name || "Système",
+        userEmail: log.user?.email || "-",
+        action: log.action,
+        entityType: log.entityType,
+        entityId: log.entityId,
+        description: log.description,
+        ipAddress: log.ipAddress || "-",
+        createdAt:
+          log.createdAt?.toLocaleDateString("fr-FR", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          }) || "",
+      }));
+
+      // Calculate stats
+      const totalLogs = await em.count(AuditLog);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayLogs = await em.count(AuditLog, {
+        createdAt: { $gte: today },
+      });
+
+      // Get counts by action type
+      const actionCounts: Record<string, number> = {};
+      for (const actionType of Object.values(AuditActionEnum)) {
+        actionCounts[actionType] = await em.count(AuditLog, {
+          action: actionType,
+        });
+      }
+
+      const stats = {
+        total: totalLogs,
+        today: todayLogs,
+        actionCounts,
+      };
+
+      return {
+        data: auditLogsData,
+        stats,
+        pagination: {
+          page,
+          limit,
+          totalCount,
+          totalPages: Math.ceil(totalCount / limit),
+        },
+      };
+    } catch (error) {
+      console.error("Error fetching audit logs:", error);
+      throw error;
+    }
+  });

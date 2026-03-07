@@ -1,5 +1,7 @@
 // Base entity
 export { AppBaseEntity } from "./base.entity";
+// AuditLog entity and enums
+export { AuditLog } from "./audit-log.entity";
 // Category entity and enums
 export { Category } from "./category.entity";
 // CreditTransaction entity and enums

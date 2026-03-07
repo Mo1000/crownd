@@ -9,10 +9,12 @@ import {
   getAdminCredits,
   getAdminCommissions,
   getAdminReports,
+  getAdminAuditLogs,
 } from "#/services/api/admin.api";
 import type { OrganizerStatusEnum, VoteTypeEnum } from "#/enums/user.enum";
 import type { EventStatusEnum } from "#/enums/event.enum";
 import type { CreditTransactionTypeEnum } from "#/enums/credit.enum";
+import type { AuditActionEnum, AuditEntityEnum } from "#/enums/audit.enum";
 
 /**
  * Hook to fetch admin dashboard KPIs
@@ -121,6 +123,26 @@ export const useAdminReports = () => {
     queryKey: queryKeys.admin.reports(),
     queryFn: () => getAdminReports(),
     staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+};
+
+/**
+ * Hook to fetch admin audit logs list
+ * Shows system activity with pagination, search, and filters
+ */
+export const useAdminAuditLogs = (
+  params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    action?: AuditActionEnum;
+    entityType?: AuditEntityEnum;
+  } = {}
+) => {
+  return useQuery({
+    queryKey: queryKeys.admin.auditLogsList(params),
+    queryFn: () => getAdminAuditLogs({ data: params }),
+    staleTime: 1000 * 60, // 1 minute
   });
 };
 

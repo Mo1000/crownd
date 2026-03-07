@@ -117,6 +117,9 @@ export const queryKeys = {
     commissionsList: (filters?: Record<string, unknown>) =>
       [...queryKeys.admin.commissions(), filters] as const,
     reports: () => [...queryKeys.admin.all, "reports"] as const,
+    auditLogs: () => [...queryKeys.admin.all, "audit-logs"] as const,
+    auditLogsList: (filters?: Record<string, unknown>) =>
+      [...queryKeys.admin.auditLogs(), filters] as const,
   },
 } as const;
 

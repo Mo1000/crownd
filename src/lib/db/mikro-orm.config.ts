@@ -14,6 +14,7 @@ import { Account } from "./entities/account.entity";
 import { Session } from "./entities/session.entity";
 import { Jwks } from "./entities/jwks.entity";
 import { SeedManager } from "@mikro-orm/seeder";
+import { AuditLog } from "./entities";
 
 dotenv.config();
 
@@ -42,6 +43,7 @@ const mikroOrmConfig = defineConfig({
     VoteTransaction,
     CreditTransaction,
     JuryMember,
+    AuditLog,
   ],
   debug: process.env.NODE_ENV !== "production",
   migrations: {
