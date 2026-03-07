@@ -7,7 +7,7 @@ import { Event } from "../entities/event.entity";
 import { Category, VoteType } from "../entities/category.entity";
 import { Nominee } from "../entities/nominee.entity";
 import { UserRoleEnum, OrganizerStatusEnum } from "#/enums/user.enum";
-import { EventStatus } from "#/enums/event.enum";
+import { EventStatusEnum } from "#/enums/event.enum";
 import process from "process";
 
 export interface SeederConfig {
@@ -256,9 +256,9 @@ export class CustomSeeder extends ProductionSafeSeeder {
           votingCloseAt,
           ceremonyAt,
           status: faker.helpers.arrayElement([
-            EventStatus.DRAFT,
-            EventStatus.ACTIVE,
-            EventStatus.CLOSED,
+            EventStatusEnum.DRAFT,
+            EventStatusEnum.ACTIVE,
+            EventStatusEnum.CLOSED,
           ]),
           allowPublicResults: faker.datatype.boolean(),
           requireAccount: faker.datatype.boolean(),

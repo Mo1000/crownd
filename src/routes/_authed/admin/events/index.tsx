@@ -9,7 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { parseAsInteger, useQueryState } from "nuqs";
+import { parseAsInteger, parseAsStringEnum, useQueryState } from "nuqs";
 import { useAdminEvents } from "#/services/hook/queries/admin.service";
 import {
   Table,
@@ -20,20 +20,23 @@ import {
   TableRow,
 } from "#/components/ui/table";
 import { ErrorState, LoadingState } from "#/components/states";
+import { EventStatusEnum } from "#/enums/event.enum";
+import { convertEnumToStringList } from "#/utils";
 
 export const Route = createFileRoute("/_authed/admin/events/")({
   component: RouteComponent,
 });
 
-type EventStatus = "all" | "active" | "draft" | "closed";
-
 function RouteComponent() {
   // Use nuqs for URL state management - syncs with URL query params
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
   const [search, setSearch] = useQueryState("search", { defaultValue: "" });
-  const [status, setStatus] = useQueryState("status", {
-    defaultValue: "all" as EventStatus,
-  });
+  const [status, setStatus] = useQueryState<EventStatusEnum>(
+    "status",
+    parseAsStringEnum(convertEnumToStringList(EventStatusEnum)).withDefault(
+      EventStatusEnum.All
+    )
+  );
 
   // Fetch data from server with pagination and filters
   // React Query will automatically refetch when query params change
@@ -82,7 +85,7 @@ function RouteComponent() {
     return new Intl.NumberFormat("fr-FR").format(num);
   };
 
-  const getStatusBadge = (status: "active" | "draft" | "closed") => {
+  const getStatusBadge = (status: EventStatusEnum) => {
     switch (status) {
       case "active":
         return (
@@ -137,7 +140,7 @@ function RouteComponent() {
           <button
             type='button'
             onClick={() => {
-              setStatus("all");
+              setStatus(EventStatusEnum.All);
               setPage(1);
             }}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
@@ -160,7 +163,7 @@ function RouteComponent() {
           <button
             type='button'
             onClick={() => {
-              setStatus("active");
+              setStatus(EventStatusEnum.ACTIVE);
               setPage(1);
             }}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
@@ -183,7 +186,7 @@ function RouteComponent() {
           <button
             type='button'
             onClick={() => {
-              setStatus("draft");
+              setStatus(EventStatusEnum.DRAFT);
               setPage(1);
             }}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
@@ -206,7 +209,7 @@ function RouteComponent() {
           <button
             type='button'
             onClick={() => {
-              setStatus("closed");
+              setStatus(EventStatusEnum.CLOSED);
               setPage(1);
             }}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${

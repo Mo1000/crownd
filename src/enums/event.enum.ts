@@ -1,5 +1,6 @@
-export enum EventStatus {
-	DRAFT = "draft",
-	ACTIVE = "active",
-	CLOSED = "closed",
+export enum EventStatusEnum {
+  All = "all",
+  DRAFT = "draft",
+  ACTIVE = "active",
+  CLOSED = "closed",
 }

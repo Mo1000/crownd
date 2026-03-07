@@ -12,7 +12,7 @@ import {
 import { createServerFn } from "@tanstack/react-start";
 import { getEm } from "#/lib/db";
 import { Event } from "#/lib/db/entities";
-import { EventStatus } from "#/enums/event.enum";
+import { EventStatusEnum } from "#/enums/event.enum";
 import { Button } from "#/ui/inputs/Button";
 import { useRootStore } from "#/stores/root.store";
 import { UserRoleEnum } from "#/enums/user.enum";
@@ -24,12 +24,12 @@ const getActiveEvents = createServerFn({ method: "GET" }).handler(async () => {
   const events = await em.find(
     Event,
     {
-      status: { $in: [EventStatus.ACTIVE, EventStatus.CLOSED] },
+      status: { $in: [EventStatusEnum.ACTIVE, EventStatusEnum.CLOSED] },
     },
     {
       orderBy: { votingOpenAt: "DESC" },
       limit: 50,
-    },
+    }
   );
   return events.map((event) => ({
     id: event.id,
@@ -282,7 +282,7 @@ function Home() {
                             {
                               day: "numeric",
                               month: "short",
-                            },
+                            }
                           )}
                         </span>
                       </div>
@@ -296,7 +296,7 @@ function Home() {
                               {
                                 day: "numeric",
                                 month: "short",
-                              },
+                              }
                             )}
                           </span>
                         </div>

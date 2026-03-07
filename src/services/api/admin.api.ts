@@ -6,7 +6,7 @@ import {
   CreditTransactionType,
 } from "#/lib/db/entities/credit-transaction.entity";
 import { VoteTransaction } from "#/lib/db/entities/vote-transaction.entity";
-import { EventStatus } from "#/enums/event.enum";
+import { EventStatusEnum } from "#/enums/event.enum";
 import { OrganizerStatusEnum, UserRoleEnum } from "#/enums/user.enum";
 import { createServerFn } from "@tanstack/react-start";
 import { getEm } from "#/lib/db";
@@ -27,7 +27,7 @@ export const getAdminKPIs = createServerFn({ method: "GET" }).handler(
 
       // Count active events
       const activeEventsCount = await em.count(Event, {
-        status: EventStatus.ACTIVE,
+        status: EventStatusEnum.ACTIVE,
       });
 
       // Count total votes
@@ -231,9 +231,9 @@ export const getAdminEvents = createServerFn({ method: "POST" })
       limit: z.number().optional().default(10),
       search: z.string().optional().default(""),
       status: z
-        .enum(OrganizerStatusEnum)
+        .enum(EventStatusEnum)
         .optional()
-        .default(OrganizerStatusEnum.ALL),
+        .default(EventStatusEnum.ACTIVE),
     })
   )
   .handler(async ({ data }) => {
@@ -243,14 +243,14 @@ export const getAdminEvents = createServerFn({ method: "POST" })
     const page = data?.page || 1;
     const limit = data?.limit || 10;
     const search = data?.search || "";
-    const status = data?.status || OrganizerStatusEnum.ALL;
+    const status = data?.status || EventStatusEnum.ACTIVE;
 
     try {
       // Build filter conditions
       const where: any = {};
 
       // Filter by status
-      if (status !== OrganizerStatusEnum.ALL) {
+      if (status !== EventStatusEnum.All) {
         where.status = status;
       }
 
@@ -292,7 +292,7 @@ export const getAdminEvents = createServerFn({ method: "POST" })
           const now = new Date();
           const closeDate = new Date(event.votingCloseAt);
           const daysRemaining =
-            event.status === EventStatus.ACTIVE
+            event.status === EventStatusEnum.ACTIVE
               ? Math.max(
                   0,
                   Math.ceil(
@@ -323,13 +323,13 @@ export const getAdminEvents = createServerFn({ method: "POST" })
 
       // Calculate total stats (across all events, not just current page)
       const allActiveCount = await em.count(Event, {
-        status: EventStatus.ACTIVE,
+        status: EventStatusEnum.ACTIVE,
       });
       const allDraftCount = await em.count(Event, {
-        status: EventStatus.DRAFT,
+        status: EventStatusEnum.DRAFT,
       });
       const allClosedCount = await em.count(Event, {
-        status: EventStatus.CLOSED,
+        status: EventStatusEnum.CLOSED,
       });
       const allTotalCount = await em.count(Event);
 
