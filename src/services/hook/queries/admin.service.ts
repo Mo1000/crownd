@@ -5,8 +5,9 @@ import {
   getAdminRevenue,
   getAdminOrganizers,
   getAdminEvents,
+  getAdminVotes,
 } from "#/services/api/admin.api";
-import type { OrganizerStatusEnum } from "#/enums/user.enum";
+import type { OrganizerStatusEnum, VoteTypeEnum } from "#/enums/user.enum";
 import type { EventStatusEnum } from "#/enums/event.enum";
 
 /**
@@ -66,6 +67,25 @@ export const useAdminEvents = (
   return useQuery({
     queryKey: queryKeys.admin.eventsList(params),
     queryFn: () => getAdminEvents({ data: params }),
+    staleTime: 1000 * 60, // 1 minute
+  });
+};
+
+/**
+ * Hook to fetch votes list with stats
+ * Accepts pagination, search, and type filter parameters
+ */
+export const useAdminVotes = (
+  params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    type?: VoteTypeEnum;
+  } = {}
+) => {
+  return useQuery({
+    queryKey: queryKeys.admin.votesList(params),
+    queryFn: () => getAdminVotes({ data: params }),
     staleTime: 1000 * 60, // 1 minute
   });
 };

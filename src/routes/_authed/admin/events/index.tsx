@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
 import {
   Calendar,
   Search,
@@ -10,7 +9,12 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { parseAsInteger, parseAsStringEnum, useQueryState } from "nuqs";
+import {
+  debounce,
+  parseAsInteger,
+  parseAsStringEnum,
+  useQueryState,
+} from "nuqs";
 import { useAdminEvents } from "#/services/hook/queries/admin.service";
 import {
   Table,
@@ -23,7 +27,6 @@ import {
 import { ErrorState, LoadingState } from "#/components/states";
 import { EventStatusEnum } from "#/enums/event.enum";
 import { convertEnumToStringList } from "#/utils";
-import useDebounce from "#/hooks/use-debounce";
 
 export const Route = createFileRoute("/_authed/admin/events/")({
   component: RouteComponent,
@@ -32,32 +35,16 @@ export const Route = createFileRoute("/_authed/admin/events/")({
 function RouteComponent() {
   // Use nuqs for URL state management - syncs with URL query params
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-  const [search, setSearch] = useQueryState("search", { defaultValue: "" });
+  const [search, setSearch] = useQueryState("search", {
+    defaultValue: "",
+    limitUrlUpdates: debounce(500),
+  });
   const [status, setStatus] = useQueryState<EventStatusEnum>(
     "status",
     parseAsStringEnum(convertEnumToStringList(EventStatusEnum)).withDefault(
       EventStatusEnum.All
     )
   );
-
-  // Local state for immediate input feedback
-  const [searchInput, setSearchInput] = useState(search || "");
-
-  // Debounce the search input value
-  const debouncedSearchValue = useDebounce(searchInput, 500);
-
-  // Sync debounced value to URL state
-  useEffect(() => {
-    setSearch(debouncedSearchValue || null);
-    if (debouncedSearchValue !== search) {
-      setPage(1);
-    }
-  }, [debouncedSearchValue, setSearch, setPage, search]);
-
-  // Sync URL state to input when navigating back/forward
-  useEffect(() => {
-    setSearchInput(search || "");
-  }, [search]);
 
   // Fetch data from server with pagination and filters
   // React Query will automatically refetch when query params change
@@ -135,7 +122,7 @@ function RouteComponent() {
   return (
     <div className='flex flex-col h-full'>
       {/* Topbar */}
-      <div className='flex-shrink-0 flex items-center justify-between px-4 md:px-7 py-4 border-b border-divider bg-surface'>
+      <div className='shrink-0 flex items-center justify-between px-4 md:px-7 py-4 border-b border-divider bg-surface'>
         <div className='flex flex-col gap-0.5'>
           <h1 className='text-sm md:text-base font-bold text-content'>
             Événements
@@ -258,8 +245,8 @@ function RouteComponent() {
             <input
               type='text'
               placeholder='Rechercher un événement ou organisateur...'
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               className='w-full pl-10 pr-4 py-2.5 rounded-lg border border-divider bg-surface text-sm text-content placeholder:text-content-subtle focus:border-crownd-blue focus:outline-none focus:ring-1 focus:ring-crownd-blue'
             />
           </div>
@@ -425,9 +412,7 @@ function RouteComponent() {
                       </span>
                     </div>
                     <div>
-                      <span className='text-content-subtle'>
-                        Catégories:{" "}
-                      </span>
+                      <span className='text-content-subtle'>Catégories: </span>
                       <span className='font-bold text-content'>
                         {event.categories}
                       </span>

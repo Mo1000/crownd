@@ -11,6 +11,7 @@ export enum IdentificationMethodEnum {
 }
 
 export enum VoteTypeEnum {
+  ALL = "all",
   FREE = "free",
   PAID = "paid",
 }

@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
-import { parseAsInteger, parseAsStringEnum, useQueryState } from "nuqs";
+import {
+  debounce,
+  parseAsInteger,
+  parseAsStringEnum,
+  useQueryState,
+} from "nuqs";
 import { useAdminOrganizers } from "#/services/hook/queries/admin.service";
 import { AdminTable, StatusBadge } from "#/components/admin/AdminTable";
 import { AdminFilters, AdminFilter } from "#/components/admin/AdminFilters";
@@ -14,7 +18,6 @@ import {
 } from "lucide-react";
 import { OrganizerStatusEnum } from "#/enums/user.enum";
 import { convertEnumToStringList } from "#/utils";
-import useDebounce from "#/hooks/use-debounce";
 
 export const Route = createFileRoute("/_authed/admin/organizers/")({
   component: OrganizersPage,
@@ -33,32 +36,16 @@ type OrganizerData = {
 function OrganizersPage() {
   // URL-synced state with nuqs
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-  const [search, setSearch] = useQueryState("search", { defaultValue: "" });
+  const [search, setSearch] = useQueryState("search", {
+    defaultValue: "",
+    limitUrlUpdates: debounce(500),
+  });
   const [status, setStatus] = useQueryState<OrganizerStatusEnum>(
     "status",
     parseAsStringEnum(convertEnumToStringList(OrganizerStatusEnum)).withDefault(
       OrganizerStatusEnum.ALL
     )
   );
-
-  // Local state for immediate input feedback
-  const [searchInput, setSearchInput] = useState(search || "");
-
-  // Debounce the search input value
-  const debouncedSearchValue = useDebounce(searchInput, 500);
-
-  // Sync debounced value to URL state
-  useEffect(() => {
-    setSearch(debouncedSearchValue || null);
-    if (debouncedSearchValue !== search) {
-      setPage(1);
-    }
-  }, [debouncedSearchValue, setSearch, setPage, search]);
-
-  // Sync URL state to input when navigating back/forward
-  useEffect(() => {
-    setSearchInput(search || "");
-  }, [search]);
 
   // Fetch organizers with server-side pagination and filtering
   const { data, isLoading, error } = useAdminOrganizers({
@@ -123,9 +110,7 @@ function OrganizersPage() {
       header: "Organisateur",
       accessor: (org: OrganizerData) => (
         <div>
-          <div className='text-[13px] font-bold text-content'>
-            {org.name}
-          </div>
+          <div className='text-[13px] font-bold text-content'>{org.name}</div>
           <div className='text-[11px] text-content-subtle mt-0.5'>
             {org.email}
           </div>
@@ -159,9 +144,7 @@ function OrganizersPage() {
     {
       header: "Événements",
       accessor: (org: OrganizerData) => (
-        <div className='text-[13px] font-bold text-content'>
-          {org.events}
-        </div>
+        <div className='text-[13px] font-bold text-content'>{org.events}</div>
       ),
     },
     {
@@ -190,7 +173,7 @@ function OrganizersPage() {
   return (
     <div className='flex flex-col h-full'>
       {/* Topbar */}
-      <div className='flex-shrink-0 flex items-center justify-between px-4 md:px-7 py-4 border-b border-divider bg-surface'>
+      <div className='shrink-0 flex items-center justify-between px-4 md:px-7 py-4 border-b border-divider bg-surface'>
         <div className='flex flex-col gap-0.5'>
           <h1 className='text-sm md:text-base font-bold text-content'>
             Organisateurs
@@ -306,8 +289,8 @@ function OrganizersPage() {
             <input
               type='text'
               placeholder='Rechercher un organisateur par nom ou email...'
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               className='w-full pl-10 pr-4 py-2.5 rounded-lg border border-divider bg-surface text-sm text-content placeholder:text-content-subtle focus:border-crownd-blue focus:outline-none focus:ring-1 focus:ring-crownd-blue'
             />
           </div>
@@ -392,9 +375,7 @@ function OrganizersPage() {
                       </span>
                     </div>
                     <div>
-                      <span className='text-content-subtle'>
-                        Événements:{" "}
-                      </span>
+                      <span className='text-content-subtle'>Événements: </span>
                       <span className='font-bold text-content'>
                         {org.events}
                       </span>

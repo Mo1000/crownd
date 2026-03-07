@@ -120,7 +120,7 @@ const mobileNavItems: NavItem[] = [
   {
     icon: TrendingUp,
     label: "Dashboard",
-    href: "/admin",
+    href: "/admin/dashboard",
   },
   {
     icon: Users,
@@ -222,7 +222,7 @@ export function AdminSidebar() {
                             active
                               ? "bg-crownd-blue-dim text-crownd-blue border border-crownd-blue-border"
                               : "text-(--text-secondary) hover:bg-(--bg-tertiary) hover:text-(--text-primary)",
-                            "lg:justify-start justify-center",
+                            "lg:justify-start justify-center"
                           )}
                           title={item.label}
                         >
@@ -234,7 +234,7 @@ export function AdminSidebar() {
                             <span
                               className={cn(
                                 "px-1.5 py-0.5 rounded-lg text-[10px] font-bold lg:static absolute -top-1 -right-1",
-                                getBadgeClasses(item.badge.variant),
+                                getBadgeClasses(item.badge.variant)
                               )}
                             >
                               {item.badge.value}
@@ -312,7 +312,7 @@ export function AdminSidebar() {
                 "flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors flex-1 relative",
                 active
                   ? "text-crownd-blue"
-                  : "text-(--text-tertiary) hover:text-(--text-primary)",
+                  : "text-(--text-tertiary) hover:text-(--text-primary)"
               )}
             >
               <div className='relative'>
@@ -321,7 +321,7 @@ export function AdminSidebar() {
                   <span
                     className={cn(
                       "absolute -top-1.5 -right-1.5 px-1 rounded-full text-[8px] font-bold min-w-[16px] h-4 flex items-center justify-center",
-                      getBadgeClasses(item.badge.variant),
+                      getBadgeClasses(item.badge.variant)
                     )}
                   >
                     {item.badge.value}
