@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
 import { parseAsInteger, parseAsStringEnum, useQueryState } from "nuqs";
 import { useAdminOrganizers } from "#/services/hook/queries/admin.service";
 import { AdminTable, StatusBadge } from "#/components/admin/AdminTable";
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import { OrganizerStatusEnum } from "#/enums/user.enum";
 import { convertEnumToStringList } from "#/utils";
+import useDebounce from "#/hooks/use-debounce";
 
 export const Route = createFileRoute("/_authed/admin/organizers/")({
   component: OrganizersPage,
@@ -38,6 +40,25 @@ function OrganizersPage() {
       OrganizerStatusEnum.ALL
     )
   );
+
+  // Local state for immediate input feedback
+  const [searchInput, setSearchInput] = useState(search || "");
+
+  // Debounce the search input value
+  const debouncedSearchValue = useDebounce(searchInput, 500);
+
+  // Sync debounced value to URL state
+  useEffect(() => {
+    setSearch(debouncedSearchValue || null);
+    if (debouncedSearchValue !== search) {
+      setPage(1);
+    }
+  }, [debouncedSearchValue, setSearch, setPage, search]);
+
+  // Sync URL state to input when navigating back/forward
+  useEffect(() => {
+    setSearchInput(search || "");
+  }, [search]);
 
   // Fetch organizers with server-side pagination and filtering
   const { data, isLoading, error } = useAdminOrganizers({
@@ -285,11 +306,8 @@ function OrganizersPage() {
             <input
               type='text'
               placeholder='Rechercher un organisateur par nom ou email...'
-              value={search || ""}
-              onChange={(e) => {
-                setSearch(e.target.value || null);
-                setPage(1);
-              }}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               className='w-full pl-10 pr-4 py-2.5 rounded-lg border border-(--border-primary) bg-(--bg-primary) text-sm text-(--text-primary) placeholder:text-(--text-tertiary) focus:border-crownd-blue focus:outline-none focus:ring-1 focus:ring-crownd-blue'
             />
           </div>

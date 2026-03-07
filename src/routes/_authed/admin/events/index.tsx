@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
 import {
   Calendar,
   Search,
@@ -22,6 +23,7 @@ import {
 import { ErrorState, LoadingState } from "#/components/states";
 import { EventStatusEnum } from "#/enums/event.enum";
 import { convertEnumToStringList } from "#/utils";
+import useDebounce from "#/hooks/use-debounce";
 
 export const Route = createFileRoute("/_authed/admin/events/")({
   component: RouteComponent,
@@ -37,6 +39,25 @@ function RouteComponent() {
       EventStatusEnum.All
     )
   );
+
+  // Local state for immediate input feedback
+  const [searchInput, setSearchInput] = useState(search || "");
+
+  // Debounce the search input value
+  const debouncedSearchValue = useDebounce(searchInput, 500);
+
+  // Sync debounced value to URL state
+  useEffect(() => {
+    setSearch(debouncedSearchValue || null);
+    if (debouncedSearchValue !== search) {
+      setPage(1);
+    }
+  }, [debouncedSearchValue, setSearch, setPage, search]);
+
+  // Sync URL state to input when navigating back/forward
+  useEffect(() => {
+    setSearchInput(search || "");
+  }, [search]);
 
   // Fetch data from server with pagination and filters
   // React Query will automatically refetch when query params change
@@ -87,21 +108,21 @@ function RouteComponent() {
 
   const getStatusBadge = (status: EventStatusEnum) => {
     switch (status) {
-      case "active":
+      case EventStatusEnum.ACTIVE:
         return (
           <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-crownd-green-dim text-crownd-green text-[10px] font-bold tracking-wide uppercase'>
             <span className='w-1.5 h-1.5 rounded-full bg-crownd-green' />
             Live
           </span>
         );
-      case "draft":
+      case EventStatusEnum.DRAFT:
         return (
           <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-(--bg-tertiary) text-(--text-tertiary) text-[10px] font-bold tracking-wide uppercase'>
             <span className='w-1.5 h-1.5 rounded-full bg-(--text-tertiary)' />
             Brouillon
           </span>
         );
-      case "closed":
+      case EventStatusEnum.CLOSED:
         return (
           <span className='inline-flex items-center gap-1.5 px-2 py-1 rounded bg-(--bg-tertiary) text-(--text-secondary) text-[10px] font-bold tracking-wide uppercase'>
             <span className='w-1.5 h-1.5 rounded-full bg-(--text-secondary)' />
@@ -144,7 +165,7 @@ function RouteComponent() {
               setPage(1);
             }}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
-              status === "all"
+              status === EventStatusEnum.All
                 ? "border-crownd-purple shadow-lg"
                 : "border-(--border-primary) shadow-sm hover:border-crownd-purple/30"
             }`}
@@ -167,7 +188,7 @@ function RouteComponent() {
               setPage(1);
             }}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
-              status === "active"
+              status === EventStatusEnum.ACTIVE
                 ? "border-crownd-green shadow-lg"
                 : "border-(--border-primary) shadow-sm hover:border-crownd-green/30"
             }`}
@@ -190,7 +211,7 @@ function RouteComponent() {
               setPage(1);
             }}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
-              status === "draft"
+              status === EventStatusEnum.DRAFT
                 ? "border-crownd-amber shadow-lg"
                 : "border-(--border-primary) shadow-sm hover:border-crownd-amber/30"
             }`}
@@ -213,7 +234,7 @@ function RouteComponent() {
               setPage(1);
             }}
             className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
-              status === "closed"
+              status === EventStatusEnum.CLOSED
                 ? "border-(--text-secondary) shadow-lg"
                 : "border-(--border-primary) shadow-sm hover:border-(--text-secondary)"
             }`}
@@ -237,11 +258,8 @@ function RouteComponent() {
             <input
               type='text'
               placeholder='Rechercher un événement ou organisateur...'
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value || null);
-                setPage(1); // Reset to page 1 on search
-              }}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               className='w-full pl-10 pr-4 py-2.5 rounded-lg border border-(--border-primary) bg-(--bg-primary) text-sm text-(--text-primary) placeholder:text-(--text-tertiary) focus:border-crownd-blue focus:outline-none focus:ring-1 focus:ring-crownd-blue'
             />
           </div>
