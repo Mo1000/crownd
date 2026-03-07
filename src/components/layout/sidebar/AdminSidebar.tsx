@@ -17,6 +17,7 @@ import {
 import { cn } from "#/lib/utils";
 import { useRootStore } from "#/stores/root.store";
 import { useLogout } from "#/services/hook/mutates/auth.service";
+import ThemeToggle from "../../ThemeToggle";
 
 interface NavSection {
   label: string;
@@ -172,11 +173,11 @@ export function AdminSidebar() {
   return (
     <section className='md:w-[60px] lg:w-[230px]'>
       {/* Desktop/Tablet Sidebar - hidden on mobile */}
-      <aside className='hidden fixed md:flex md:w-[60px] lg:w-[230px] flex-shrink-0 flex-col bg-(--bg-secondary) border-r border-(--border-primary) h-screen overflow-hidden'>
+      <aside className='hidden fixed md:flex md:w-[60px] lg:w-[230px] shrink-0 flex-col bg-surface-alt border-r border-divider h-screen overflow-hidden'>
         {/* Logo */}
-        <div className='px-3 lg:px-5 py-6 border-b border-(--border-primary)'>
+        <div className='px-3 lg:px-5 py-6 border-b border-divider'>
           <Link to='/admin' className='block'>
-            <div className='font-display text-[20px] font-light tracking-tight text-(--text-primary) lg:block hidden'>
+            <div className='font-display text-[20px] font-light tracking-tight text-content lg:block hidden'>
               Crow
               <em className='not-italic font-semibold text-crownd-blue'>nd</em>
             </div>
@@ -201,7 +202,7 @@ export function AdminSidebar() {
               <div key={section.label} className='mb-5'>
                 {/* Section label - hidden on tablet */}
                 <div className='px-2 mb-1 lg:block hidden'>
-                  <div className='text-[9px] font-semibold tracking-[3px] uppercase text-(--text-tertiary)'>
+                  <div className='text-[9px] font-semibold tracking-[3px] uppercase text-content-subtle'>
                     {section.label}
                   </div>
                 </div>
@@ -221,7 +222,7 @@ export function AdminSidebar() {
                             "flex items-center gap-2.5 px-2.5 py-[9px] rounded-lg text-[13px] font-medium transition-colors group relative",
                             active
                               ? "bg-crownd-blue-dim text-crownd-blue border border-crownd-blue-border"
-                              : "text-(--text-secondary) hover:bg-(--bg-tertiary) hover:text-(--text-primary)",
+                              : "text-content-secondary hover:bg-surface-elevated hover:text-content",
                             "lg:justify-start justify-center"
                           )}
                           title={item.label}
@@ -242,7 +243,7 @@ export function AdminSidebar() {
                           )}
 
                           {/* Tooltip for collapsed state */}
-                          <span className='lg:hidden absolute left-full ml-2 px-2 py-1 bg-(--bg-primary) border border-(--border-primary) rounded text-xs whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity shadow-lg z-50'>
+                          <span className='lg:hidden absolute left-full ml-2 px-2 py-1 bg-surface border border-divider rounded text-xs whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity shadow-lg z-50'>
                             {item.label}
                           </span>
                         </Link>
@@ -256,50 +257,57 @@ export function AdminSidebar() {
         </nav>
 
         {/* User identity - hidden on tablet */}
-        <div className='p-3 border-t border-(--border-primary) lg:block hidden'>
-          <div className='flex items-center gap-2.5 p-3 rounded-[10px] bg-(--bg-tertiary)'>
-            <div className='w-8 h-8 rounded-lg bg-crownd-purple-dim border border-crownd-purple/25 flex items-center justify-center text-base flex-shrink-0'>
-              <Zap className='w-4 h-4 text-crownd-purple' />
-            </div>
-            <div className='flex-1 min-w-0'>
-              <div
-                title={user?.email}
-                className='text-xs font-semibold text-(--text-primary) truncate'
-              >
-                {user?.email}
+        <div className='p-3 border-t border-divider lg:block hidden'>
+          <div className='flex items-center flex-col bg-surface-elevated gap-2.5 p-3 rounded-[10px]'>
+            <ThemeToggle variant='circle-blur' start='top-right' />
+
+            <div className='flex items-center gap-2.5  '>
+              <div className='w-8 h-8 rounded-lg bg-crownd-purple-dim border border-crownd-purple/25 flex items-center justify-center text-base shrink-0'>
+                <Zap className='w-4 h-4 text-crownd-purple' />
               </div>
-              <div className='text-[10px] text-crownd-purple'>{user?.name}</div>
-            </div>
-            <button
-              type='button'
-              onClick={() => {
-                logout.mutate();
-              }}
-              className='p-1.5 rounded hover:bg-(--bg-app) text-(--text-tertiary) hover:text-crownd-red transition-colors'
-              title='Déconnexion'
-            >
-              <svg
-                xmlns='http://www.w3.org/2000/svg'
-                width='16'
-                height='16'
-                viewBox='0 0 24 24'
-                fill='none'
-                stroke='currentColor'
-                strokeWidth='2'
-                strokeLinecap='round'
-                strokeLinejoin='round'
+              <div className='flex-1 min-w-0'>
+                <div
+                  title={user?.email}
+                  className='text-xs font-semibold text-content truncate'
+                >
+                  {user?.email}
+                </div>
+                <div className='text-[10px] text-crownd-purple'>
+                  {user?.name}
+                </div>
+              </div>
+
+              <button
+                type='button'
+                onClick={() => {
+                  logout.mutate();
+                }}
+                className='p-1.5 rounded hover:bg-app text-content-subtle hover:text-crownd-red transition-colors'
+                title='Déconnexion'
               >
-                <path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4' />
-                <polyline points='16 17 21 12 16 7' />
-                <line x1='21' y1='12' x2='9' y2='12' />
-              </svg>
-            </button>
+                <svg
+                  xmlns='http://www.w3.org/2000/svg'
+                  width='16'
+                  height='16'
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='currentColor'
+                  strokeWidth='2'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                >
+                  <path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4' />
+                  <polyline points='16 17 21 12 16 7' />
+                  <line x1='21' y1='12' x2='9' y2='12' />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </aside>
 
       {/* Mobile Bottom Navigation */}
-      <nav className='md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around bg-(--bg-secondary) border-t border-(--border-primary) px-2 py-2 safe-area-bottom'>
+      <nav className='md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around bg-surface-alt border-t border-divider px-2 py-2 safe-area-bottom'>
         {mobileNavItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.href);
@@ -312,7 +320,7 @@ export function AdminSidebar() {
                 "flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors flex-1 relative",
                 active
                   ? "text-crownd-blue"
-                  : "text-(--text-tertiary) hover:text-(--text-primary)"
+                  : "text-content-subtle hover:text-content"
               )}
             >
               <div className='relative'>

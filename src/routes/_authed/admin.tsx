@@ -27,7 +27,9 @@ function RouteComponent() {
       <AdminSidebar />
 
       <main className='flex-1 overflow-y-auto'>
-        <HeaderAdmin />
+        <div className='md:hidden'>
+          <HeaderAdmin />
+        </div>
         <Outlet />
       </main>
     </div>

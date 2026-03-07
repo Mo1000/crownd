@@ -8,17 +8,13 @@ export default function HeaderAdmin() {
   const logout = useLogout();
 
   return (
-    <header className='border-b border-gray-200 dark:border-[#1E1E1E] bg-gray-50 dark:bg-[#141414]'>
+    <header className='border-b border-divider bg-surface'>
       <div className='max-w-7xl mx-auto px-6 py-4 flex items-center justify-end'>
         <div className='flex items-center gap-4'>
           <ThemeToggle variant='circle-blur' start='top-right' />
           <div className='text-right'>
-            <p className='text-sm font-medium text-gray-900 dark:text-[#FAFAFA]'>
-              {user?.name}
-            </p>
-            <p className='text-xs text-gray-500 dark:text-[#6B6B6B]'>
-              {user?.email}
-            </p>
+            <p className='text-sm font-medium text-content'>{user?.name}</p>
+            <p className='text-xs text-content-secondary'>{user?.email}</p>
           </div>
           <Button
             type='button'
