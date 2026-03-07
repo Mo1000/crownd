@@ -24,6 +24,7 @@ import { Route as AuthedAdminRouteImport } from './routes/_authed/admin'
 import { Route as AuthedOrganizerIndexRouteImport } from './routes/_authed/organizer/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthedOrganizerDashboardRouteImport } from './routes/_authed/organizer/dashboard'
+import { Route as AuthedAdminVotesRouteImport } from './routes/_authed/admin/votes'
 import { Route as AuthedAdminDashboardRouteImport } from './routes/_authed/admin/dashboard'
 import { Route as AuthedOrganizerEventsIndexRouteImport } from './routes/_authed/organizer/events/index'
 import { Route as AuthedAdminOrganizersIndexRouteImport } from './routes/_authed/admin/organizers/index'
@@ -106,6 +107,11 @@ const AuthedOrganizerDashboardRoute =
     path: '/dashboard',
     getParentRoute: () => AuthedOrganizerRoute,
   } as any)
+const AuthedAdminVotesRoute = AuthedAdminVotesRouteImport.update({
+  id: '/votes',
+  path: '/votes',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
 const AuthedAdminDashboardRoute = AuthedAdminDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/admin/dashboard': typeof AuthedAdminDashboardRoute
+  '/admin/votes': typeof AuthedAdminVotesRoute
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/organizer/': typeof AuthedOrganizerIndexRoute
@@ -175,6 +182,7 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/blog': typeof BlogIndexRoute
   '/admin/dashboard': typeof AuthedAdminDashboardRoute
+  '/admin/votes': typeof AuthedAdminVotesRoute
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/organizer': typeof AuthedOrganizerIndexRoute
@@ -199,6 +207,7 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/_authed/admin/dashboard': typeof AuthedAdminDashboardRoute
+  '/_authed/admin/votes': typeof AuthedAdminVotesRoute
   '/_authed/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_authed/organizer/': typeof AuthedOrganizerIndexRoute
@@ -223,6 +232,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/blog/'
     | '/admin/dashboard'
+    | '/admin/votes'
     | '/organizer/dashboard'
     | '/api/auth/$'
     | '/organizer/'
@@ -244,6 +254,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/blog'
     | '/admin/dashboard'
+    | '/admin/votes'
     | '/organizer/dashboard'
     | '/api/auth/$'
     | '/organizer'
@@ -267,6 +278,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/blog/'
     | '/_authed/admin/dashboard'
+    | '/_authed/admin/votes'
     | '/_authed/organizer/dashboard'
     | '/api/auth/$'
     | '/_authed/organizer/'
@@ -398,6 +410,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedOrganizerDashboardRouteImport
       parentRoute: typeof AuthedOrganizerRoute
     }
+    '/_authed/admin/votes': {
+      id: '/_authed/admin/votes'
+      path: '/votes'
+      fullPath: '/admin/votes'
+      preLoaderRoute: typeof AuthedAdminVotesRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
     '/_authed/admin/dashboard': {
       id: '/_authed/admin/dashboard'
       path: '/dashboard'
@@ -445,12 +464,14 @@ declare module '@tanstack/react-router' {
 
 interface AuthedAdminRouteChildren {
   AuthedAdminDashboardRoute: typeof AuthedAdminDashboardRoute
+  AuthedAdminVotesRoute: typeof AuthedAdminVotesRoute
   AuthedAdminEventsIndexRoute: typeof AuthedAdminEventsIndexRoute
   AuthedAdminOrganizersIndexRoute: typeof AuthedAdminOrganizersIndexRoute
 }
 
 const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
   AuthedAdminDashboardRoute: AuthedAdminDashboardRoute,
+  AuthedAdminVotesRoute: AuthedAdminVotesRoute,
   AuthedAdminEventsIndexRoute: AuthedAdminEventsIndexRoute,
   AuthedAdminOrganizersIndexRoute: AuthedAdminOrganizersIndexRoute,
 }
