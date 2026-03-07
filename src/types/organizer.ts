@@ -8,15 +8,14 @@
 import type { newEventValidator } from "#/utils/form/validator/event.validator";
 import type z from "zod";
 import type { EventData, CategoryData } from "./entities";
+import type { IdentificationMethodEnum, VoteTypeEnum } from "#/enums/user.enum";
+import { EventStatusEnum } from "#/enums/event.enum";
 
 // ===========================
 // Event Status & Types
 // ===========================
 
-export type EventStatus = "draft" | "live" | "closed";
-export type VoteType = "free" | "paid";
 export type BannerGradient = "music" | "culture" | "fashion";
-export type IdentificationMethod = "email" | "phone" | "both";
 
 // ===========================
 // Event List Types
@@ -30,7 +29,7 @@ export interface EventListItem {
   id: number;
   name: string;
   emoji: string;
-  status: EventStatus;
+  status: EventStatusEnum;
   slug: string;
   location: string;
   categories: number; // Count
@@ -47,7 +46,7 @@ export interface EventListItem {
  * Filters for event list
  */
 export interface EventListFilters {
-  status?: EventStatus | "all";
+  status?: EventStatusEnum;
   search?: string;
 }
 
@@ -63,7 +62,7 @@ export interface EventDetail {
   name: string;
   description?: string;
   emoji: string;
-  status: EventStatus;
+  status: EventStatusEnum;
   slug: string;
   location: string;
   nominees: number; // Total count
@@ -106,7 +105,7 @@ export interface EventSettings {
   paidVotes: boolean;
   pricePerVote?: number;
   requireAccount: boolean;
-  identificationMethod: IdentificationMethod;
+  identificationMethod: IdentificationMethodEnum;
   juryEnabled: boolean;
   juryWeight?: number; // 0-100%
   publicResults: boolean;
@@ -142,7 +141,7 @@ export interface CategoryWithStats {
   name: string;
   description?: string;
   nominees: number; // Count
-  type: VoteType;
+  type: VoteTypeEnum;
   votes: number;
   active: boolean;
   order: number;
@@ -245,7 +244,7 @@ export interface CreateCategoryRequest {
   description?: string;
   emoji: string;
   order: number;
-  voteType: VoteType;
+  voteType: VoteTypeEnum;
   pricePerVote?: number;
 }
 
@@ -287,16 +286,16 @@ export type CategorySummary = Pick<
  * Type guard to check if event is live
  */
 export function isLiveEvent(
-  event: EventListItem | EventDetail,
+  event: EventListItem | EventDetail
 ): event is EventListItem & { status: "live" } {
-  return event.status === "live" && event.daysRemaining > 0;
+  return event.status === EventStatusEnum.ACTIVE && event.daysRemaining > 0;
 }
 
 /**
  * Type guard to check if event has paid votes
  */
 export function hasPaidVotes(
-  settings: EventSettings,
+  settings: EventSettings
 ): settings is EventSettings & { paidVotes: true; pricePerVote: number } {
   return settings.paidVotes === true && !!settings.pricePerVote;
 }

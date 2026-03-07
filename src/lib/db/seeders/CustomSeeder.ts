@@ -4,9 +4,13 @@ import { faker } from "@faker-js/faker";
 import { auth } from "#/lib/auth";
 import { User } from "../entities/user.entity";
 import { Event } from "../entities/event.entity";
-import { Category, VoteType } from "../entities/category.entity";
+import { Category } from "../entities/category.entity";
 import { Nominee } from "../entities/nominee.entity";
-import { UserRoleEnum, OrganizerStatusEnum } from "#/enums/user.enum";
+import {
+  UserRoleEnum,
+  OrganizerStatusEnum,
+  VoteTypeEnum,
+} from "#/enums/user.enum";
 import { EventStatusEnum } from "#/enums/event.enum";
 import process from "process";
 
@@ -289,8 +293,8 @@ export class CustomSeeder extends ProductionSafeSeeder {
             isActive: true,
             order: c,
             voteType: faker.helpers.arrayElement([
-              VoteType.FREE,
-              VoteType.PAID,
+              VoteTypeEnum.FREE,
+              VoteTypeEnum.PAID,
             ]),
             pricePerVote: faker.number.int({ min: 100, max: 1000 }),
           });

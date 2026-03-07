@@ -86,7 +86,7 @@ export function StepVoteSettings({ onNext, onBack }: StepVoteSettingsProps) {
               type='button'
               onClick={() => setValue(getName("voteType"), VoteTypeEnum.FREE)}
               className={`p-4 rounded-lg border-2 text-left transition-all ${
-                voteType === "free"
+                voteType === VoteTypeEnum.FREE
                   ? "border-crownd-blue bg-crownd-blue-dim"
                   : "border-(--border-primary) hover:border-(--border-secondary)"
               }`}
@@ -100,7 +100,7 @@ export function StepVoteSettings({ onNext, onBack }: StepVoteSettingsProps) {
               type='button'
               onClick={() => setValue(getName("voteType"), VoteTypeEnum.PAID)}
               className={`p-4 rounded-lg border-2 text-left transition-all ${
-                voteType === "paid"
+                voteType === VoteTypeEnum.PAID
                   ? "border-crownd-blue bg-crownd-blue-dim"
                   : "border-(--border-primary) hover:border-(--border-secondary)"
               }`}
@@ -114,7 +114,7 @@ export function StepVoteSettings({ onNext, onBack }: StepVoteSettingsProps) {
         </div>
 
         {/* Price per vote (if paid) */}
-        {voteType === "paid" && (
+        {voteType === VoteTypeEnum.PAID && (
           <InputField
             name={getName("pricePerVote")}
             type='number'
@@ -158,11 +158,11 @@ export function StepVoteSettings({ onNext, onBack }: StepVoteSettingsProps) {
                     : "border-(--border-primary) text-(--text-secondary) hover:border-(--border-secondary)"
                 }`}
               >
-                {method === "email"
+                {method === IdentificationMethodEnum.EMAIL
                   ? "Email"
-                  : method === "phone"
+                  : method === IdentificationMethodEnum.PHONE
                     ? "Téléphone"
-                    : method === "none"
+                    : method === IdentificationMethodEnum.NONE
                       ? "Aucun"
                       : "Les deux"}
               </button>

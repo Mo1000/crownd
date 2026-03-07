@@ -28,6 +28,7 @@ import { Route as AuthedAdminVotesRouteImport } from './routes/_authed/admin/vot
 import { Route as AuthedAdminRevenueRouteImport } from './routes/_authed/admin/revenue'
 import { Route as AuthedAdminDashboardRouteImport } from './routes/_authed/admin/dashboard'
 import { Route as AuthedAdminCreditsRouteImport } from './routes/_authed/admin/credits'
+import { Route as AuthedAdminCommissionsRouteImport } from './routes/_authed/admin/commissions'
 import { Route as AuthedOrganizerEventsIndexRouteImport } from './routes/_authed/organizer/events/index'
 import { Route as AuthedAdminOrganizersIndexRouteImport } from './routes/_authed/admin/organizers/index'
 import { Route as AuthedAdminEventsIndexRouteImport } from './routes/_authed/admin/events/index'
@@ -129,6 +130,11 @@ const AuthedAdminCreditsRoute = AuthedAdminCreditsRouteImport.update({
   path: '/credits',
   getParentRoute: () => AuthedAdminRoute,
 } as any)
+const AuthedAdminCommissionsRoute = AuthedAdminCommissionsRouteImport.update({
+  id: '/commissions',
+  path: '/commissions',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
 const AuthedOrganizerEventsIndexRoute =
   AuthedOrganizerEventsIndexRouteImport.update({
     id: '/events/',
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/auth/register': typeof AuthRegisterRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/admin/commissions': typeof AuthedAdminCommissionsRoute
   '/admin/credits': typeof AuthedAdminCreditsRoute
   '/admin/dashboard': typeof AuthedAdminDashboardRoute
   '/admin/revenue': typeof AuthedAdminRevenueRoute
@@ -195,6 +202,7 @@ export interface FileRoutesByTo {
   '/auth/register': typeof AuthRegisterRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog': typeof BlogIndexRoute
+  '/admin/commissions': typeof AuthedAdminCommissionsRoute
   '/admin/credits': typeof AuthedAdminCreditsRoute
   '/admin/dashboard': typeof AuthedAdminDashboardRoute
   '/admin/revenue': typeof AuthedAdminRevenueRoute
@@ -222,6 +230,7 @@ export interface FileRoutesById {
   '/auth/register': typeof AuthRegisterRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/_authed/admin/commissions': typeof AuthedAdminCommissionsRoute
   '/_authed/admin/credits': typeof AuthedAdminCreditsRoute
   '/_authed/admin/dashboard': typeof AuthedAdminDashboardRoute
   '/_authed/admin/revenue': typeof AuthedAdminRevenueRoute
@@ -249,6 +258,7 @@ export interface FileRouteTypes {
     | '/auth/register'
     | '/blog/$slug'
     | '/blog/'
+    | '/admin/commissions'
     | '/admin/credits'
     | '/admin/dashboard'
     | '/admin/revenue'
@@ -273,6 +283,7 @@ export interface FileRouteTypes {
     | '/auth/register'
     | '/blog/$slug'
     | '/blog'
+    | '/admin/commissions'
     | '/admin/credits'
     | '/admin/dashboard'
     | '/admin/revenue'
@@ -299,6 +310,7 @@ export interface FileRouteTypes {
     | '/auth/register'
     | '/blog/$slug'
     | '/blog/'
+    | '/_authed/admin/commissions'
     | '/_authed/admin/credits'
     | '/_authed/admin/dashboard'
     | '/_authed/admin/revenue'
@@ -462,6 +474,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminCreditsRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
+    '/_authed/admin/commissions': {
+      id: '/_authed/admin/commissions'
+      path: '/commissions'
+      fullPath: '/admin/commissions'
+      preLoaderRoute: typeof AuthedAdminCommissionsRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
     '/_authed/organizer/events/': {
       id: '/_authed/organizer/events/'
       path: '/events'
@@ -501,6 +520,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthedAdminRouteChildren {
+  AuthedAdminCommissionsRoute: typeof AuthedAdminCommissionsRoute
   AuthedAdminCreditsRoute: typeof AuthedAdminCreditsRoute
   AuthedAdminDashboardRoute: typeof AuthedAdminDashboardRoute
   AuthedAdminRevenueRoute: typeof AuthedAdminRevenueRoute
@@ -510,6 +530,7 @@ interface AuthedAdminRouteChildren {
 }
 
 const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
+  AuthedAdminCommissionsRoute: AuthedAdminCommissionsRoute,
   AuthedAdminCreditsRoute: AuthedAdminCreditsRoute,
   AuthedAdminDashboardRoute: AuthedAdminDashboardRoute,
   AuthedAdminRevenueRoute: AuthedAdminRevenueRoute,

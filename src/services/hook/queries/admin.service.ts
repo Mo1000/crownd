@@ -7,6 +7,7 @@ import {
   getAdminEvents,
   getAdminVotes,
   getAdminCredits,
+  getAdminCommissions,
 } from "#/services/api/admin.api";
 import type { OrganizerStatusEnum, VoteTypeEnum } from "#/enums/user.enum";
 import type { EventStatusEnum } from "#/enums/event.enum";
@@ -88,6 +89,24 @@ export const useAdminCredits = (
   return useQuery({
     queryKey: queryKeys.admin.creditsList(params),
     queryFn: () => getAdminCredits({ data: params }),
+    staleTime: 1000 * 60, // 1 minute
+  });
+};
+
+/**
+ * Hook to fetch commissions list with stats
+ * Shows vote transactions with commission breakdown
+ */
+export const useAdminCommissions = (
+  params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+  } = {}
+) => {
+  return useQuery({
+    queryKey: queryKeys.admin.commissionsList(params),
+    queryFn: () => getAdminCommissions({ data: params }),
     staleTime: 1000 * 60, // 1 minute
   });
 };
