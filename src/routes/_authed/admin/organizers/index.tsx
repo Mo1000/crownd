@@ -1,23 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  debounce,
-  parseAsInteger,
-  parseAsStringEnum,
-  useQueryState,
-} from "nuqs";
-import { useAdminOrganizers } from "#/services/hook/queries/admin.service";
-import { AdminTable, StatusBadge } from "#/components/admin/AdminTable";
-import { AdminFilters, AdminFilter } from "#/components/admin/AdminFilters";
-import {
-  Users,
-  UserCheck,
-  UserPlus,
-  UserX,
-  Search,
-  Filter,
-} from "lucide-react";
-import { OrganizerStatusEnum } from "#/enums/user.enum";
-import { convertEnumToStringList } from "#/utils";
+import {createFileRoute, Link} from "@tanstack/react-router";
+import {debounce, parseAsInteger, parseAsStringEnum, useQueryState,} from "nuqs";
+import {useAdminOrganizers} from "#/services/hook/queries/admin.service";
+import {AdminTable, StatusBadge} from "#/components/admin/AdminTable";
+import {AdminFilter, AdminFilters} from "#/components/admin/AdminFilters";
+import {Filter, Search, UserCheck, UserPlus, Users, UserX,} from "lucide-react";
+import {OrganizerStatusEnum} from "#/enums/user.enum";
+import {convertEnumToStringList} from "#/utils";
+import {ErrorState, LoadingState} from "#/components/states";
+import StatsCard from "#/components/StatsCard.tsx";
 
 export const Route = createFileRoute("/_authed/admin/organizers/")({
   component: OrganizersPage,
@@ -49,7 +39,7 @@ function OrganizersPage() {
   );
 
   // Fetch organizers with server-side pagination and filtering
-  const { data, isLoading, error } = useAdminOrganizers({
+  const {data, isLoading, error} = useAdminOrganizers({
     page,
     limit: 10,
     search,
@@ -60,7 +50,7 @@ function OrganizersPage() {
   // No need for client-side filtering anymore - all done server-side
   const filteredData = data?.data;
 
-  const stats = data?.stats || { total: 0, active: 0, new: 0, suspended: 0 };
+  const stats = data?.stats || {total: 0, active: 0, new: 0, suspended: 0};
   const pagination = data?.pagination || {
     page: 1,
     limit: 10,
@@ -80,28 +70,28 @@ function OrganizersPage() {
       value: "all",
       label: "Tous",
       count: stats.total,
-      icon: <Users className='w-3.5 h-3.5 text-crownd-purple' />,
+      icon: <Users className='w-3.5 h-3.5 text-crownd-purple'/>,
       color: "bg-crownd-purple-dim text-crownd-purple",
     },
     {
       value: "active",
       label: "Actifs",
       count: stats.active,
-      icon: <UserCheck className='w-3.5 h-3.5 text-crownd-green' />,
+      icon: <UserCheck className='w-3.5 h-3.5 text-crownd-green'/>,
       color: "bg-crownd-green-dim text-crownd-green",
     },
     {
       value: "new",
       label: "Nouveaux",
       count: stats.new,
-      icon: <UserPlus className='w-3.5 h-3.5 text-crownd-amber' />,
+      icon: <UserPlus className='w-3.5 h-3.5 text-crownd-amber'/>,
       color: "bg-crownd-amber-dim text-crownd-amber",
     },
     {
       value: "suspended",
       label: "Suspendus",
       count: stats.suspended,
-      icon: <UserX className='w-3.5 h-3.5 text-crownd-red' />,
+      icon: <UserX className='w-3.5 h-3.5 text-crownd-red'/>,
       color: "bg-crownd-red-dim text-crownd-red",
     },
   ];
@@ -162,7 +152,7 @@ function OrganizersPage() {
       accessor: (org: OrganizerData) => (
         <Link
           to='/admin/organizers/$organizerId'
-          params={{ organizerId: String(org.id) }}
+          params={{organizerId: String(org.id)}}
           className='inline-block px-2.5 py-1 rounded border border-crownd-blue-border text-crownd-blue text-[10px] font-bold hover:bg-crownd-blue-dim transition-colors'
         >
           Détails
@@ -199,96 +189,48 @@ function OrganizersPage() {
       <div className='flex-1 overflow-y-auto p-4 md:p-7 bg-app pb-20 md:pb-7'>
         {/* Stats Cards */}
         <div className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-6'>
-          {/* Total */}
-          <button
-            type='button'
+          <StatsCard
+            color='crownd-purple'
+            condition={status === OrganizerStatusEnum.ALL}
             onClick={() => handleStatusFilter(OrganizerStatusEnum.ALL)}
-            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
-              status === "all"
-                ? "border-crownd-purple shadow-lg"
-                : "border-divider shadow-sm hover:border-crownd-purple/30"
-            }`}
+            stats={{ value: stats.total, title: "Total" }}
           >
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Total
-              </span>
-              <Users className='w-4 h-4 text-crownd-purple' />
-            </div>
-            <div className='text-2xl font-extrabold text-crownd-purple'>
-              {stats.total}
-            </div>
-          </button>
+            <Users className='w-4 h-4 text-crownd-purple' />
+          </StatsCard>
 
-          {/* Active */}
-          <button
-            type='button'
+          <StatsCard
+            color='crownd-green'
+            condition={status === OrganizerStatusEnum.ACTIVE}
             onClick={() => handleStatusFilter(OrganizerStatusEnum.ACTIVE)}
-            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
-              status === "active"
-                ? "border-crownd-green shadow-lg"
-                : "border-divider shadow-sm hover:border-crownd-green/30"
-            }`}
+            stats={{ value: stats.active, title: "Actifs" }}
           >
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Actifs
-              </span>
-              <UserCheck className='w-4 h-4 text-crownd-green' />
-            </div>
-            <div className='text-2xl font-extrabold text-crownd-green'>
-              {stats.active}
-            </div>
-          </button>
+            <UserCheck className='w-4 h-4 text-crownd-green' />
+          </StatsCard>
 
-          {/* New */}
-          <button
-            type='button'
+          <StatsCard
+            color='crownd-amber'
+            condition={status === OrganizerStatusEnum.NEW}
             onClick={() => handleStatusFilter(OrganizerStatusEnum.NEW)}
-            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
-              status === "new"
-                ? "border-crownd-amber shadow-lg"
-                : "border-divider shadow-sm hover:border-crownd-amber/30"
-            }`}
+            stats={{ value: stats.new, title: "Nouveaux" }}
           >
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Nouveaux
-              </span>
-              <UserPlus className='w-4 h-4 text-crownd-amber' />
-            </div>
-            <div className='text-2xl font-extrabold text-crownd-amber'>
-              {stats.new}
-            </div>
-          </button>
+            <UserPlus className='w-4 h-4 text-crownd-amber' />
+          </StatsCard>
 
-          {/* Suspended */}
-          <button
-            type='button'
+          <StatsCard
+            color='crownd-red'
+            condition={status === OrganizerStatusEnum.SUSPENDED}
             onClick={() => handleStatusFilter(OrganizerStatusEnum.SUSPENDED)}
-            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
-              status === "suspended"
-                ? "border-crownd-red shadow-lg"
-                : "border-divider shadow-sm hover:border-crownd-red/30"
-            }`}
+            stats={{ value: stats.suspended, title: "Suspendus" }}
           >
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Suspendus
-              </span>
-              <UserX className='w-4 h-4 text-crownd-red' />
-            </div>
-            <div className='text-2xl font-extrabold text-crownd-red'>
-              {stats.suspended}
-            </div>
-          </button>
+            <UserX className='w-4 h-4 text-crownd-red' />
+          </StatsCard>
         </div>
 
         {/* Filters and Search */}
         <div className='flex flex-col md:flex-row gap-3 mb-4'>
           {/* Search Bar */}
           <div className='relative flex-1'>
-            <Search className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-subtle' />
+            <Search className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-subtle'/>
             <input
               type='text'
               placeholder='Rechercher un organisateur par nom ou email...'
@@ -305,28 +247,18 @@ function OrganizersPage() {
               value={status}
               options={statusFilterOptions}
               onChange={handleStatusFilter as (value: string) => void}
-              icon={<Filter className='w-3.5 h-3.5 text-content-subtle' />}
+              icon={<Filter className='w-3.5 h-3.5 text-content-subtle'/>}
             />
           </AdminFilters>
         </div>
 
         {/* Loading State */}
         {isLoading && (
-          <div className='flex items-center justify-center py-12'>
-            <div className='text-sm text-content-secondary'>
-              Chargement des organisateurs...
-            </div>
-          </div>
+          <LoadingState/>
         )}
 
         {/* Error State */}
-        {error && (
-          <div className='flex items-center justify-center py-12'>
-            <div className='text-sm text-crownd-red'>
-              Erreur lors du chargement des organisateurs
-            </div>
-          </div>
-        )}
+        {error && <ErrorState/>}
 
         {/* Table */}
         {!isLoading && !error && (
@@ -348,7 +280,7 @@ function OrganizersPage() {
                 <Link
                   key={org.id}
                   to='/admin/organizers/$organizerId'
-                  params={{ organizerId: String(org.id) }}
+                  params={{organizerId: String(org.id)}}
                   className='block rounded-[10px] border border-divider bg-surface overflow-hidden shadow-sm hover:shadow-md transition-shadow p-4 space-y-3'
                 >
                   <div className='flex items-start justify-between'>

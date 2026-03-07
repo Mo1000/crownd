@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useAdminReports } from "#/services/hook/queries/admin.service";
 import { ErrorState, LoadingState } from "#/components/states";
+import StatsCard from "#/components/StatsCard";
 
 export const Route = createFileRoute("/_authed/admin/reports")({
   component: ReportsPage,
@@ -95,136 +96,72 @@ function ReportsPage() {
       <div className='flex-1 overflow-y-auto p-4 md:p-7 bg-app pb-20 md:pb-7'>
         {/* Overview Stats */}
         <div className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-6'>
-          {/* Total Users */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Utilisateurs
-              </span>
-              <Users className='w-4 h-4 text-crownd-blue' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-content'>
-              {formatNumber(overview.totalUsers)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              +{formatNumber(overview.recentUsers)} ce mois
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-blue'
+            condition={false}
+            stats={{ value: formatNumber(overview.totalUsers), title: "Utilisateurs", subtitle: `+${formatNumber(overview.recentUsers)} ce mois` }}
+          >
+            <Users className='w-4 h-4 text-crownd-blue' />
+          </StatsCard>
 
-          {/* Total Organizers */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Organisateurs
-              </span>
-              <Briefcase className='w-4 h-4 text-crownd-purple' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-content'>
-              {formatNumber(overview.totalOrganizers)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              {overview.pendingOrganizers} en attente
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-purple'
+            condition={false}
+            stats={{ value: formatNumber(overview.totalOrganizers), title: "Organisateurs", subtitle: `${overview.pendingOrganizers} en attente` }}
+          >
+            <Briefcase className='w-4 h-4 text-crownd-purple' />
+          </StatsCard>
 
-          {/* Total Events */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Événements
-              </span>
-              <Calendar className='w-4 h-4 text-crownd-green' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-content'>
-              {formatNumber(overview.totalEvents)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              {overview.activeEvents} actifs, {overview.draftEvents} brouillons
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-green'
+            condition={false}
+            stats={{ value: formatNumber(overview.totalEvents), title: "Événements", subtitle: `${overview.activeEvents} actifs, ${overview.draftEvents} brouillons` }}
+          >
+            <Calendar className='w-4 h-4 text-crownd-green' />
+          </StatsCard>
 
-          {/* Total Votes */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Votes
-              </span>
-              <Vote className='w-4 h-4 text-crownd-amber' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-content'>
-              {formatNumber(overview.totalVotes)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              +{formatNumber(overview.recentVotes)} cette semaine
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-amber'
+            condition={false}
+            stats={{ value: formatNumber(overview.totalVotes), title: "Votes", subtitle: `+${formatNumber(overview.recentVotes)} cette semaine` }}
+          >
+            <Vote className='w-4 h-4 text-crownd-amber' />
+          </StatsCard>
         </div>
 
         {/* Financial Stats */}
         <div className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-6'>
-          {/* Total Revenue */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Revenus Totaux
-              </span>
-              <DollarSign className='w-4 h-4 text-crownd-green' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-crownd-green'>
-              {formatCurrency(financial.totalRevenue)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              Toutes sources confondues
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-green'
+            condition={false}
+            stats={{ value: formatCurrency(financial.totalRevenue), title: "Revenus Totaux", subtitle: "Toutes sources confondues" }}
+          >
+            <DollarSign className='w-4 h-4 text-crownd-green' />
+          </StatsCard>
 
-          {/* Commissions */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Commissions
-              </span>
-              <TrendingUp className='w-4 h-4 text-crownd-purple' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-crownd-purple'>
-              {formatCurrency(financial.totalCommissions)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              {financial.avgCommissionRate} du revenu
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-purple'
+            condition={false}
+            stats={{ value: formatCurrency(financial.totalCommissions), title: "Commissions", subtitle: `${financial.avgCommissionRate} du revenu` }}
+          >
+            <TrendingUp className='w-4 h-4 text-crownd-purple' />
+          </StatsCard>
 
-          {/* Net Revenue */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Revenus Nets
-              </span>
-              <Activity className='w-4 h-4 text-crownd-blue' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-crownd-blue'>
-              {formatCurrency(financial.netRevenue)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              Après commissions
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-blue'
+            condition={false}
+            stats={{ value: formatCurrency(financial.netRevenue), title: "Revenus Nets", subtitle: "Après commissions" }}
+          >
+            <Activity className='w-4 h-4 text-crownd-blue' />
+          </StatsCard>
 
-          {/* Credits Revenue */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Ventes Crédits
-              </span>
-              <CreditCard className='w-4 h-4 text-crownd-amber' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-crownd-amber'>
-              {formatCurrency(financial.creditsRevenue)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              {formatNumber(financial.totalCreditsSold)} crédits vendus
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-amber'
+            condition={false}
+            stats={{ value: formatCurrency(financial.creditsRevenue), title: "Ventes Crédits", subtitle: `${formatNumber(financial.totalCreditsSold)} crédits vendus` }}
+          >
+            <CreditCard className='w-4 h-4 text-crownd-amber' />
+          </StatsCard>
         </div>
 
         {/* Revenue Chart */}

@@ -48,13 +48,13 @@ const navSections: NavSection[] = [
         icon: Users,
         label: "Organisateurs",
         href: "/admin/organizers",
-        badge: { value: 24, variant: "blue" },
+        // badge: { value: 24, variant: "blue" },
       },
       {
         icon: Calendar,
         label: "Événements",
         href: "/admin/events",
-        badge: { value: 18, variant: "blue" },
+        // badge: { value: 18, variant: "blue" },
       },
       {
         icon: Vote,
@@ -75,7 +75,7 @@ const navSections: NavSection[] = [
         icon: CreditCard,
         label: "Crédits",
         href: "/admin/credits",
-        badge: { value: 3, variant: "amber" },
+        // badge: { value: 3, variant: "amber" },
       },
       {
         icon: Percent,
@@ -86,7 +86,7 @@ const navSections: NavSection[] = [
         icon: BookIcon,
         label: "Rapports",
         href: "/admin/reports",
-        badge: { value: 2, variant: "purple" },
+        // badge: { value: 2, variant: "purple" },
       },
     ],
   },
@@ -97,7 +97,7 @@ const navSections: NavSection[] = [
         icon: Flag,
         label: "Signalements",
         href: "/admin/complaints",
-        badge: { value: 2, variant: "purple" },
+        // badge: { value: 2, variant: "purple" },
       },
       {
         icon: FileText,
@@ -134,7 +134,7 @@ const mobileNavItems: NavItem[] = [
     icon: Users,
     label: "Organisateurs",
     href: "/admin/organizers",
-    badge: { value: 24, variant: "blue" },
+    // badge: { value: 24, variant: "blue" },
   },
   {
     icon: DollarSign,

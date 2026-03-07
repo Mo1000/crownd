@@ -26,6 +26,7 @@ import {
   TableRow,
 } from "#/components/ui/table";
 import { ErrorState, LoadingState } from "#/components/states";
+import StatsCard from "#/components/StatsCard";
 import { VoteTypeEnum } from "#/enums/user.enum";
 import { convertEnumToStringList } from "#/utils";
 
@@ -124,91 +125,40 @@ function VotesPage() {
       <div className='flex-1 overflow-y-auto p-4 md:p-7 bg-app pb-20 md:pb-7'>
         {/* Stats Cards */}
         <div className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-6'>
-          {/* Total Votes */}
-          <button
-            type='button'
-            onClick={() => {
-              setType(VoteTypeEnum.ALL);
-              setPage(1);
-            }}
-            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
-              type === VoteTypeEnum.ALL
-                ? "border-crownd-purple shadow-lg"
-                : "border-divider shadow-sm hover:border-crownd-purple/30"
-            }`}
+          <StatsCard
+            color='crownd-purple'
+            condition={type === VoteTypeEnum.ALL}
+            onClick={() => { setType(VoteTypeEnum.ALL); setPage(1); }}
+            stats={{ value: formatNumber(stats.total), title: "Total Votes" }}
           >
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Total Votes
-              </span>
-              <Vote className='w-4 h-4 text-crownd-purple' />
-            </div>
-            <div className='text-2xl font-extrabold text-crownd-purple'>
-              {formatNumber(stats.total)}
-            </div>
-          </button>
+            <Vote className='w-4 h-4 text-crownd-purple' />
+          </StatsCard>
 
-          {/* Paid Votes */}
-          <button
-            type='button'
-            onClick={() => {
-              setType(VoteTypeEnum.PAID);
-              setPage(1);
-            }}
-            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
-              type === VoteTypeEnum.PAID
-                ? "border-crownd-green shadow-lg"
-                : "border-divider shadow-sm hover:border-crownd-green/30"
-            }`}
+          <StatsCard
+            color='crownd-green'
+            condition={type === VoteTypeEnum.PAID}
+            onClick={() => { setType(VoteTypeEnum.PAID); setPage(1); }}
+            stats={{ value: formatNumber(stats.paid), title: "Votes Payants" }}
           >
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Votes Payants
-              </span>
-              <CreditCard className='w-4 h-4 text-crownd-green' />
-            </div>
-            <div className='text-2xl font-extrabold text-crownd-green'>
-              {formatNumber(stats.paid)}
-            </div>
-          </button>
+            <CreditCard className='w-4 h-4 text-crownd-green' />
+          </StatsCard>
 
-          {/* Free Votes */}
-          <button
-            type='button'
-            onClick={() => {
-              setType(VoteTypeEnum.FREE);
-              setPage(1);
-            }}
-            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
-              type === VoteTypeEnum.FREE
-                ? "border-crownd-blue shadow-lg"
-                : "border-divider shadow-sm hover:border-crownd-blue/30"
-            }`}
+          <StatsCard
+            color='crownd-blue'
+            condition={type === VoteTypeEnum.FREE}
+            onClick={() => { setType(VoteTypeEnum.FREE); setPage(1); }}
+            stats={{ value: formatNumber(stats.free), title: "Votes Gratuits" }}
           >
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Votes Gratuits
-              </span>
-              <Gift className='w-4 h-4 text-crownd-blue' />
-            </div>
-            <div className='text-2xl font-extrabold text-crownd-blue'>
-              {formatNumber(stats.free)}
-            </div>
-          </button>
+            <Gift className='w-4 h-4 text-crownd-blue' />
+          </StatsCard>
 
-          {/* Revenue */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Revenus Votes
-              </span>
-              <DollarSign className='w-4 h-4 text-crownd-amber' />
-            </div>
-            <div className='text-2xl font-extrabold text-crownd-amber'>
-              {formatNumber(stats.revenue / 1000)}K
-            </div>
-            <div className='text-[10px] text-content-subtle'>FCFA</div>
-          </div>
+          <StatsCard
+            color='crownd-amber'
+            condition={false}
+            stats={{ value: `${formatNumber(stats.revenue / 1000)}K`, title: "Revenus Votes" }}
+          >
+            <DollarSign className='w-4 h-4 text-crownd-amber' />
+          </StatsCard>
         </div>
 
         {/* Search Bar */}

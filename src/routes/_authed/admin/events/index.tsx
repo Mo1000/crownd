@@ -25,6 +25,7 @@ import {
   TableRow,
 } from "#/components/ui/table";
 import { ErrorState, LoadingState } from "#/components/states";
+import StatsCard from "#/components/StatsCard";
 import { EventStatusEnum } from "#/enums/event.enum";
 import { convertEnumToStringList } from "#/utils";
 
@@ -145,97 +146,41 @@ function RouteComponent() {
       <div className='flex-1 overflow-y-auto p-4 md:p-7 bg-app pb-20 md:pb-7'>
         {/* Stats Cards */}
         <div className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-6'>
-          <button
-            type='button'
-            onClick={() => {
-              setStatus(EventStatusEnum.All);
-              setPage(1);
-            }}
-            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
-              status === EventStatusEnum.All
-                ? "border-crownd-purple shadow-lg"
-                : "border-divider shadow-sm hover:border-crownd-purple/30"
-            }`}
+          <StatsCard
+            color='crownd-purple'
+            condition={status === EventStatusEnum.All}
+            onClick={() => { setStatus(EventStatusEnum.All); setPage(1); }}
+            stats={{ value: stats.total, title: "Total" }}
           >
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Total
-              </span>
-              <Calendar className='w-4 h-4 text-crownd-purple' />
-            </div>
-            <div className='text-2xl font-extrabold text-crownd-purple'>
-              {stats.total}
-            </div>
-          </button>
+            <Calendar className='w-4 h-4 text-crownd-purple' />
+          </StatsCard>
 
-          <button
-            type='button'
-            onClick={() => {
-              setStatus(EventStatusEnum.ACTIVE);
-              setPage(1);
-            }}
-            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
-              status === EventStatusEnum.ACTIVE
-                ? "border-crownd-green shadow-lg"
-                : "border-divider shadow-sm hover:border-crownd-green/30"
-            }`}
+          <StatsCard
+            color='crownd-green'
+            condition={status === EventStatusEnum.ACTIVE}
+            onClick={() => { setStatus(EventStatusEnum.ACTIVE); setPage(1); }}
+            stats={{ value: stats.active, title: "Live" }}
           >
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Live
-              </span>
-              <TrendingUp className='w-4 h-4 text-crownd-green' />
-            </div>
-            <div className='text-2xl font-extrabold text-crownd-green'>
-              {stats.active}
-            </div>
-          </button>
+            <TrendingUp className='w-4 h-4 text-crownd-green' />
+          </StatsCard>
 
-          <button
-            type='button'
-            onClick={() => {
-              setStatus(EventStatusEnum.DRAFT);
-              setPage(1);
-            }}
-            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
-              status === EventStatusEnum.DRAFT
-                ? "border-crownd-amber shadow-lg"
-                : "border-divider shadow-sm hover:border-crownd-amber/30"
-            }`}
+          <StatsCard
+            color='crownd-amber'
+            condition={status === EventStatusEnum.DRAFT}
+            onClick={() => { setStatus(EventStatusEnum.DRAFT); setPage(1); }}
+            stats={{ value: stats.draft, title: "Brouillon" }}
           >
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Brouillon
-              </span>
-              <Filter className='w-4 h-4 text-crownd-amber' />
-            </div>
-            <div className='text-2xl font-extrabold text-crownd-amber'>
-              {stats.draft}
-            </div>
-          </button>
+            <Filter className='w-4 h-4 text-crownd-amber' />
+          </StatsCard>
 
-          <button
-            type='button'
-            onClick={() => {
-              setStatus(EventStatusEnum.CLOSED);
-              setPage(1);
-            }}
-            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
-              status === EventStatusEnum.CLOSED
-                ? "border-content-secondary shadow-lg"
-                : "border-divider shadow-sm hover:border-content-secondary"
-            }`}
+          <StatsCard
+            color='content-secondary'
+            condition={status === EventStatusEnum.CLOSED}
+            onClick={() => { setStatus(EventStatusEnum.CLOSED); setPage(1); }}
+            stats={{ value: stats.closed, title: "Terminé" }}
           >
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Terminé
-              </span>
-              <Calendar className='w-4 h-4 text-content-secondary' />
-            </div>
-            <div className='text-2xl font-extrabold text-content'>
-              {stats.closed}
-            </div>
-          </button>
+            <Calendar className='w-4 h-4 text-content-secondary' />
+          </StatsCard>
         </div>
 
         {/* Search Bar */}

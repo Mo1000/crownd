@@ -27,6 +27,7 @@ import {
   TableRow,
 } from "#/components/ui/table";
 import { ErrorState, LoadingState } from "#/components/states";
+import StatsCard from "#/components/StatsCard";
 import { convertEnumToStringList } from "#/utils";
 import { CreditTransactionTypeEnum } from "#/enums/credit.enum";
 
@@ -181,69 +182,40 @@ function CreditsPage() {
       <div className='flex-1 overflow-y-auto p-4 md:p-7 bg-app pb-20 md:pb-7'>
         {/* Stats Cards */}
         <div className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-6'>
-          {/* Total Transactions */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Total Transactions
-              </span>
-              <Wallet className='w-4 h-4 text-crownd-purple' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-crownd-purple'>
-              {formatNumber(stats.total)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              Toutes transactions confondues
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-purple'
+            condition={type === CreditTransactionTypeEnum.ALL}
+            onClick={() => { setType(CreditTransactionTypeEnum.ALL); setPage(1); }}
+            stats={{ value: formatNumber(stats.total), title: "Total Transactions", subtitle: "Toutes transactions confondues" }}
+          >
+            <Wallet className='w-4 h-4 text-crownd-purple' />
+          </StatsCard>
 
-          {/* Credits Sold */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Crédits Vendus
-              </span>
-              <Plus className='w-4 h-4 text-crownd-green' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-crownd-green'>
-              {formatNumber(stats.totalSold)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              {formatNumber(stats.purchase)} achats
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-green'
+            condition={type === CreditTransactionTypeEnum.PURCHASE}
+            onClick={() => { setType(CreditTransactionTypeEnum.PURCHASE); setPage(1); }}
+            stats={{ value: formatNumber(stats.totalSold), title: "Crédits Vendus", subtitle: `${formatNumber(stats.purchase)} achats` }}
+          >
+            <Plus className='w-4 h-4 text-crownd-green' />
+          </StatsCard>
 
-          {/* Credits Used */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Crédits Utilisés
-              </span>
-              <Minus className='w-4 h-4 text-crownd-amber' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-crownd-amber'>
-              {formatNumber(stats.totalDeducted)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              {formatNumber(stats.deduction)} déductions
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-amber'
+            condition={type === CreditTransactionTypeEnum.DEDUCTION}
+            onClick={() => { setType(CreditTransactionTypeEnum.DEDUCTION); setPage(1); }}
+            stats={{ value: formatNumber(stats.totalDeducted), title: "Crédits Utilisés", subtitle: `${formatNumber(stats.deduction)} déductions` }}
+          >
+            <Minus className='w-4 h-4 text-crownd-amber' />
+          </StatsCard>
 
-          {/* Total Revenue */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Revenus Crédits
-              </span>
-              <CreditCard className='w-4 h-4 text-crownd-blue' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-crownd-blue'>
-              {formatCurrency(stats.totalRevenue)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              Ventes de crédits
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-blue'
+            condition={false}
+            stats={{ value: formatCurrency(stats.totalRevenue), title: "Revenus Crédits", subtitle: "Ventes de crédits" }}
+          >
+            <CreditCard className='w-4 h-4 text-crownd-blue' />
+          </StatsCard>
         </div>
 
         {/* Filters */}

@@ -12,6 +12,7 @@ import ReactECharts from "echarts-for-react";
 import type { EChartsOption } from "echarts";
 import { useAdminRevenue } from "#/services/hook/queries/admin.service";
 import { ErrorState, LoadingState } from "#/components/states";
+import StatsCard from "#/components/StatsCard";
 
 export const Route = createFileRoute("/_authed/admin/revenue")({
   component: RevenuePage,
@@ -181,69 +182,37 @@ function RevenuePage() {
       <div className='flex-1 overflow-y-auto p-4 md:p-7 bg-app pb-20 md:pb-7'>
         {/* Stats Cards */}
         <div className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-6'>
-          {/* Total Revenue */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Revenus Totaux
-              </span>
-              <DollarSign className='w-4 h-4 text-crownd-purple' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-crownd-purple'>
-              {formatCurrency(stats.total)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              Toutes sources confondues
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-purple'
+            condition={false}
+            stats={{ value: formatCurrency(stats.total), title: "Revenus Totaux", subtitle: "Toutes sources confondues" }}
+          >
+            <DollarSign className='w-4 h-4 text-crownd-purple' />
+          </StatsCard>
 
-          {/* Vote Revenue */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Votes Payants
-              </span>
-              <CreditCard className='w-4 h-4 text-crownd-green' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-crownd-green'>
-              {formatNumber(stats.paidVotes)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              Votes générant des revenus
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-green'
+            condition={false}
+            stats={{ value: formatNumber(stats.paidVotes), title: "Votes Payants", subtitle: "Votes générant des revenus" }}
+          >
+            <CreditCard className='w-4 h-4 text-crownd-green' />
+          </StatsCard>
 
-          {/* Credits Sales */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Ventes Crédits
-              </span>
-              <Wallet className='w-4 h-4 text-crownd-blue' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-crownd-blue'>
-              {formatCurrency(stats.creditsSales)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              Crédits achetés par les organisateurs
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-blue'
+            condition={false}
+            stats={{ value: formatCurrency(stats.creditsSales), title: "Ventes Crédits", subtitle: "Crédits achetés par les organisateurs" }}
+          >
+            <Wallet className='w-4 h-4 text-crownd-blue' />
+          </StatsCard>
 
-          {/* Commissions */}
-          <div className='rounded-[10px] border border-divider bg-surface p-4 shadow-sm'>
-            <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Commissions
-              </span>
-              <Percent className='w-4 h-4 text-crownd-amber' />
-            </div>
-            <div className='text-xl md:text-2xl font-extrabold text-crownd-amber'>
-              {formatCurrency(stats.commissions)}
-            </div>
-            <div className='text-[10px] text-content-subtle mt-1'>
-              Taux: {stats.commissionRate}
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-amber'
+            condition={false}
+            stats={{ value: formatCurrency(stats.commissions), title: "Commissions", subtitle: `Taux: ${stats.commissionRate}` }}
+          >
+            <Percent className='w-4 h-4 text-crownd-amber' />
+          </StatsCard>
         </div>
 
         {/* Revenue Charts Section */}

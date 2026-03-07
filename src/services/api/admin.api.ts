@@ -244,7 +244,10 @@ export const getAdminOrganizerDetail = createServerFn({ method: "POST" })
 
     const organizer = await em.findOneOrFail(User, data.id, {
       populate: ["events", "creditTransactions"],
-    });
+    })
+
+
+
 
     const events = organizer.events.getItems().map((e) => ({
       id: e.id,
@@ -252,12 +255,12 @@ export const getAdminOrganizerDetail = createServerFn({ method: "POST" })
       slug: e.slug,
       status: e.status,
       creditsCost: e.creditsCost,
-      votingOpenAt: e.votingOpenAt.toLocaleDateString("fr-FR", {
+      votingOpenAt: new Date(e.votingOpenAt).toLocaleDateString("fr-FR", {
         day: "numeric",
         month: "short",
         year: "numeric",
       }),
-      votingCloseAt: e.votingCloseAt.toLocaleDateString("fr-FR", {
+      votingCloseAt: new Date(e.votingCloseAt).toLocaleDateString("fr-FR", {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -268,6 +271,9 @@ export const getAdminOrganizerDetail = createServerFn({ method: "POST" })
         year: "numeric",
       }),
     }));
+
+
+
 
     const creditTransactions = organizer.creditTransactions
       .getItems()
@@ -300,7 +306,7 @@ export const getAdminOrganizerDetail = createServerFn({ method: "POST" })
 
     // Total votes across all organizer events
     const totalVotes = await em.count(
-      (await import("#/lib/db/entities/vote.entity")).Vote,
+    Vote,
       { event: { organizer: organizer.id } }
     );
 
