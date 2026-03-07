@@ -226,7 +226,7 @@ export function AdminSidebar() {
                           key={item.href}
                           to={item.href}
                           className={cn(
-                            "flex items-center gap-2.5 px-2.5 py-[9px] rounded-lg text-[13px] font-medium transition-colors group relative",
+                            "flex items-center gap-2.5 px-2.5 py-2.25 rounded-lg text-[13px] font-medium transition-colors group relative",
                             active
                               ? "bg-crownd-blue-dim text-crownd-blue border border-crownd-blue-border"
                               : "text-content-secondary hover:bg-surface-elevated hover:text-content",
@@ -335,7 +335,7 @@ export function AdminSidebar() {
                 {item.badge && (
                   <span
                     className={cn(
-                      "absolute -top-1.5 -right-1.5 px-1 rounded-full text-[8px] font-bold min-w-[16px] h-4 flex items-center justify-center",
+                      "absolute -top-1.5 -right-1.5 px-1 rounded-full text-[8px] font-bold min-w-4 h-4 flex items-center justify-center",
                       getBadgeClasses(item.badge.variant)
                     )}
                   >
