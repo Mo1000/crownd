@@ -170,13 +170,13 @@ function OrganizerDashboard() {
   return (
     <div className='max-w-7xl mx-auto px-6 py-8'>
       {/* Credit balance banner */}
-      <div className='mb-8 p-6 bg-gray-50 dark:bg-[#141414] border border-gray-200 dark:border-[#1E1E1E] rounded-lg'>
+      <div className='mb-8 p-6 bg-surface-alt border border-divider rounded-lg'>
         <div className='flex items-center justify-between'>
           <div>
-            <p className='text-sm text-gray-600 dark:text-[#A8A8A8] mb-1'>
+            <p className='text-sm text-content-secondary mb-1'>
               Solde de crédits
             </p>
-            <p className='text-3xl font-semibold text-gray-900 dark:text-[#FAFAFA]'>
+            <p className='text-3xl font-semibold text-content'>
               {user.creditBalance}
             </p>
           </div>
@@ -185,7 +185,7 @@ function OrganizerDashboard() {
           </Button>
         </div>
         {(user?.creditBalance ?? 0) < 15 && (
-          <div className='mt-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded text-sm text-amber-500'>
+          <div className='mt-4 p-3 bg-crownd-amber-dim border border-crownd-amber/20 rounded text-sm text-crownd-amber'>
             ⚠️ Votre solde est faible. Rechargez pour créer de nouveaux
             événements.
           </div>
@@ -194,10 +194,10 @@ function OrganizerDashboard() {
 
       {/* Welcome section */}
       <div className='mb-6'>
-        <h2 className='text-2xl font-semibold text-gray-900 dark:text-[#FAFAFA] mb-2'>
+        <h2 className='text-2xl font-semibold text-content mb-2'>
           Bienvenue, {user.name}
         </h2>
-        <p className='text-gray-600 dark:text-[#A8A8A8]'>
+        <p className='text-content-secondary'>
           Gérez vos événements de vote et suivez les résultats en temps réel.
         </p>
       </div>

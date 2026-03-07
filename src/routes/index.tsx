@@ -84,15 +84,15 @@ function Home() {
   };
 
   return (
-    <div className='min-h-screen bg-white dark:bg-[#0A0A0A] text-gray-900 dark:text-[#FAFAFA]'>
+    <div className='min-h-screen bg-app text-content'>
       {/* Header */}
-      <header className='border-b border-gray-200 dark:border-[#1E1E1E] sticky top-0 bg-white/95 dark:bg-[#0A0A0A]/95 backdrop-blur-sm z-50'>
+      <header className='border-b border-divider sticky top-0 bg-app/95 backdrop-blur-sm z-50'>
         <div className='max-w-7xl mx-auto px-6 py-4 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
-            <Crown className='w-8 h-8 text-[#1A6BFF]' />
-            <h1 className="text-2xl font-light tracking-tight font-['Cormorant_Garamond'] text-gray-900 dark:text-[#FAFAFA]">
+            <Crown className='w-8 h-8 text-crownd-blue' />
+            <h1 className="text-2xl font-light tracking-tight font-['Cormorant_Garamond'] text-content">
               Crow
-              <em className='not-italic font-semibold text-[#1A6BFF]'>nd</em>
+              <em className='not-italic font-semibold text-crownd-blue'>nd</em>
             </h1>
           </div>
           <nav className='flex items-center gap-4'>
@@ -100,10 +100,10 @@ function Home() {
             {user ? (
               <>
                 <div className='text-right'>
-                  <p className='text-sm font-medium text-gray-900 dark:text-[#FAFAFA]'>
+                  <p className='text-sm font-medium text-content'>
                     {user.name}
                   </p>
-                  <p className='text-xs text-gray-500 dark:text-[#6B6B6B]'>
+                  <p className='text-xs text-content-subtle'>
                     {user.email}
                   </p>
                 </div>
@@ -120,13 +120,13 @@ function Home() {
               <>
                 <Link
                   to='/auth/login'
-                  className='px-4 py-2 text-sm text-gray-700 dark:text-[#FAFAFA] hover:text-[#1A6BFF] transition-colors'
+                  className='px-4 py-2 text-sm text-content hover:text-crownd-blue transition-colors'
                 >
                   Se connecter
                 </Link>
                 <Link
                   to='/auth/register'
-                  className='px-4 py-2 text-sm bg-[#1A6BFF] text-white! rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5'
+                  className='px-4 py-2 text-sm bg-crownd-blue text-white! rounded-sm hover:bg-crownd-blue-light transition-all duration-150 hover:-translate-y-0.5'
                 >
                   Commencer
                 </Link>
@@ -137,21 +137,21 @@ function Home() {
       </header>
 
       {/* Hero Banner */}
-      <section className='bg-gradient-to-br from-[#1A6BFF]/10 via-white dark:via-[#0A0A0A] to-[#A855F7]/5 border-b border-gray-200 dark:border-[#1E1E1E]'>
+      <section className='bg-gradient-to-br from-crownd-blue/10 via-surface to-crownd-purple/5 border-b border-divider'>
         <div className='max-w-7xl mx-auto px-6 py-16 text-center'>
-          <div className='inline-flex items-center gap-2 px-4 py-2 bg-[#1A6BFF]/10 border border-[#1A6BFF]/20 rounded-full text-sm text-[#1A6BFF] mb-6'>
+          <div className='inline-flex items-center gap-2 px-4 py-2 bg-crownd-blue-dim border border-crownd-blue-border rounded-full text-sm text-crownd-blue mb-6'>
             <TrendingUp className='w-4 h-4' />
             <span>Plateforme de vote pour l'Afrique de l'Ouest</span>
           </div>
 
-          <h2 className="text-4xl md:text-5xl font-light tracking-tight font-['Cormorant_Garamond'] mb-4 text-gray-900 dark:text-[#FAFAFA]">
+          <h2 className="text-4xl md:text-5xl font-light tracking-tight font-['Cormorant_Garamond'] mb-4 text-content">
             Couronnez vos{" "}
-            <em className='not-italic font-semibold text-[#1A6BFF]'>
+            <em className='not-italic font-semibold text-crownd-blue'>
               champions
             </em>
           </h2>
 
-          <p className='text-lg text-gray-600 dark:text-[#A8A8A8] max-w-2xl mx-auto mb-8'>
+          <p className='text-lg text-content-secondary max-w-2xl mx-auto mb-8'>
             Découvrez les événements de vote en cours et participez pour
             soutenir vos favoris
           </p>
@@ -159,11 +159,11 @@ function Home() {
           {/* Search Bar */}
           <div className='max-w-xl mx-auto'>
             <div className='relative'>
-              <Search className='absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-[#6B6B6B]' />
+              <Search className='absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-content-subtle' />
               <input
                 type='text'
                 placeholder='Rechercher un événement...'
-                className='w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-[#141414] border border-gray-200 dark:border-[#2E2E2E] rounded-lg text-gray-900 dark:text-[#FAFAFA] placeholder:text-gray-400 dark:placeholder:text-[#6B6B6B] focus:outline-none focus:border-[#1A6BFF] transition-colors'
+                className='w-full pl-12 pr-4 py-3 bg-surface-alt border border-divider rounded-lg text-content placeholder:text-content-subtle focus:outline-none focus:border-crownd-blue transition-colors'
               />
             </div>
           </div>
@@ -174,10 +174,10 @@ function Home() {
       <section className='max-w-7xl mx-auto px-6 py-16'>
         <div className='flex items-center justify-between mb-8'>
           <div>
-            <h3 className="text-2xl font-light tracking-tight font-['Cormorant_Garamond'] mb-2 text-gray-900 dark:text-[#FAFAFA]">
+            <h3 className="text-2xl font-light tracking-tight font-['Cormorant_Garamond'] mb-2 text-content">
               Événements de vote
             </h3>
-            <p className='text-gray-600 dark:text-[#A8A8A8]'>
+            <p className='text-content-secondary'>
               {events.length} événement{events.length > 1 ? "s" : ""} disponible
               {events.length > 1 ? "s" : ""}
             </p>
@@ -185,7 +185,7 @@ function Home() {
 
           <Link
             to='/auth/register'
-            className='px-6 py-2.5 bg-[#1A6BFF] text-white! text-sm font-medium rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5 inline-flex items-center gap-2'
+            className='px-6 py-2.5 bg-crownd-blue text-white! text-sm font-medium rounded-sm hover:bg-crownd-blue-light transition-all duration-150 hover:-translate-y-0.5 inline-flex items-center gap-2'
           >
             <Crown className='w-4 h-4' />
             Créer un événement
@@ -194,16 +194,16 @@ function Home() {
 
         {events.length === 0 ? (
           <div className='text-center py-24'>
-            <Crown className='w-16 h-16 text-gray-200 dark:text-[#2E2E2E] mx-auto mb-4' />
-            <p className='text-gray-500 dark:text-[#6B6B6B] text-lg mb-2'>
+            <Crown className='w-16 h-16 text-divider mx-auto mb-4' />
+            <p className='text-content-subtle text-lg mb-2'>
               Aucun événement disponible pour le moment
             </p>
-            <p className='text-gray-500 dark:text-[#6B6B6B] text-sm mb-6'>
+            <p className='text-content-subtle text-sm mb-6'>
               Soyez le premier à créer un événement de vote !
             </p>
             <Link
               to='/auth/register'
-              className='inline-flex items-center gap-2 px-6 py-3 bg-[#1A6BFF] text-white! font-medium rounded-sm hover:bg-[#4D8FFF] transition-all duration-150 hover:-translate-y-0.5'
+              className='inline-flex items-center gap-2 px-6 py-3 bg-crownd-blue text-white! font-medium rounded-sm hover:bg-crownd-blue-light transition-all duration-150 hover:-translate-y-0.5'
             >
               Créer mon événement
               <ArrowRight className='w-4 h-4' />

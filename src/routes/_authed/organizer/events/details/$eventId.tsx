@@ -136,12 +136,12 @@ function RouteComponent() {
   return (
     <div className='h-full flex flex-col'>
       {/* Topbar */}
-      <div className='flex items-center justify-between px-6 py-3.5 border-b border-(--border-primary) bg-(--bg-primary) flex-shrink-0'>
+      <div className='flex items-center justify-between px-6 py-3.5 border-b border-divider bg-surface shrink-0'>
         <div className='flex flex-col gap-0.5'>
-          <h1 className='text-[15px] font-bold text-(--text-primary)'>
+          <h1 className='text-[15px] font-bold text-content'>
             {mockEvent.name}
           </h1>
-          <p className='text-[11px] text-(--text-secondary)'>
+          <p className='text-[11px] text-content-secondary'>
             Événement {mockEvent.status} · {mockEvent.daysRemaining} jours
             restants
           </p>
@@ -149,7 +149,7 @@ function RouteComponent() {
         <div className='flex items-center gap-2'>
           <button
             type='button'
-            className='px-3.5 py-2 rounded border border-(--border-primary) text-(--text-primary) text-xs font-semibold hover:bg-(--hover-bg) transition-colors'
+            className='px-3.5 py-2 rounded border border-divider text-content text-xs font-semibold hover:bg-surface-alt transition-colors'
           >
             Paramètres
           </button>
@@ -163,7 +163,7 @@ function RouteComponent() {
       </div>
 
       {/* Content */}
-      <div className='flex-1 overflow-y-auto px-6 py-5 bg-(--bg-app)'>
+      <div className='flex-1 overflow-y-auto px-6 py-5 bg-app'>
         {/* Breadcrumb */}
         <EventBreadcrumb eventName={mockEvent.name} status={mockEvent.status} />
 

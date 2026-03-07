@@ -80,19 +80,19 @@ function RouteComponent() {
   };
 
   return (
-    <div className='h-full flex flex-col bg-(--bg-app)'>
+    <div className='h-full flex flex-col bg-app'>
       {/* Header */}
-      <div className='flex-shrink-0 px-6 py-4 border-b border-(--border-primary) bg-(--bg-primary)'>
-        <h1 className='text-lg font-bold text-(--text-primary) mb-1'>
+      <div className='shrink-0 px-6 py-4 border-b border-divider bg-surface'>
+        <h1 className='text-lg font-bold text-content mb-1'>
           Créer un événement
         </h1>
-        <p className='text-xs text-(--text-secondary)'>
+        <p className='text-xs text-content-secondary'>
           Suivez les 5 étapes pour configurer votre événement
         </p>
       </div>
 
       {/* Stepper */}
-      <div className='flex-shrink-0 px-6 py-6 bg-(--bg-primary) border-b border-(--border-primary)'>
+      <div className='shrink-0 px-6 py-6 bg-surface border-b border-divider'>
         <div className='flex items-center justify-between max-w-4xl mx-auto'>
           {steps.map((step, index) => (
             <div key={step.id} className='flex items-center flex-1'>
@@ -104,7 +104,7 @@ function RouteComponent() {
                       ? "bg-crownd-blue text-white"
                       : currentStep === step.id
                         ? "bg-crownd-blue text-white ring-4 ring-crownd-blue-dim"
-                        : "bg-(--bg-tertiary) text-(--text-tertiary)"
+                        : "bg-surface-elevated text-content-subtle"
                   }`}
                 >
                   {currentStep > step.id ? (
@@ -116,8 +116,8 @@ function RouteComponent() {
                 <span
                   className={`mt-2 text-xs font-semibold whitespace-nowrap ${
                     currentStep === step.id
-                      ? "text-(--text-primary)"
-                      : "text-(--text-tertiary)"
+                      ? "text-content"
+                      : "text-content-subtle"
                   }`}
                 >
                   {step.name}
@@ -130,7 +130,7 @@ function RouteComponent() {
                   className={`flex-1 h-0.5 mx-4 transition-all ${
                     currentStep > step.id
                       ? "bg-crownd-blue"
-                      : "bg-(--border-primary)"
+                      : "bg-divider"
                   }`}
                 />
               )}

@@ -92,12 +92,12 @@ function AdminDashboard() {
   return (
     <div className='flex flex-col h-full'>
       {/* Topbar */}
-      <div className='flex-shrink-0 flex items-center justify-between px-4 md:px-7 py-4 border-b border-(--border-primary) bg-(--bg-primary)'>
+      <div className='flex-shrink-0 flex items-center justify-between px-4 md:px-7 py-4 border-b border-divider bg-surface'>
         <div className='flex flex-col gap-0.5'>
-          <h1 className='text-sm md:text-base font-bold text-(--text-primary)'>
+          <h1 className='text-sm md:text-base font-bold text-content'>
             Vue Globale Plateforme
           </h1>
-          <p className='text-[10px] md:text-[11px] text-(--text-tertiary) hidden sm:block'>
+          <p className='text-[10px] md:text-[11px] text-content-subtle hidden sm:block'>
             Crownd · {kpis?.organizers || 0} organisateurs ·{" "}
             {kpis?.activeEvents || 0} événements actifs · Mise à jour il y a 2
             min
@@ -120,7 +120,7 @@ function AdminDashboard() {
       </div>
 
       {/* Content */}
-      <div className='flex-1 overflow-y-auto p-4 md:p-7 bg-(--bg-app) pb-20 md:pb-7'>
+      <div className='flex-1 overflow-y-auto p-4 md:p-7 bg-app pb-20 md:pb-7'>
         {/* Alert - Only show if there are low credit organizers */}
         {lowCreditOrganizers > 0 && (
           <div className='flex items-center gap-3 p-3 mb-4 rounded-lg border border-crownd-amber/25 bg-crownd-amber-dim'>
@@ -146,9 +146,9 @@ function AdminDashboard() {
         {/* KPIs */}
         <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6'>
           {/* Organisateurs */}
-          <div className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-[18px] shadow-sm'>
+          <div className='rounded-[10px] border border-divider bg-surface p-[18px] shadow-sm'>
             <div className='flex items-start justify-between mb-2.5'>
-              <span className='text-[11px] font-medium text-(--text-secondary)'>
+              <span className='text-[11px] font-medium text-content-secondary'>
                 Organisateurs
               </span>
               <div className='w-7 h-7 rounded-[7px] bg-crownd-blue-dim flex items-center justify-center'>
@@ -158,15 +158,15 @@ function AdminDashboard() {
             <div className='text-[26px] font-extrabold leading-none mb-1 text-crownd-blue'>
               {kpis?.organizers || 0}
             </div>
-            <div className='text-[11px] font-semibold text-(--text-secondary)'>
+            <div className='text-[11px] font-semibold text-content-secondary'>
               Total inscrits
             </div>
           </div>
 
           {/* Événements actifs */}
-          <div className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-[18px] shadow-sm'>
+          <div className='rounded-[10px] border border-divider bg-surface p-[18px] shadow-sm'>
             <div className='flex items-start justify-between mb-2.5'>
-              <span className='text-[11px] font-medium text-(--text-secondary)'>
+              <span className='text-[11px] font-medium text-content-secondary'>
                 Événements actifs
               </span>
               <div className='w-7 h-7 rounded-[7px] bg-crownd-green-dim flex items-center justify-center'>
@@ -182,27 +182,27 @@ function AdminDashboard() {
           </div>
 
           {/* Votes totaux */}
-          <div className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-[18px] shadow-sm'>
+          <div className='rounded-[10px] border border-divider bg-surface p-[18px] shadow-sm'>
             <div className='flex items-start justify-between mb-2.5'>
-              <span className='text-[11px] font-medium text-(--text-secondary)'>
+              <span className='text-[11px] font-medium text-content-secondary'>
                 Votes totaux
               </span>
               <div className='w-7 h-7 rounded-[7px] bg-crownd-blue-dim flex items-center justify-center'>
                 <Vote className='w-[13px] h-[13px] text-crownd-blue' />
               </div>
             </div>
-            <div className='text-[26px] font-extrabold leading-none mb-1 text-(--text-primary)'>
+            <div className='text-[26px] font-extrabold leading-none mb-1 text-content'>
               {formatNumber(kpis?.totalVotes || 0)}
             </div>
-            <div className='text-[11px] font-semibold text-(--text-secondary)'>
+            <div className='text-[11px] font-semibold text-content-secondary'>
               Tous événements
             </div>
           </div>
 
           {/* Revenus Crownd */}
-          <div className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-[18px] shadow-sm'>
+          <div className='rounded-[10px] border border-divider bg-surface p-[18px] shadow-sm'>
             <div className='flex items-start justify-between mb-2.5'>
-              <span className='text-[11px] font-medium text-(--text-secondary)'>
+              <span className='text-[11px] font-medium text-content-secondary'>
                 Revenus Crownd
               </span>
               <div className='w-7 h-7 rounded-[7px] bg-crownd-green-dim flex items-center justify-center'>
@@ -212,15 +212,15 @@ function AdminDashboard() {
             <div className='text-[26px] font-extrabold leading-none mb-1 text-crownd-green'>
               {formatNumber(revenue?.total || 0)}
             </div>
-            <div className='text-[11px] font-semibold text-(--text-secondary)'>
+            <div className='text-[11px] font-semibold text-content-secondary'>
               FCFA total
             </div>
           </div>
 
           {/* Crédits vendus */}
-          <div className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-[18px] shadow-sm'>
+          <div className='rounded-[10px] border border-divider bg-surface p-[18px] shadow-sm'>
             <div className='flex items-start justify-between mb-2.5'>
-              <span className='text-[11px] font-medium text-(--text-secondary)'>
+              <span className='text-[11px] font-medium text-content-secondary'>
                 Crédits vendus
               </span>
               <div className='w-7 h-7 rounded-[7px] bg-crownd-purple-dim flex items-center justify-center'>
@@ -230,7 +230,7 @@ function AdminDashboard() {
             <div className='text-[26px] font-extrabold leading-none mb-1 text-crownd-purple'>
               {formatNumber(kpis?.creditsSold || 0)}
             </div>
-            <div className='text-[11px] font-semibold text-(--text-secondary)'>
+            <div className='text-[11px] font-semibold text-content-secondary'>
               Crédits actifs
             </div>
           </div>
@@ -238,9 +238,9 @@ function AdminDashboard() {
 
         {/* Revenue Panel */}
         <div className='grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4'>
-          <div className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) overflow-hidden shadow-sm'>
-            <div className='flex items-center justify-between px-5 py-4 border-b border-(--border-primary)'>
-              <span className='text-[13px] font-bold text-(--text-primary)'>
+          <div className='rounded-[10px] border border-divider bg-surface overflow-hidden shadow-sm'>
+            <div className='flex items-center justify-between px-5 py-4 border-b border-divider'>
+              <span className='text-[13px] font-bold text-content'>
                 Revenus Crownd
               </span>
               <button
@@ -251,20 +251,20 @@ function AdminDashboard() {
               </button>
             </div>
             <div className='p-5'>
-              <div className='pb-4 mb-4 border-b border-(--border-primary)'>
-                <div className='text-[10px] tracking-[2px] uppercase font-semibold text-(--text-secondary) mb-1'>
+              <div className='pb-4 mb-4 border-b border-divider'>
+                <div className='text-[10px] tracking-[2px] uppercase font-semibold text-content-secondary mb-1'>
                   Total ce mois
                 </div>
                 <div className='text-[34px] font-extrabold leading-none text-crownd-green'>
                   {formatNumber(revenue?.total || 0)}
                 </div>
-                <div className='text-[11px] text-(--text-tertiary) mt-1'>
+                <div className='text-[11px] text-content-subtle mt-1'>
                   FCFA · Smarttco
                 </div>
               </div>
               <div className='space-y-2.5 text-xs'>
                 <div className='flex items-center justify-between'>
-                  <span className='text-(--text-secondary)'>
+                  <span className='text-content-secondary'>
                     Ventes crédits
                   </span>
                   <span className='font-bold text-crownd-purple'>
@@ -272,7 +272,7 @@ function AdminDashboard() {
                   </span>
                 </div>
                 <div className='flex items-center justify-between'>
-                  <span className='text-(--text-secondary)'>
+                  <span className='text-content-secondary'>
                     Commissions votes
                   </span>
                   <span className='font-bold text-crownd-green'>
@@ -280,15 +280,15 @@ function AdminDashboard() {
                   </span>
                 </div>
                 <div className='flex items-center justify-between'>
-                  <span className='text-(--text-secondary)'>
+                  <span className='text-content-secondary'>
                     Taux commission
                   </span>
-                  <span className='font-bold text-(--text-primary)'>
+                  <span className='font-bold text-content'>
                     {revenue?.commissionRate || "0%"}
                   </span>
                 </div>
                 <div className='flex items-center justify-between'>
-                  <span className='text-(--text-secondary)'>Votes payants</span>
+                  <span className='text-content-secondary'>Votes payants</span>
                   <span className='font-bold text-crownd-blue'>
                     {formatNumber(revenue?.paidVotes || 0)}
                   </span>
@@ -298,26 +298,26 @@ function AdminDashboard() {
           </div>
 
           {/* Placeholder panels */}
-          <div className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-5 shadow-sm flex items-center justify-center'>
-            <p className='text-sm text-(--text-tertiary)'>
+          <div className='rounded-[10px] border border-divider bg-surface p-5 shadow-sm flex items-center justify-center'>
+            <p className='text-sm text-content-subtle'>
               Répartition Revenus (à implémenter)
             </p>
           </div>
-          <div className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-5 shadow-sm flex items-center justify-center'>
-            <p className='text-sm text-(--text-tertiary)'>
+          <div className='rounded-[10px] border border-divider bg-surface p-5 shadow-sm flex items-center justify-center'>
+            <p className='text-sm text-content-subtle'>
               Stats Plateforme (à implémenter)
             </p>
           </div>
         </div>
 
         {/* Organisateurs Table */}
-        <div className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) overflow-hidden shadow-sm'>
-          <div className='flex items-center justify-between px-4 md:px-5 py-4 border-b border-(--border-primary)'>
+        <div className='rounded-[10px] border border-divider bg-surface overflow-hidden shadow-sm'>
+          <div className='flex items-center justify-between px-4 md:px-5 py-4 border-b border-divider'>
             <div className='flex items-center gap-2'>
-              <span className='text-xs md:text-[13px] font-bold text-(--text-primary)'>
+              <span className='text-xs md:text-[13px] font-bold text-content'>
                 Organisateurs
               </span>
-              <span className='text-[10px] text-(--text-tertiary)'>
+              <span className='text-[10px] text-content-subtle'>
                 ({totalOrganizers} au total)
               </span>
             </div>
@@ -334,20 +334,20 @@ function AdminDashboard() {
           <div className='hidden md:block'>
             <Table>
               <TableHeader>
-                <TableRow className='bg-(--bg-tertiary) hover:bg-(--bg-tertiary)'>
-                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary) w-[35%]'>
+                <TableRow className='bg-surface-elevated hover:bg-surface-elevated'>
+                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-content-subtle w-[35%]'>
                     Organisateur
                   </TableHead>
-                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)'>
+                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-content-subtle'>
                     Statut
                   </TableHead>
-                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)'>
+                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-content-subtle'>
                     Crédits
                   </TableHead>
-                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)'>
+                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-content-subtle'>
                     Événements
                   </TableHead>
-                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary)'>
+                  <TableHead className='text-[10px] font-semibold tracking-[2px] uppercase text-content-subtle'>
                     Actions
                   </TableHead>
                 </TableRow>
@@ -356,10 +356,10 @@ function AdminDashboard() {
                 {paginatedOrganizers.map((org: OrganizerData) => (
                   <TableRow key={org.id} className='cursor-pointer'>
                     <TableCell>
-                      <div className='text-[13px] font-medium text-(--text-primary)'>
+                      <div className='text-[13px] font-medium text-content'>
                         {org.name}
                       </div>
-                      <div className='text-[11px] text-(--text-tertiary) mt-0.5'>
+                      <div className='text-[11px] text-content-subtle mt-0.5'>
                         Inscrit {org.registeredDate}
                       </div>
                     </TableCell>
@@ -389,12 +389,12 @@ function AdminDashboard() {
                           ? "text-crownd-green"
                           : org.credits > 0
                             ? "text-crownd-amber"
-                            : "text-(--text-tertiary)"
+                            : "text-content-subtle"
                       }`}
                     >
                       {org.credits}
                     </TableCell>
-                    <TableCell className='text-[13px] font-bold text-(--text-primary)'>
+                    <TableCell className='text-[13px] font-bold text-content'>
                       {org.events}
                     </TableCell>
                     <TableCell>
@@ -433,15 +433,15 @@ function AdminDashboard() {
             {paginatedOrganizers.map((org: OrganizerData) => (
               <div
                 key={org.id}
-                className='px-4 py-3 border-b border-(--border-primary) last:border-0 hover:bg-(--bg-tertiary) transition-colors cursor-pointer'
+                className='px-4 py-3 border-b border-divider last:border-0 hover:bg-surface-elevated transition-colors cursor-pointer'
               >
                 <div className='space-y-3'>
                   <div className='flex items-start justify-between'>
                     <div className='flex-1'>
-                      <div className='text-[13px] font-medium text-(--text-primary)'>
+                      <div className='text-[13px] font-medium text-content'>
                         {org.name}
                       </div>
-                      <div className='text-[11px] text-(--text-tertiary) mt-0.5'>
+                      <div className='text-[11px] text-content-subtle mt-0.5'>
                         Inscrit {org.registeredDate}
                       </div>
                     </div>
@@ -468,24 +468,24 @@ function AdminDashboard() {
                   </div>
                   <div className='flex items-center gap-4 text-xs'>
                     <div>
-                      <span className='text-(--text-tertiary)'>Crédits: </span>
+                      <span className='text-content-subtle'>Crédits: </span>
                       <span
                         className={`font-bold ${
                           org.credits > 20
                             ? "text-crownd-green"
                             : org.credits > 0
                               ? "text-crownd-amber"
-                              : "text-(--text-tertiary)"
+                              : "text-content-subtle"
                         }`}
                       >
                         {org.credits}
                       </span>
                     </div>
                     <div>
-                      <span className='text-(--text-tertiary)'>
+                      <span className='text-content-subtle'>
                         Événements:{" "}
                       </span>
-                      <span className='font-bold text-(--text-primary)'>
+                      <span className='font-bold text-content'>
                         {org.events}
                       </span>
                     </div>
@@ -520,8 +520,8 @@ function AdminDashboard() {
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className='flex items-center justify-between px-4 md:px-5 py-3 border-t border-(--border-primary) bg-(--bg-secondary)'>
-              <div className='text-[11px] text-(--text-secondary)'>
+            <div className='flex items-center justify-between px-4 md:px-5 py-3 border-t border-divider bg-surface-alt'>
+              <div className='text-[11px] text-content-secondary'>
                 Page {currentPage} sur {totalPages}
               </div>
               <div className='flex items-center gap-2'>
@@ -529,7 +529,7 @@ function AdminDashboard() {
                   type='button'
                   onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                   disabled={currentPage === 1}
-                  className='px-3 py-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 text-[11px] font-medium'
+                  className='px-3 py-1.5 rounded border border-divider text-content-secondary hover:bg-surface-elevated disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 text-[11px] font-medium'
                 >
                   <ChevronLeft className='w-3.5 h-3.5' />
                   Précédent
@@ -540,7 +540,7 @@ function AdminDashboard() {
                     setCurrentPage(Math.min(totalPages, currentPage + 1))
                   }
                   disabled={currentPage === totalPages}
-                  className='px-3 py-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 text-[11px] font-medium'
+                  className='px-3 py-1.5 rounded border border-divider text-content-secondary hover:bg-surface-elevated disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 text-[11px] font-medium'
                 >
                   Suivant
                   <ChevronRight className='w-3.5 h-3.5' />

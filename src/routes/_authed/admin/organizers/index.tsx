@@ -123,10 +123,10 @@ function OrganizersPage() {
       header: "Organisateur",
       accessor: (org: OrganizerData) => (
         <div>
-          <div className='text-[13px] font-bold text-(--text-primary)'>
+          <div className='text-[13px] font-bold text-content'>
             {org.name}
           </div>
-          <div className='text-[11px] text-(--text-tertiary) mt-0.5'>
+          <div className='text-[11px] text-content-subtle mt-0.5'>
             {org.email}
           </div>
         </div>
@@ -159,7 +159,7 @@ function OrganizersPage() {
     {
       header: "Événements",
       accessor: (org: OrganizerData) => (
-        <div className='text-[13px] font-bold text-(--text-primary)'>
+        <div className='text-[13px] font-bold text-content'>
           {org.events}
         </div>
       ),
@@ -167,7 +167,7 @@ function OrganizersPage() {
     {
       header: "Inscrit le",
       accessor: (org: OrganizerData) => (
-        <div className='text-[11px] font-medium text-(--text-primary)'>
+        <div className='text-[11px] font-medium text-content'>
           {org.registeredDate}
         </div>
       ),
@@ -190,12 +190,12 @@ function OrganizersPage() {
   return (
     <div className='flex flex-col h-full'>
       {/* Topbar */}
-      <div className='flex-shrink-0 flex items-center justify-between px-4 md:px-7 py-4 border-b border-(--border-primary) bg-(--bg-primary)'>
+      <div className='flex-shrink-0 flex items-center justify-between px-4 md:px-7 py-4 border-b border-divider bg-surface'>
         <div className='flex flex-col gap-0.5'>
-          <h1 className='text-sm md:text-base font-bold text-(--text-primary)'>
+          <h1 className='text-sm md:text-base font-bold text-content'>
             Organisateurs
           </h1>
-          <p className='text-[10px] md:text-[11px] text-(--text-tertiary) hidden sm:block'>
+          <p className='text-[10px] md:text-[11px] text-content-subtle hidden sm:block'>
             Gérez tous les organisateurs inscrits sur la plateforme
           </p>
         </div>
@@ -210,21 +210,21 @@ function OrganizersPage() {
       </div>
 
       {/* Content */}
-      <div className='flex-1 overflow-y-auto p-4 md:p-7 bg-(--bg-app) pb-20 md:pb-7'>
+      <div className='flex-1 overflow-y-auto p-4 md:p-7 bg-app pb-20 md:pb-7'>
         {/* Stats Cards */}
         <div className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-6'>
           {/* Total */}
           <button
             type='button'
             onClick={() => handleStatusFilter(OrganizerStatusEnum.ALL)}
-            className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
+            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
               status === "all"
                 ? "border-crownd-purple shadow-lg"
-                : "border-(--border-primary) shadow-sm hover:border-crownd-purple/30"
+                : "border-divider shadow-sm hover:border-crownd-purple/30"
             }`}
           >
             <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-(--text-secondary)'>
+              <span className='text-[11px] font-medium text-content-secondary'>
                 Total
               </span>
               <Users className='w-4 h-4 text-crownd-purple' />
@@ -238,14 +238,14 @@ function OrganizersPage() {
           <button
             type='button'
             onClick={() => handleStatusFilter(OrganizerStatusEnum.ACTIVE)}
-            className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
+            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
               status === "active"
                 ? "border-crownd-green shadow-lg"
-                : "border-(--border-primary) shadow-sm hover:border-crownd-green/30"
+                : "border-divider shadow-sm hover:border-crownd-green/30"
             }`}
           >
             <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-(--text-secondary)'>
+              <span className='text-[11px] font-medium text-content-secondary'>
                 Actifs
               </span>
               <UserCheck className='w-4 h-4 text-crownd-green' />
@@ -259,14 +259,14 @@ function OrganizersPage() {
           <button
             type='button'
             onClick={() => handleStatusFilter(OrganizerStatusEnum.NEW)}
-            className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
+            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
               status === "new"
                 ? "border-crownd-amber shadow-lg"
-                : "border-(--border-primary) shadow-sm hover:border-crownd-amber/30"
+                : "border-divider shadow-sm hover:border-crownd-amber/30"
             }`}
           >
             <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-(--text-secondary)'>
+              <span className='text-[11px] font-medium text-content-secondary'>
                 Nouveaux
               </span>
               <UserPlus className='w-4 h-4 text-crownd-amber' />
@@ -280,14 +280,14 @@ function OrganizersPage() {
           <button
             type='button'
             onClick={() => handleStatusFilter(OrganizerStatusEnum.SUSPENDED)}
-            className={`rounded-[10px] border bg-(--bg-primary) p-4 text-left transition-all ${
+            className={`rounded-[10px] border bg-surface p-4 text-left transition-all ${
               status === "suspended"
                 ? "border-crownd-red shadow-lg"
-                : "border-(--border-primary) shadow-sm hover:border-crownd-red/30"
+                : "border-divider shadow-sm hover:border-crownd-red/30"
             }`}
           >
             <div className='flex items-start justify-between mb-2'>
-              <span className='text-[11px] font-medium text-(--text-secondary)'>
+              <span className='text-[11px] font-medium text-content-secondary'>
                 Suspendus
               </span>
               <UserX className='w-4 h-4 text-crownd-red' />
@@ -302,13 +302,13 @@ function OrganizersPage() {
         <div className='flex flex-col md:flex-row gap-3 mb-4'>
           {/* Search Bar */}
           <div className='relative flex-1'>
-            <Search className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-(--text-tertiary)' />
+            <Search className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-subtle' />
             <input
               type='text'
               placeholder='Rechercher un organisateur par nom ou email...'
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className='w-full pl-10 pr-4 py-2.5 rounded-lg border border-(--border-primary) bg-(--bg-primary) text-sm text-(--text-primary) placeholder:text-(--text-tertiary) focus:border-crownd-blue focus:outline-none focus:ring-1 focus:ring-crownd-blue'
+              className='w-full pl-10 pr-4 py-2.5 rounded-lg border border-divider bg-surface text-sm text-content placeholder:text-content-subtle focus:border-crownd-blue focus:outline-none focus:ring-1 focus:ring-crownd-blue'
             />
           </div>
 
@@ -319,7 +319,7 @@ function OrganizersPage() {
               value={status}
               options={statusFilterOptions}
               onChange={handleStatusFilter as (value: string) => void}
-              icon={<Filter className='w-3.5 h-3.5 text-(--text-tertiary)' />}
+              icon={<Filter className='w-3.5 h-3.5 text-content-subtle' />}
             />
           </AdminFilters>
         </div>
@@ -327,7 +327,7 @@ function OrganizersPage() {
         {/* Loading State */}
         {isLoading && (
           <div className='flex items-center justify-center py-12'>
-            <div className='text-sm text-(--text-secondary)'>
+            <div className='text-sm text-content-secondary'>
               Chargement des organisateurs...
             </div>
           </div>
@@ -336,7 +336,7 @@ function OrganizersPage() {
         {/* Error State */}
         {error && (
           <div className='flex items-center justify-center py-12'>
-            <div className='text-sm text-[var(--crownd-red)]'>
+            <div className='text-sm text-crownd-red'>
               Erreur lors du chargement des organisateurs
             </div>
           </div>
@@ -361,14 +361,14 @@ function OrganizersPage() {
               filteredData.map((org) => (
                 <div
                   key={org.id}
-                  className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer p-4 space-y-3'
+                  className='rounded-[10px] border border-divider bg-surface overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer p-4 space-y-3'
                 >
                   <div className='flex items-start justify-between'>
                     <div className='flex-1 min-w-0'>
-                      <h3 className='text-[13px] font-bold text-(--text-primary) mb-0.5 truncate'>
+                      <h3 className='text-[13px] font-bold text-content mb-0.5 truncate'>
                         {org.name}
                       </h3>
-                      <p className='text-[11px] text-(--text-tertiary)'>
+                      <p className='text-[11px] text-content-subtle'>
                         {org.email}
                       </p>
                     </div>
@@ -386,22 +386,22 @@ function OrganizersPage() {
 
                   <div className='grid grid-cols-3 gap-3 text-xs'>
                     <div>
-                      <span className='text-(--text-tertiary)'>Crédits: </span>
+                      <span className='text-content-subtle'>Crédits: </span>
                       <span className='font-bold text-crownd-blue'>
                         {org.credits}
                       </span>
                     </div>
                     <div>
-                      <span className='text-(--text-tertiary)'>
+                      <span className='text-content-subtle'>
                         Événements:{" "}
                       </span>
-                      <span className='font-bold text-(--text-primary)'>
+                      <span className='font-bold text-content'>
                         {org.events}
                       </span>
                     </div>
                     <div>
-                      <span className='text-(--text-tertiary)'>Inscrit: </span>
-                      <span className='font-bold text-(--text-primary)'>
+                      <span className='text-content-subtle'>Inscrit: </span>
+                      <span className='font-bold text-content'>
                         {org.registeredDate}
                       </span>
                     </div>
@@ -409,8 +409,8 @@ function OrganizersPage() {
                 </div>
               ))
             ) : (
-              <div className='flex items-center justify-center py-12 rounded-[10px] border border-(--border-primary) bg-(--bg-primary)'>
-                <p className='text-sm text-(--text-tertiary)'>
+              <div className='flex items-center justify-center py-12 rounded-[10px] border border-divider bg-surface'>
+                <p className='text-sm text-content-subtle'>
                   Aucun organisateur trouvé
                 </p>
               </div>

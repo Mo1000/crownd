@@ -39,14 +39,14 @@ export function AdminTable<T>({
   return (
     <>
       {/* Desktop Table */}
-      <div className='hidden md:block rounded-[10px] border border-(--border-primary) bg-(--bg-primary) overflow-hidden shadow-sm'>
+      <div className='hidden md:block rounded-[10px] border border-divider bg-surface overflow-hidden shadow-sm'>
         <Table>
           <TableHeader>
-            <TableRow className='bg-(--bg-tertiary) hover:bg-(--bg-tertiary)'>
+            <TableRow className='bg-surface-elevated hover:bg-surface-elevated'>
               {columns.map((column, index) => (
                 <TableHead
                   key={index}
-                  className={`text-[10px] font-semibold tracking-[2px] uppercase text-(--text-tertiary) ${column.headerClassName || ""}`}
+                  className={`text-[10px] font-semibold tracking-[2px] uppercase text-content-subtle ${column.headerClassName || ""}`}
                 >
                   {column.header}
                 </TableHead>
@@ -58,7 +58,7 @@ export function AdminTable<T>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className='h-24 text-center text-(--text-tertiary) text-sm'
+                  className='h-24 text-center text-content-subtle text-sm'
                 >
                   {emptyMessage}
                 </TableCell>
@@ -84,8 +84,8 @@ export function AdminTable<T>({
 
         {/* Pagination */}
         {pagination && pagination.totalPages > 1 && (
-          <div className='flex items-center justify-between px-5 py-3 border-t border-(--border-primary) bg-(--bg-secondary)'>
-            <div className='text-[11px] text-(--text-secondary)'>
+          <div className='flex items-center justify-between px-5 py-3 border-t border-divider bg-surface-alt'>
+            <div className='text-[11px] text-content-secondary'>
               Page {pagination.page} sur {pagination.totalPages} ·{" "}
               {pagination.totalCount} résultat
               {pagination.totalCount > 1 ? "s" : ""}
@@ -95,7 +95,7 @@ export function AdminTable<T>({
                 type='button'
                 onClick={() => onPageChange?.(Math.max(1, pagination.page - 1))}
                 disabled={pagination.page === 1}
-                className='px-3 py-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 text-[11px] font-medium'
+                className='px-3 py-1.5 rounded border border-divider text-content-secondary hover:bg-surface-elevated disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 text-[11px] font-medium'
               >
                 <ChevronLeft className='w-3.5 h-3.5' />
                 Précédent
@@ -108,7 +108,7 @@ export function AdminTable<T>({
                   )
                 }
                 disabled={pagination.page === pagination.totalPages}
-                className='px-3 py-1.5 rounded border border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-tertiary) disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 text-[11px] font-medium'
+                className='px-3 py-1.5 rounded border border-divider text-content-secondary hover:bg-surface-elevated disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 text-[11px] font-medium'
               >
                 Suivant
                 <ChevronRight className='w-3.5 h-3.5' />
@@ -137,11 +137,11 @@ export function StatusBadge({ status, label }: StatusBadgeProps) {
       case "suspended":
         return "bg-crownd-red-dim text-crownd-red";
       case "draft":
-        return "bg-(--bg-tertiary) text-(--text-tertiary)";
+        return "bg-surface-elevated text-content-subtle";
       case "closed":
-        return "bg-(--bg-tertiary) text-(--text-secondary)";
+        return "bg-surface-elevated text-content-secondary";
       default:
-        return "bg-(--bg-tertiary) text-(--text-secondary)";
+        return "bg-surface-elevated text-content-secondary";
     }
   };
 
@@ -154,11 +154,11 @@ export function StatusBadge({ status, label }: StatusBadgeProps) {
       case "suspended":
         return "bg-crownd-red";
       case "draft":
-        return "bg-(--text-tertiary)";
+        return "bg-content-subtle";
       case "closed":
-        return "bg-(--text-secondary)";
+        return "bg-content-secondary";
       default:
-        return "bg-(--text-secondary)";
+        return "bg-content-secondary";
     }
   };
 

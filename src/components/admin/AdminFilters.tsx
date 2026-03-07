@@ -49,21 +49,21 @@ export function AdminFilter({
       <button
         type='button'
         onClick={() => setIsOpen(!isOpen)}
-        className='flex items-center gap-2 px-3 py-2 rounded-lg border border-(--border-primary) bg-(--bg-primary) text-sm text-(--text-primary) hover:bg-(--bg-secondary) transition-colors'
+        className='flex items-center gap-2 px-3 py-2 rounded-lg border border-divider bg-surface text-sm text-content hover:bg-surface-alt transition-colors'
       >
         {icon}
         <span className='text-[11px] font-medium'>
           {label}: {selectedOption?.label || "Tous"}
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-(--text-tertiary) transition-transform ${
+          className={`w-3.5 h-3.5 text-content-subtle transition-transform ${
             isOpen ? "rotate-180" : ""
           }`}
         />
       </button>
 
       {isOpen && (
-        <div className='absolute top-full left-0 mt-1 w-48 rounded-lg border border-(--border-primary) bg-(--bg-primary) shadow-lg z-50 overflow-hidden'>
+        <div className='absolute top-full left-0 mt-1 w-48 rounded-lg border border-divider bg-surface shadow-lg z-50 overflow-hidden'>
           <div className='py-1'>
             {options.map((option) => (
               <button
@@ -73,8 +73,8 @@ export function AdminFilter({
                   onChange(option.value);
                   setIsOpen(false);
                 }}
-                className={`w-full flex items-center justify-between px-3 py-2 text-left hover:bg-(--bg-secondary) transition-colors ${
-                  value === option.value ? "bg-(--bg-secondary)" : ""
+                className={`w-full flex items-center justify-between px-3 py-2 text-left hover:bg-surface-alt transition-colors ${
+                  value === option.value ? "bg-surface-alt" : ""
                 }`}
               >
                 <div className='flex items-center gap-2'>
@@ -82,8 +82,8 @@ export function AdminFilter({
                   <span
                     className={`text-[11px] font-medium ${
                       value === option.value
-                        ? "text-(--text-primary)"
-                        : "text-(--text-secondary)"
+                        ? "text-content"
+                        : "text-content-secondary"
                     }`}
                   >
                     {option.label}
@@ -92,7 +92,7 @@ export function AdminFilter({
                 {option.count !== undefined && (
                   <span
                     className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                      option.color || "bg-(--bg-tertiary) text-(--text-tertiary)"
+                      option.color || "bg-surface-elevated text-content-subtle"
                     }`}
                   >
                     {option.count}
