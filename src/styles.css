@@ -7,7 +7,8 @@
 @variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   CROWND — VARIABLES GLOBALES
+   CROWND — CSS VARIABLES (Light/Dark mode switching)
+   These are the base CSS variables that change with theme
    ============================================================ */
 
 :root {
@@ -40,7 +41,7 @@
   --crownd-purple-dim:  rgba(168, 85, 247, 0.10);
 
   /* ============================================================
-     LIGHT MODE — Variables thème
+     LIGHT MODE — Theme variables
      ============================================================ */
 
   /* Backgrounds */
@@ -51,67 +52,54 @@
   --bg-elevated:  #FFFFFF;
   --bg-overlay:   rgba(0, 0, 0, 0.50);
 
-  /* Textes */
+  /* Text */
   --text-primary:   #0A0A0A;
   --text-secondary: #555555;
   --text-tertiary:  #999999;
   --text-muted:     #6B6B6B;
   --text-inverse:   #FAFAFA;
 
-  /* Bordures */
+  /* Borders */
   --border-primary:   rgba(0, 0, 0, 0.07);
   --border-secondary: rgba(0, 0, 0, 0.04);
   --border-focus:     var(--crownd-blue);
 
-  /* États interactifs */
+  /* Interactive states */
   --hover-bg:      rgba(0, 0, 0, 0.04);
   --active-bg:     rgba(26, 107, 255, 0.08);
   --selected-bg:   #1A6BFF;
   --selected-text: #FFFFFF;
 
-  /* Ombres */
+  /* Shadows */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
   --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.08);
 
-  /* ============================================================
-     SHADCN — Overrides light mode
-     ============================================================ */
-
+  /* Shadcn compatibility */
   --background:            #FFFFFF;
   --foreground:            #0A0A0A;
-
   --card:                  #FFFFFF;
   --card-foreground:       #0A0A0A;
-
   --popover:               #FFFFFF;
   --popover-foreground:    #0A0A0A;
-
   --primary:               #1A6BFF;
   --primary-foreground:    #FFFFFF;
-
   --secondary:             #F2F2F0;
   --secondary-foreground:  #0A0A0A;
-
   --muted:                 #F2F2F0;
   --muted-foreground:      #6B6B6B;
-
   --accent:                #F7F7F5;
   --accent-foreground:     #0A0A0A;
-
   --destructive:           #EF4444;
   --destructive-foreground: #FFFFFF;
-
   --border:  rgba(0, 0, 0, 0.07);
   --input:   rgba(0, 0, 0, 0.10);
   --ring:    #1A6BFF;
-
   --chart-1: #1A6BFF;
   --chart-2: #22C55E;
   --chart-3: #F59E0B;
   --chart-4: #EF4444;
   --chart-5: #A855F7;
-
   --radius: 0.5rem;
 
   /* Sidebar (shadcn) */
@@ -126,7 +114,7 @@
 }
 
 /* ============================================================
-   DARK MODE — Variables thème
+   DARK MODE — Theme variables
    ============================================================ */
 
 .dark {
@@ -138,59 +126,49 @@
   --bg-elevated:  #141414;
   --bg-overlay:   rgba(0, 0, 0, 0.70);
 
-  /* Textes */
+  /* Text */
   --text-primary:   #FAFAFA;
   --text-secondary: #A8A8A8;
   --text-tertiary:  #6B6B6B;
   --text-muted:     #555555;
   --text-inverse:   #0A0A0A;
 
-  /* Bordures */
+  /* Borders */
   --border-primary:   #1E1E1E;
   --border-secondary: #2E2E2E;
   --border-focus:     var(--crownd-blue);
 
-  /* États interactifs */
+  /* Interactive states */
   --hover-bg:      #1E1E1E;
   --active-bg:     rgba(26, 107, 255, 0.12);
   --selected-bg:   #1A6BFF;
   --selected-text: #FFFFFF;
 
-  /* Ombres (plus prononcées en dark) */
+  /* Shadows */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.40);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.50);
   --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.60);
 
-  /* ── Shadcn overrides dark mode ── */
-
+  /* Shadcn compatibility */
   --background:            #0A0A0A;
   --foreground:            #FAFAFA;
-
   --card:                  #141414;
   --card-foreground:       #FAFAFA;
-
   --popover:               #141414;
   --popover-foreground:    #FAFAFA;
-
   --primary:               #1A6BFF;
   --primary-foreground:    #FFFFFF;
-
   --secondary:             #1E1E1E;
   --secondary-foreground:  #FAFAFA;
-
   --muted:                 #1E1E1E;
   --muted-foreground:      #6B6B6B;
-
   --accent:                #1E1E1E;
   --accent-foreground:     #FAFAFA;
-
   --destructive:           #EF4444;
   --destructive-foreground: #FFFFFF;
-
   --border:  #1E1E1E;
   --input:   #2E2E2E;
   --ring:    #1A6BFF;
-
   --chart-1: #1A6BFF;
   --chart-2: #22C55E;
   --chart-3: #F59E0B;
@@ -209,85 +187,130 @@
 }
 
 /* ============================================================
-   THEME INLINE — Tailwind v4 mapping
+   TAILWIND v4 THEME — Utility class generation
+   @theme creates utility classes like bg-*, text-*, border-*
    ============================================================ */
 
 @theme inline {
-  /* Fonts */
+  /* ═══════════════════════════════════════════════════════════
+     FONTS
+     Usage: font-display, font-sans
+     ═══════════════════════════════════════════════════════════ */
   --font-display: 'Cormorant Garamond', Georgia, serif;
-  --font-sans:    'Syne', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Syne', ui-sans-serif, system-ui, sans-serif;
 
-  /* Couleurs Crownd exposées en tant que tokens Tailwind */
-  --color-crownd-black:        var(--crownd-black);
-  --color-crownd-charcoal:     var(--crownd-charcoal);
-  --color-crownd-grey-dark:    var(--crownd-grey-dark);
-  --color-crownd-grey-mid:     var(--crownd-grey-mid);
-  --color-crownd-grey-muted:   var(--crownd-grey-muted);
-  --color-crownd-grey-light:   var(--crownd-grey-light);
-  --color-crownd-white:        var(--crownd-white);
-  --color-crownd-blue:         var(--crownd-blue);
-  --color-crownd-blue-light:   var(--crownd-blue-light);
-  --color-crownd-blue-dark:    var(--crownd-blue-dark);
-  --color-crownd-green:        var(--crownd-green);
-  --color-crownd-amber:        var(--crownd-amber);
-  --color-crownd-red:          var(--crownd-red);
-  --color-crownd-purple:       var(--crownd-purple);
+  /* ═══════════════════════════════════════════════════════════
+     CROWND BRAND COLORS (Static - don't change with theme)
+     Usage: bg-crownd-blue, text-crownd-green, border-crownd-red, etc.
+     ═══════════════════════════════════════════════════════════ */
 
-  /* Theme semantic colors */
-  --color-bg-app:              var(--bg-app);
-  --color-bg-primary:          var(--bg-primary);
-  --color-bg-secondary:        var(--bg-secondary);
-  --color-bg-tertiary:         var(--bg-tertiary);
-  --color-text-primary:        var(--text-primary);
-  --color-text-secondary:      var(--text-secondary);
-  --color-text-tertiary:       var(--text-tertiary);
-  --color-text-muted:          var(--text-muted);
-  --color-border-primary:      var(--border-primary);
-  --color-hover-bg:            var(--hover-bg);
-  --color-active-bg:           var(--active-bg);
-  --color-selected-bg:         var(--selected-bg);
-  --color-selected-text:       var(--selected-text);
+  /* Neutrals */
+  --color-crownd-black: var(--crownd-black);
+  --color-crownd-charcoal: var(--crownd-charcoal);
+  --color-crownd-grey-dark: var(--crownd-grey-dark);
+  --color-crownd-grey-mid: var(--crownd-grey-mid);
+  --color-crownd-grey-muted: var(--crownd-grey-muted);
+  --color-crownd-grey-light: var(--crownd-grey-light);
+  --color-crownd-white: var(--crownd-white);
 
-  /* Shadcn tokens */
-  --color-background:              var(--background);
-  --color-foreground:              var(--foreground);
-  --color-card:                    var(--card);
-  --color-card-foreground:         var(--card-foreground);
-  --color-popover:                 var(--popover);
-  --color-popover-foreground:      var(--popover-foreground);
-  --color-primary:                 var(--primary);
-  --color-primary-foreground:      var(--primary-foreground);
-  --color-secondary:               var(--secondary);
-  --color-secondary-foreground:    var(--secondary-foreground);
-  --color-muted:                   var(--muted);
-  --color-muted-foreground:        var(--muted-foreground);
-  --color-accent:                  var(--accent);
-  --color-accent-foreground:       var(--accent-foreground);
-  --color-destructive:             var(--destructive);
-  --color-destructive-foreground:  var(--destructive-foreground);
-  --color-border:                  var(--border);
-  --color-input:                   var(--input);
-  --color-ring:                    var(--ring);
-  --color-chart-1:                 var(--chart-1);
-  --color-chart-2:                 var(--chart-2);
-  --color-chart-3:                 var(--chart-3);
-  --color-chart-4:                 var(--chart-4);
-  --color-chart-5:                 var(--chart-5);
+  /* Blue accent */
+  --color-crownd-blue: var(--crownd-blue);
+  --color-crownd-blue-light: var(--crownd-blue-light);
+  --color-crownd-blue-dark: var(--crownd-blue-dark);
+  --color-crownd-blue-dim: var(--crownd-blue-dim);
+  --color-crownd-blue-border: var(--crownd-blue-border);
+  --color-crownd-blue-glow: var(--crownd-blue-glow);
 
+  /* Semantic colors */
+  --color-crownd-green: var(--crownd-green);
+  --color-crownd-green-dim: var(--crownd-green-dim);
+  --color-crownd-amber: var(--crownd-amber);
+  --color-crownd-amber-dim: var(--crownd-amber-dim);
+  --color-crownd-red: var(--crownd-red);
+  --color-crownd-red-dim: var(--crownd-red-dim);
+  --color-crownd-purple: var(--crownd-purple);
+  --color-crownd-purple-dim: var(--crownd-purple-dim);
+
+  /* ═══════════════════════════════════════════════════════════
+     THEME-AWARE COLORS (Change with light/dark mode)
+     These create utility classes that automatically adapt
+     ═══════════════════════════════════════════════════════════ */
+
+  /* App backgrounds - Usage: bg-app, bg-surface, bg-surface-alt, bg-surface-elevated */
+  --color-app: var(--bg-app);
+  --color-surface: var(--bg-primary);
+  --color-surface-alt: var(--bg-secondary);
+  --color-surface-elevated: var(--bg-tertiary);
+  --color-overlay: var(--bg-overlay);
+
+  /* Text colors - Usage: text-content, text-content-secondary, text-content-subtle */
+  --color-content: var(--text-primary);
+  --color-content-secondary: var(--text-secondary);
+  --color-content-subtle: var(--text-tertiary);
+  --color-content-muted: var(--text-muted);
+  --color-content-inverse: var(--text-inverse);
+
+  /* Border colors - Usage: border-divider, border-divider-alt */
+  --color-divider: var(--border-primary);
+  --color-divider-alt: var(--border-secondary);
+
+  /* Interactive states - Usage: bg-hover, bg-active, bg-selected */
+  --color-hover: var(--hover-bg);
+  --color-active: var(--active-bg);
+  --color-selected: var(--selected-bg);
+  --color-selected-text: var(--selected-text);
+
+  /* ═══════════════════════════════════════════════════════════
+     SHADCN UI COMPATIBILITY
+     Standard shadcn naming convention for component libraries
+     Usage: bg-background, text-foreground, bg-card, etc.
+     ═══════════════════════════════════════════════════════════ */
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Sidebar */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* ═══════════════════════════════════════════════════════════
+     BORDER RADIUS
+     Usage: rounded-sm, rounded-md, rounded-lg, rounded-xl
+     ═══════════════════════════════════════════════════════════ */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-
-  /* Sidebar tokens */
-  --color-sidebar:                    var(--sidebar);
-  --color-sidebar-foreground:         var(--sidebar-foreground);
-  --color-sidebar-primary:            var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent:             var(--sidebar-accent);
-  --color-sidebar-accent-foreground:  var(--sidebar-accent-foreground);
-  --color-sidebar-border:             var(--sidebar-border);
-  --color-sidebar-ring:               var(--sidebar-ring);
 }
 
 /* ============================================================
@@ -318,7 +341,7 @@
   /* ── Headings — Cormorant Garamond ── */
   h1 {
     font-family: var(--font-display);
-    font-size: 3rem;        /* 48px */
+    font-size: 3rem;
     font-weight: 300;
     line-height: 1.0;
     letter-spacing: -0.125rem;
@@ -327,7 +350,7 @@
 
   h2 {
     font-family: var(--font-display);
-    font-size: 2rem;        /* 32px */
+    font-size: 2rem;
     font-weight: 600;
     line-height: 1.1;
     letter-spacing: -0.0625rem;
@@ -336,7 +359,7 @@
 
   h3 {
     font-family: var(--font-display);
-    font-size: 1.375rem;    /* 22px */
+    font-size: 1.375rem;
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.03125rem;
@@ -345,7 +368,7 @@
 
   h4 {
     font-family: var(--font-sans);
-    font-size: 1.125rem;    /* 18px */
+    font-size: 1.125rem;
     font-weight: 700;
     line-height: 1.3;
     letter-spacing: -0.01875rem;
@@ -354,7 +377,7 @@
 
   h5 {
     font-family: var(--font-sans);
-    font-size: 1rem;        /* 16px */
+    font-size: 1rem;
     font-weight: 600;
     line-height: 1.4;
     color: var(--text-primary);
@@ -362,7 +385,7 @@
 
   h6 {
     font-family: var(--font-sans);
-    font-size: 0.6875rem;   /* 11px */
+    font-size: 0.6875rem;
     font-weight: 600;
     line-height: 1.4;
     letter-spacing: 0.03125rem;
@@ -373,13 +396,13 @@
   /* ── Body text ── */
   p {
     font-family: var(--font-sans);
-    font-size: 0.875rem;    /* 14px */
+    font-size: 0.875rem;
     font-weight: 400;
     line-height: 1.6;
     color: var(--text-secondary);
   }
 
-  /* ── Liens ── */
+  /* ── Links ── */
   a {
     color: var(--crownd-blue);
     text-decoration: none;
@@ -415,12 +438,10 @@
 }
 
 /* ============================================================
-   UTILITAIRES CROWND
-   Disponibles directement dans les composants via @apply
+   UTILITY CLASSES
    ============================================================ */
 
 @layer utilities {
-
   /* ── Logo wordmark ── */
   .crownd-logo {
     font-family: var(--font-display);
@@ -433,34 +454,6 @@
     font-style: italic;
     font-weight: 600;
     color: var(--crownd-blue);
-  }
-
-  /* ── Backgrounds thématiques ── */
-  .bg-app       { background-color: var(--bg-app); }
-  .bg-surface   { background-color: var(--bg-primary); }
-  .bg-surface-2 { background-color: var(--bg-secondary); }
-  .bg-surface-3 { background-color: var(--bg-tertiary); }
-
-  /* ── Textes thématiques ── */
-  .text-p1 { color: var(--text-primary); }
-  .text-p2 { color: var(--text-secondary); }
-  .text-p3 { color: var(--text-tertiary); }
-
-  /* ── Bordures thématiques ── */
-  .border-theme   { border-color: var(--border-primary); }
-  .border-theme-2 { border-color: var(--border-secondary); }
-  .border-blue    { border-color: var(--crownd-blue-border); }
-
-  /* ── Cards / Panels ── */
-  .card-crownd {
-    background-color: var(--bg-primary);
-    border: 1px solid var(--border-primary);
-    border-radius: 10px;
-    overflow: hidden;
-  }
-
-  .dark .card-crownd {
-    box-shadow: none;
   }
 
   /* ── Hover interactif standard ── */
@@ -512,7 +505,7 @@
   /* ── Micro label (section headers, eyebrows) ── */
   .label-micro {
     font-family: var(--font-sans);
-    font-size: 0.625rem;   /* 10px */
+    font-size: 0.625rem;
     font-weight: 600;
     letter-spacing: 0.1875rem;
     text-transform: uppercase;
@@ -522,7 +515,7 @@
   /* ── Chiffre KPI ── */
   .kpi-value {
     font-family: var(--font-sans);
-    font-size: 1.625rem;   /* 26px */
+    font-size: 1.625rem;
     font-weight: 800;
     line-height: 1;
     color: var(--text-primary);
@@ -550,7 +543,7 @@
 }
 
 /* ============================================================
-   PROSE (contenu markdown/articles)
+   PROSE (markdown/articles content)
    ============================================================ */
 
 .prose pre {
@@ -561,7 +554,7 @@
 }
 
 /* ============================================================
-   PAGE WRAPPER UTILITAIRE
+   PAGE WRAPPER UTILITY
    ============================================================ */
 
 .page-wrap {
