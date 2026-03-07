@@ -9,15 +9,17 @@ import {
 	X,
 	Zap,
 	Package,
-	ChevronRight,
 	ToggleLeft,
 	ToggleRight,
+	Save,
+	RotateCcw,
 } from "lucide-react";
 import {
-	useCreditPacks,
-	useCreateCreditPack,
-	useUpdateCreditPack,
-	useDeleteCreditPack,
+  useCreateCreditPack,
+  useUpdateCreditPack,
+  useDeleteCreditPack,
+  usePlatformSettings,
+  useUpdatePlatformSetting, useCreditPacks,
 } from "#/services/hook/queries/admin.service";
 import { ErrorState, LoadingState } from "#/components/states";
 import { cn } from "#/lib/utils";
@@ -26,20 +28,27 @@ export const Route = createFileRoute("/_authed/admin/pricing")({
 	component: PricingPage,
 });
 
-// Event creation costs — defined in CLAUDE.md, shown as read-only reference
-const EVENT_COSTS = [
-	{ label: "Création d'événement (base)", credits: 10, color: "text-crownd-blue" },
-	{ label: "Votes payants activés", credits: 5, color: "text-crownd-amber" },
-	{ label: "Système jury activé", credits: 3, color: "text-crownd-purple" },
-	{ label: "Page personnalisée (logo/couleurs)", credits: 2, color: "text-crownd-green" },
-	{ label: "Export résultats (Excel/CSV)", credits: 2, color: "text-crownd-green" },
+const EVENT_COST_KEYS = [
+	"event_cost_base",
+	"event_cost_paid_votes",
+	"event_cost_jury",
+	"event_cost_custom_page",
+	"event_cost_export",
 ];
+
+const EVENT_COST_COLORS: Record<string, string> = {
+	event_cost_base: "text-crownd-blue",
+	event_cost_paid_votes: "text-crownd-amber",
+	event_cost_jury: "text-crownd-purple",
+	event_cost_custom_page: "text-crownd-green",
+	event_cost_export: "text-crownd-green",
+};
 
 type Pack = {
 	id: string;
 	name: string;
 	creditCount: number;
-	priceFcfa: number;
+	price: number;
 	isActive: boolean;
 	order: number;
 	pricePerCredit: number;
@@ -48,10 +57,73 @@ type Pack = {
 type PackFormData = {
 	name: string;
 	creditCount: string;
-	priceFcfa: string;
+	price: string;
 };
 
-const emptyForm: PackFormData = { name: "", creditCount: "", priceFcfa: "" };
+const emptyForm: PackFormData = { name: "", creditCount: "", price: "" };
+
+function CostField({
+	label,
+	description,
+	value,
+	colorClass,
+	onSave,
+	isSaving,
+}: {
+	label: string;
+	description: string | null;
+	value: string;
+	colorClass: string;
+	onSave: (value: string) => void;
+	isSaving: boolean;
+}) {
+	const [local, setLocal] = useState(value);
+	const isDirty = local !== value;
+
+	return (
+		<div className="flex items-center justify-between py-3 border-b border-divider last:border-0 gap-4">
+			<div className="flex-1 min-w-0">
+				<div className="text-sm text-content">{label}</div>
+				{description && (
+					<div className="text-[10px] text-content-subtle mt-0.5">{description}</div>
+				)}
+			</div>
+			<div className="flex items-center gap-2 shrink-0">
+				<div className="flex items-center gap-1.5">
+					<input
+						type="number"
+						value={local}
+						onChange={(e) => setLocal(e.target.value)}
+						min="0"
+						className="w-20 px-2.5 py-1.5 rounded-lg border border-divider bg-surface text-sm font-extrabold text-center focus:outline-none focus:border-crownd-blue focus:ring-1 focus:ring-crownd-blue transition-colors"
+					/>
+					<span className={cn("text-xs font-semibold", colorClass)}>crédits</span>
+				</div>
+				{isDirty && (
+					<>
+						<button
+							type="button"
+							onClick={() => setLocal(value)}
+							className="p-1.5 rounded-lg border border-divider bg-surface text-content-secondary hover:bg-surface-alt transition-colors"
+							title="Annuler"
+						>
+							<RotateCcw className="w-3.5 h-3.5" />
+						</button>
+						<button
+							type="button"
+							onClick={() => onSave(local)}
+							disabled={isSaving || !local || Number(local) < 0}
+							className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-crownd-blue text-white text-xs font-medium hover:bg-crownd-blue-dark transition-colors disabled:opacity-50"
+						>
+							<Save className="w-3.5 h-3.5" />
+							Sauvegarder
+						</button>
+					</>
+				)}
+			</div>
+		</div>
+	);
+}
 
 function PackRow({
 	pack,
@@ -78,7 +150,6 @@ function PackRow({
 					: "border-divider bg-surface-alt opacity-60"
 			)}
 		>
-			{/* Icon */}
 			<div
 				className={cn(
 					"w-10 h-10 rounded-lg flex items-center justify-center shrink-0",
@@ -93,7 +164,6 @@ function PackRow({
 				/>
 			</div>
 
-			{/* Info */}
 			<div className="flex-1 min-w-0">
 				<div className="flex items-center gap-2">
 					<span className="text-sm font-bold text-content">{pack.name}</span>
@@ -108,15 +178,13 @@ function PackRow({
 				</div>
 			</div>
 
-			{/* Price */}
 			<div className="text-right shrink-0 hidden sm:block">
 				<div className="text-base font-extrabold text-content">
-					{formatCurrency(pack.priceFcfa)}
+					{formatCurrency(pack.price)}
 				</div>
 				<div className="text-[10px] text-content-secondary">{pack.creditCount} crédits</div>
 			</div>
 
-			{/* Actions */}
 			<div className="flex items-center gap-1.5 shrink-0">
 				<button
 					type="button"
@@ -169,13 +237,11 @@ function PackForm({
 
 	const pricePerCredit =
 		Number(form.creditCount) > 0
-			? Math.round(Number(form.priceFcfa) / Number(form.creditCount))
+			? Math.round(Number(form.price) / Number(form.creditCount))
 			: 0;
 
 	const isValid =
-		form.name.trim() &&
-		Number(form.creditCount) > 0 &&
-		Number(form.priceFcfa) >= 0;
+		form.name.trim() && Number(form.creditCount) > 0 && Number(form.price) >= 0;
 
 	return (
 		<div className="p-4 rounded-[10px] border border-crownd-blue/30 bg-crownd-blue-dim">
@@ -199,9 +265,7 @@ function PackForm({
 					<input
 						type="number"
 						value={form.creditCount}
-						onChange={(e) =>
-							setForm((f) => ({ ...f, creditCount: e.target.value }))
-						}
+						onChange={(e) => setForm((f) => ({ ...f, creditCount: e.target.value }))}
 						placeholder="ex: 100"
 						min="1"
 						className="w-full px-3 py-2 rounded-lg border border-divider bg-surface text-content text-sm focus:outline-none focus:border-crownd-blue focus:ring-1 focus:ring-crownd-blue transition-colors"
@@ -213,10 +277,8 @@ function PackForm({
 					</label>
 					<input
 						type="number"
-						value={form.priceFcfa}
-						onChange={(e) =>
-							setForm((f) => ({ ...f, priceFcfa: e.target.value }))
-						}
+						value={form.price}
+						onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
 						placeholder="ex: 10000"
 						min="0"
 						className="w-full px-3 py-2 rounded-lg border border-divider bg-surface text-content text-sm focus:outline-none focus:border-crownd-blue focus:ring-1 focus:ring-crownd-blue transition-colors"
@@ -254,10 +316,13 @@ function PackForm({
 }
 
 function PricingPage() {
-	const { data: packs, isLoading, error } = useCreditPacks();
+	const { data: packs, isLoading: packsLoading, error: packsError } = useCreditPacks();
+	const { data: settings, isLoading: settingsLoading, error: settingsError } = usePlatformSettings();
+
 	const createPack = useCreateCreditPack();
 	const updatePack = useUpdateCreditPack();
 	const deletePack = useDeleteCreditPack();
+	const updateSetting = useUpdatePlatformSetting();
 
 	const [showCreateForm, setShowCreateForm] = useState(false);
 	const [editingId, setEditingId] = useState<string | null>(null);
@@ -265,46 +330,32 @@ function PricingPage() {
 	const isMutating =
 		createPack.isPending || updatePack.isPending || deletePack.isPending;
 
-	if (isLoading) return <LoadingState />;
-	if (error) return <ErrorState />;
+	if (packsLoading || settingsLoading) return <LoadingState />;
+	if (packsError || settingsError) return <ErrorState />;
 
-	const activePacks = (packs || []).filter((p) => p.isActive);
+	const settingsByKey = Object.fromEntries(
+		(settings || []).map((s:any) => [s.key, s])
+	);
+
+	const eventCostSettings = EVENT_COST_KEYS.map((k) => settingsByKey[k]).filter(Boolean);
+	const totalMaxCost = eventCostSettings.reduce((sum, s) => sum + Number(s.value), 0);
+
+	const activePacks = (packs || []).filter((p:any) => p.isActive);
 	const formatCurrency = (n: number) =>
 		new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
 
 	const handleCreate = (form: PackFormData) => {
 		createPack.mutate(
-			{
-				name: form.name,
-				creditCount: Number(form.creditCount),
-				priceFcfa: Number(form.priceFcfa),
-			},
-			{
-				onSuccess: () => setShowCreateForm(false),
-			}
+			{ name: form.name, creditCount: Number(form.creditCount), price: Number(form.price) },
+			{ onSuccess: () => setShowCreateForm(false) }
 		);
 	};
 
 	const handleUpdate = (id: string, form: PackFormData) => {
 		updatePack.mutate(
-			{
-				id,
-				name: form.name,
-				creditCount: Number(form.creditCount),
-				priceFcfa: Number(form.priceFcfa),
-			},
-			{
-				onSuccess: () => setEditingId(null),
-			}
+			{ id, name: form.name, creditCount: Number(form.creditCount), price: Number(form.price) },
+			{ onSuccess: () => setEditingId(null) }
 		);
-	};
-
-	const handleToggle = (id: string, isActive: boolean) => {
-		updatePack.mutate({ id, isActive });
-	};
-
-	const handleDelete = (id: string) => {
-		deletePack.mutate(id);
 	};
 
 	return (
@@ -321,7 +372,7 @@ function PricingPage() {
 				</div>
 				<div className="flex items-center gap-1.5 text-[11px] text-content-secondary">
 					<span className="font-bold text-crownd-blue">{activePacks.length}</span>
-					pack{activePacks.length > 1 ? "s" : ""} actif{activePacks.length > 1 ? "s" : ""}
+					{" "}pack{activePacks.length > 1 ? "s" : ""} actif{activePacks.length > 1 ? "s" : ""}
 				</div>
 			</div>
 
@@ -329,18 +380,15 @@ function PricingPage() {
 			<div className="flex-1 overflow-y-auto p-4 md:p-7 bg-app pb-20 md:pb-7">
 				<div className="max-w-3xl space-y-6">
 
-					{/* Credit Packs section */}
+					{/* Credit Packs */}
 					<div className="rounded-[10px] border border-divider bg-surface shadow-sm overflow-hidden">
-						{/* Header */}
 						<div className="flex items-center justify-between px-5 py-4 border-b border-divider bg-surface-alt">
 							<div className="flex items-center gap-3">
 								<div className="w-8 h-8 rounded-lg bg-crownd-blue-dim flex items-center justify-center">
 									<CreditCard className="w-4 h-4 text-crownd-blue" />
 								</div>
 								<div>
-									<div className="text-sm font-bold text-content">
-										Packs de crédits
-									</div>
+									<div className="text-sm font-bold text-content">Packs de crédits</div>
 									<div className="text-[10px] text-content-subtle">
 										Proposés aux organisateurs lors de l'achat
 									</div>
@@ -348,10 +396,7 @@ function PricingPage() {
 							</div>
 							<button
 								type="button"
-								onClick={() => {
-									setShowCreateForm(true);
-									setEditingId(null);
-								}}
+								onClick={() => { setShowCreateForm(true); setEditingId(null); }}
 								disabled={showCreateForm || isMutating}
 								className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-crownd-blue text-white text-xs font-medium hover:bg-crownd-blue-dark transition-colors disabled:opacity-50"
 							>
@@ -360,7 +405,6 @@ function PricingPage() {
 							</button>
 						</div>
 
-						{/* Packs list */}
 						<div className="p-4 space-y-2">
 							{showCreateForm && (
 								<PackForm
@@ -369,20 +413,19 @@ function PricingPage() {
 									isLoading={isMutating}
 								/>
 							)}
-
 							{(packs || []).length === 0 && !showCreateForm ? (
 								<div className="text-center py-8 text-content-secondary text-sm">
 									Aucun pack configuré
 								</div>
 							) : (
-								(packs || []).map((pack) =>
+								(packs || []).map((pack:any) =>
 									editingId === pack.id ? (
 										<PackForm
 											key={pack.id}
 											initial={{
 												name: pack.name,
 												creditCount: String(pack.creditCount),
-												priceFcfa: String(pack.priceFcfa),
+												price: String(pack.price),
 											}}
 											onSubmit={(form) => handleUpdate(pack.id, form)}
 											onCancel={() => setEditingId(null)}
@@ -392,12 +435,9 @@ function PricingPage() {
 										<PackRow
 											key={pack.id}
 											pack={pack}
-											onEdit={(p) => {
-												setEditingId(p.id);
-												setShowCreateForm(false);
-											}}
-											onDelete={handleDelete}
-											onToggle={handleToggle}
+											onEdit={(p) => { setEditingId(p.id); setShowCreateForm(false); }}
+											onDelete={(id) => deletePack.mutate(id)}
+											onToggle={(id, isActive) => updatePack.mutate({ id, isActive })}
 											isLoading={isMutating}
 										/>
 									)
@@ -406,7 +446,7 @@ function PricingPage() {
 						</div>
 					</div>
 
-					{/* Event creation costs — read-only reference */}
+					{/* Event creation costs — editable */}
 					<div className="rounded-[10px] border border-divider bg-surface shadow-sm overflow-hidden">
 						<div className="flex items-center gap-3 px-5 py-4 border-b border-divider bg-surface-alt">
 							<div className="w-8 h-8 rounded-lg bg-crownd-amber-dim flex items-center justify-center">
@@ -423,44 +463,43 @@ function PricingPage() {
 						</div>
 
 						<div className="px-5 py-2">
-							{EVENT_COSTS.map((item, i) => (
-								<div
-									key={i}
-									className="flex items-center justify-between py-3 border-b border-divider last:border-0"
-								>
-									<div className="flex items-center gap-2">
-										<ChevronRight className="w-3.5 h-3.5 text-content-subtle shrink-0" />
-										<span className="text-sm text-content">{item.label}</span>
-									</div>
-									<span
-										className={cn(
-											"text-sm font-extrabold shrink-0",
-											item.color
-										)}
-									>
-										+{item.credits} crédits
+							{eventCostSettings.length === 0 ? (
+								<div className="py-8 text-center text-sm text-content-secondary">
+									Chargement des paramètres…
+								</div>
+							) : (
+								eventCostSettings.map((s) => (
+									<CostField
+										key={s.key}
+										label={s.label}
+										description={s.description}
+										value={s.value}
+										colorClass={EVENT_COST_COLORS[s.key] || "text-content"}
+										onSave={(val) => updateSetting.mutate({ key: s.key, value: val })}
+										isSaving={updateSetting.isPending}
+									/>
+								))
+							)}
+						</div>
+
+						{eventCostSettings.length > 0 && (
+							<div className="mx-5 mb-5 p-3 rounded-lg bg-surface-alt border border-divider">
+								<div className="flex items-center justify-between">
+									<span className="text-xs text-content-secondary">
+										Coût maximum (toutes options)
+									</span>
+									<span className="text-sm font-extrabold text-content">
+										{totalMaxCost} crédits
 									</span>
 								</div>
-							))}
-						</div>
-
-						{/* Max cost example */}
-						<div className="mx-5 mb-5 p-3 rounded-lg bg-surface-alt border border-divider">
-							<div className="flex items-center justify-between">
-								<span className="text-xs text-content-secondary">
-									Coût maximum (toutes options)
-								</span>
-								<span className="text-sm font-extrabold text-content">
-									{EVENT_COSTS.reduce((sum, c) => sum + c.credits, 0)} crédits
-								</span>
+								<div className="text-[10px] text-content-subtle mt-1">
+									Base + votes payants + jury + page custom + export
+								</div>
 							</div>
-							<div className="text-[10px] text-content-subtle mt-1">
-								Base + votes payants + jury + page custom + export
-							</div>
-						</div>
+						)}
 					</div>
 
-					{/* Preview: what organizers see */}
+					{/* Organizer preview */}
 					{activePacks.length > 0 && (
 						<div className="rounded-[10px] border border-divider bg-surface shadow-sm overflow-hidden">
 							<div className="flex items-center gap-3 px-5 py-4 border-b border-divider bg-surface-alt">
@@ -468,16 +507,14 @@ function PricingPage() {
 									<Package className="w-4 h-4 text-crownd-green" />
 								</div>
 								<div>
-									<div className="text-sm font-bold text-content">
-										Aperçu organisateur
-									</div>
+									<div className="text-sm font-bold text-content">Aperçu organisateur</div>
 									<div className="text-[10px] text-content-subtle">
 										Ce que voient les organisateurs lors de l'achat
 									</div>
 								</div>
 							</div>
 							<div className="p-5 grid grid-cols-2 md:grid-cols-4 gap-3">
-								{activePacks.map((pack) => (
+								{activePacks.map((pack:any) => (
 									<div
 										key={pack.id}
 										className="flex flex-col items-center text-center p-4 rounded-lg border border-divider bg-surface-alt hover:border-crownd-blue/30 transition-colors"
@@ -485,11 +522,9 @@ function PricingPage() {
 										<div className="text-xl font-extrabold text-content mb-0.5">
 											{pack.creditCount}
 										</div>
-										<div className="text-[10px] text-content-secondary mb-3">
-											crédits
-										</div>
+										<div className="text-[10px] text-content-secondary mb-3">crédits</div>
 										<div className="text-sm font-bold text-crownd-blue">
-											{formatCurrency(pack.priceFcfa)}
+											{formatCurrency(pack.price)}
 										</div>
 										<div className="text-[9px] text-content-subtle mt-0.5">
 											{pack.pricePerCredit} FCFA/crédit

@@ -1231,6 +1231,41 @@ const DEFAULT_SETTINGS: Array<{
     description: "Nombre maximum de votes acceptés par IP par minute (anti-fraude)",
     valueType: "number",
   },
+  {
+    key: "event_cost_base",
+    value: "10",
+    label: "Création d'événement (base)",
+    description: "Crédits déduits à chaque création d'événement",
+    valueType: "number",
+  },
+  {
+    key: "event_cost_paid_votes",
+    value: "5",
+    label: "Votes payants activés",
+    description: "Crédits supplémentaires si les votes payants sont activés",
+    valueType: "number",
+  },
+  {
+    key: "event_cost_jury",
+    value: "3",
+    label: "Système jury activé",
+    description: "Crédits supplémentaires si le système jury est activé",
+    valueType: "number",
+  },
+  {
+    key: "event_cost_custom_page",
+    value: "2",
+    label: "Page personnalisée (logo/couleurs)",
+    description: "Crédits supplémentaires pour une page personnalisée",
+    valueType: "number",
+  },
+  {
+    key: "event_cost_export",
+    value: "2",
+    label: "Export résultats (Excel/CSV)",
+    description: "Crédits supplémentaires pour l'export des résultats",
+    valueType: "number",
+  },
 ];
 
 /**
@@ -1300,10 +1335,10 @@ export const updatePlatformSetting = createServerFn({ method: "POST" })
   });
 
 const DEFAULT_CREDIT_PACKS = [
-  { name: "Starter", creditCount: 50, priceFcfa: 5000, order: 0 },
-  { name: "Standard", creditCount: 120, priceFcfa: 10000, order: 1 },
-  { name: "Premium", creditCount: 300, priceFcfa: 22000, order: 2 },
-  { name: "Enterprise", creditCount: 700, priceFcfa: 45000, order: 3 },
+  { name: "Starter", creditCount: 50, price: 5000, order: 0 },
+  { name: "Standard", creditCount: 120, price: 10000, order: 1 },
+  { name: "Premium", creditCount: 300, price: 22000, order: 2 },
+  { name: "Enterprise", creditCount: 700, price: 45000, order: 3 },
 ];
 
 /**
@@ -1318,7 +1353,8 @@ export const getCreditPacks = createServerFn({ method: "GET" }).handler(
       const count = await em.count(CreditPack);
       if (count === 0) {
         for (const pack of DEFAULT_CREDIT_PACKS) {
-          em.persist(em.create(CreditPack, pack));
+          const packMapped={...pack,isActive:true}
+          em.persist(em.create(CreditPack, packMapped));
         }
         await em.flush();
       }
@@ -1329,10 +1365,10 @@ export const getCreditPacks = createServerFn({ method: "GET" }).handler(
         id: p.id,
         name: p.name,
         creditCount: p.creditCount,
-        priceFcfa: p.priceFcfa,
+        price: p.price,
         isActive: p.isActive,
         order: p.order,
-        pricePerCredit: p.creditCount > 0 ? Math.round(p.priceFcfa / p.creditCount) : 0,
+        pricePerCredit: p.creditCount > 0 ? Math.round(p.price / p.creditCount) : 0,
       }));
     } catch (error) {
       console.error("Error fetching credit packs:", error);
@@ -1349,7 +1385,7 @@ export const createCreditPack = createServerFn({ method: "POST" })
     z.object({
       name: z.string().min(1),
       creditCount: z.number().min(1),
-      priceFcfa: z.number().min(0),
+      price: z.number().min(0),
       isActive: z.boolean().optional().default(true),
     })
   )
@@ -1361,7 +1397,7 @@ export const createCreditPack = createServerFn({ method: "POST" })
       const pack = em.create(CreditPack, {
         name: data.name,
         creditCount: data.creditCount,
-        priceFcfa: data.priceFcfa,
+        price: data.price,
         isActive: data.isActive ?? true,
         order: maxOrder,
       });
@@ -1383,7 +1419,7 @@ export const updateCreditPack = createServerFn({ method: "POST" })
       id: z.string(),
       name: z.string().min(1).optional(),
       creditCount: z.number().min(1).optional(),
-      priceFcfa: z.number().min(0).optional(),
+      price: z.number().min(0).optional(),
       isActive: z.boolean().optional(),
     })
   )
@@ -1395,7 +1431,7 @@ export const updateCreditPack = createServerFn({ method: "POST" })
 
       if (data.name !== undefined) pack.name = data.name;
       if (data.creditCount !== undefined) pack.creditCount = data.creditCount;
-      if (data.priceFcfa !== undefined) pack.priceFcfa = data.priceFcfa;
+      if (data.price !== undefined) pack.price = data.price;
       if (data.isActive !== undefined) pack.isActive = data.isActive;
 
       await em.flush();

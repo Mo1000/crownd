@@ -73,7 +73,7 @@ bunx mikro-orm schema:update      # Update schema (dev only)
 
 ## PROJET STATUS
 
-**Status actuel:** Phase d'initialisation
+**Status actuel:** Super Admin complet - Phase organizer en cours
 
 ### Configure et fonctionnel
 - TanStack Start (React 19) avec SSR
@@ -81,18 +81,36 @@ bunx mikro-orm schema:update      # Update schema (dev only)
 - Better Auth (configuration de base)
 - Cloudflare Workers deployment
 - Biome (linting/formatting)
-- MikroORM avec PostgreSQL (base entity cree)
+- MikroORM avec PostgreSQL
 - Theme toggle (dark/light)
 - TanStack Query + Devtools
+- **Interface Super Admin complete :**
+  - Dashboard (Vue Globale, KPIs temps reel)
+  - Organisateurs (liste, recherche, suspension/activation)
+  - Evenements (liste, filtres, stats)
+  - Votes (liste, types free/paid, stats)
+  - Revenus (breakdown commissions)
+  - Credits (transactions purchase/deduction/manual)
+  - Commissions (suivi par transaction)
+  - Rapports & Analytics (overview + chart 7 jours)
+  - Journal d'Audit (logs actions systeme)
+  - Signalements (complaints avec workflow traitement)
+  - Configuration (parametres plateforme editables)
+  - Taux & Tarifs (packs credits CRUD + couts evenements editables)
+- **Entities DB crees :**
+  - User, Event, Category, Nominee, Vote, VoteTransaction
+  - CreditTransaction, JuryMember, AuditLog
+  - Complaint, PlatformSetting, CreditPack
+- **Enums :** user, event, vote, credit, audit, complaint
+- **Seeder complet** (users, events, categories, nominees, votes, transactions, audit logs, complaints, platform settings, credit packs)
 
 ### A implementer (MVP)
-- Schema DB complet (entities MikroORM)
-- Routes metier (organisateur, admin, votant)
-- Integration paiements (Fedapay/PayDunya)
-- Systeme de votes
-- Dashboard organisateur
-- Interface Super Admin
-- Interface votant publique
+- Wizard creation evenement (5 etapes + deduction credits)
+- Dashboard organisateur (KPIs + gestion events)
+- Interface votant publique (4 ecrans mobile-first)
+- Integration paiements Mobile Money (Fedapay/PayDunya)
+- Votes gratuits + votes payants (packs)
+- Notifications email (Resend)
 
 ---
 
@@ -363,34 +381,81 @@ crownd/
 ├── CLAUDE.md
 ├── src/
 │   ├── routes/
-│   │   ├── __root.tsx           <- Root layout + theme script
-│   │   ├── index.tsx            <- Landing page
-│   │   ├── about.tsx
-│   │   ├── blog.index.tsx       <- Template (a remplacer)
-│   │   ├── blog.$slug.tsx       <- Template (a remplacer)
-│   │   └── api/auth/$.ts        <- Better Auth endpoints
+│   │   ├── __root.tsx
+│   │   ├── index.tsx
+│   │   ├── auth/
+│   │   │   ├── login.tsx
+│   │   │   └── register.tsx
+│   │   └── _authed/
+│   │       ├── admin.tsx                    <- Layout admin (AdminSidebar)
+│   │       ├── admin/
+│   │       │   ├── dashboard.tsx            <- Vue Globale (KPIs)
+│   │       │   ├── organizers/index.tsx     <- Liste organisateurs
+│   │       │   ├── events/index.tsx         <- Liste evenements
+│   │       │   ├── votes.tsx
+│   │       │   ├── revenue.tsx
+│   │       │   ├── credits.tsx
+│   │       │   ├── commissions.tsx
+│   │       │   ├── reports.tsx
+│   │       │   ├── audit-logs.tsx
+│   │       │   ├── complaints.tsx           <- Signalements
+│   │       │   ├── settings.tsx             <- Configuration plateforme
+│   │       │   └── pricing.tsx              <- Packs credits + couts evenements
+│   │       ├── organizer.tsx                <- Layout organisateur (a faire)
+│   │       └── organizer/
+│   │           ├── dashboard.tsx            <- (scaffold)
+│   │           └── events/
+│   │               ├── index.tsx
+│   │               ├── new.tsx              <- Wizard (a implementer)
+│   │               └── details/$eventId.tsx
 │   ├── components/
-│   │   ├── Header.tsx
-│   │   ├── Footer.tsx
-│   │   ├── ThemeToggle.tsx
-│   │   └── Mdx*.tsx             <- Templates MDX
+│   │   ├── ui/                              <- shadcn/ui components
+│   │   ├── layout/sidebar/
+│   │   │   ├── AdminSidebar.tsx
+│   │   │   └── OrganizerSidebar.tsx
+│   │   ├── states.tsx                       <- LoadingState, ErrorState
+│   │   └── ThemeToggle.tsx
+│   ├── enums/
+│   │   ├── audit.enum.ts
+│   │   ├── complaint.enum.ts
+│   │   ├── credit.enum.ts
+│   │   ├── event.enum.ts
+│   │   ├── user.enum.ts
+│   │   └── vote.enum.ts
 │   ├── lib/
 │   │   ├── db/
-│   │   │   └── entities/
-│   │   │       └── base.entity.ts  <- Entity de base MikroORM
-│   │   ├── auth.ts              <- Better Auth config
+│   │   │   ├── entities/
+│   │   │   │   ├── base.entity.ts
+│   │   │   │   ├── user.entity.ts
+│   │   │   │   ├── event.entity.ts
+│   │   │   │   ├── category.entity.ts
+│   │   │   │   ├── nominee.entity.ts
+│   │   │   │   ├── vote.entity.ts
+│   │   │   │   ├── vote-transaction.entity.ts
+│   │   │   │   ├── credit-transaction.entity.ts
+│   │   │   │   ├── jury-member.entity.ts
+│   │   │   │   ├── audit-log.entity.ts
+│   │   │   │   ├── complaint.entity.ts      <- Signalements
+│   │   │   │   ├── platform-setting.entity.ts <- Config cle/valeur
+│   │   │   │   └── credit-pack.entity.ts    <- Packs credits organisateurs
+│   │   │   ├── seeders/
+│   │   │   │   ├── CustomSeeder.ts
+│   │   │   │   └── ProductionSafeSeeder.ts
+│   │   │   ├── mikro-orm.config.ts
+│   │   │   └── index.ts
+│   │   ├── auth.ts
 │   │   ├── auth-client.ts
-│   │   ├── utils.ts
-│   │   ├── site.ts
-│   │   └── seo.ts
-│   ├── integrations/
-│   │   ├── better-auth/
-│   │   └── tanstack-query/
-│   ├── router.tsx
-│   └── styles.css
-├── content/                      <- Content Collections (blog)
-├── public/
-├── wrangler.jsonc               <- Cloudflare config
+│   │   ├── query-keys.ts                    <- Centralise tous les query keys
+│   │   └── utils.ts
+│   ├── services/
+│   │   ├── api/
+│   │   │   └── admin.api.ts                 <- Tous les createServerFn admin
+│   │   └── hook/
+│   │       ├── queries/admin.service.ts     <- Hooks useQuery/useMutation admin
+│   │       └── mutates/auth.service.ts
+│   └── stores/
+│       └── root.store.ts
+├── wrangler.jsonc
 ├── biome.json
 ├── vite.config.ts
 └── tsconfig.json
@@ -591,6 +656,48 @@ export class JuryMember extends AppBaseEntity {
   @Property() token!: string;
   @Property({ default: false }) hasVoted!: boolean;
 }
+
+// complaints - signalements soumis par les votants/organisateurs
+@Entity()
+export class Complaint extends AppBaseEntity {
+  @Property() reporterEmail!: string;
+  @Property({ nullable: true }) reporterName?: string;
+  @Enum() type!: 'fraud' | 'inappropriate' | 'technical' | 'other';
+  @Enum() status!: 'pending' | 'reviewed' | 'resolved' | 'dismissed';
+  @Enum() entityType!: 'event' | 'nominee' | 'vote' | 'other';
+  @Property({ nullable: true }) entityId?: string;
+  @ManyToOne(() => Event, { nullable: true }) event?: Event;
+  @Property({ type: 'text' }) description!: string;
+  @Property({ type: 'text', nullable: true }) adminNote?: string;
+  @Property({ nullable: true }) resolvedAt?: Date;
+  @Property({ nullable: true }) ipAddress?: string;
+}
+
+// platform_settings - configuration cle/valeur editable par le Super Admin
+@Entity()
+export class PlatformSetting extends AppBaseEntity {
+  @Property({ unique: true }) key!: string;    // ex: 'commission_rate'
+  @Property({ type: 'text' }) value!: string;  // ex: '10'
+  @Property({ nullable: true }) label?: string;
+  @Property({ nullable: true }) description?: string;
+  @Property({ default: 'string' }) valueType!: 'string' | 'number' | 'boolean';
+}
+// Cles gerees : commission_rate, credit_price_fcfa, min_credit_pack,
+// low_credit_alert_threshold, support_email, platform_name,
+// max_events_per_organizer, vote_rate_limit_per_minute,
+// event_cost_base, event_cost_paid_votes, event_cost_jury,
+// event_cost_custom_page, event_cost_export
+
+// credit_packs - packs de credits proposes aux organisateurs
+@Entity()
+export class CreditPack extends AppBaseEntity {
+  @Property() name!: string;          // ex: 'Starter', 'Premium'
+  @Property() creditCount!: number;   // ex: 50
+  @Property() price!: number;     // ex: 5000
+  @Property({ default: true }) isActive!: boolean;
+  @Property({ default: 0 }) order!: number;
+}
+// Packs par defaut : Starter (50/5k), Standard (120/10k), Premium (300/22k), Enterprise (700/45k)
 ```
 
 ---

@@ -2,6 +2,11 @@ import { faker } from "@faker-js/faker";
 import type { EntityManager } from "@mikro-orm/core";
 import process from "process";
 import { AuditActionEnum, AuditEntityEnum } from "#/enums/audit.enum";
+import {
+	ComplaintEntityTypeEnum,
+	ComplaintStatusEnum,
+	ComplaintTypeEnum,
+} from "#/enums/complaint.enum";
 import { CreditTransactionTypeEnum } from "#/enums/credit.enum";
 import { EventStatusEnum } from "#/enums/event.enum";
 import {
@@ -13,9 +18,12 @@ import { PaymentMethod, PaymentStatus } from "#/enums/vote.enum";
 import { auth } from "#/lib/auth";
 import { AuditLog } from "../entities/audit-log.entity";
 import { Category } from "../entities/category.entity";
+import { Complaint } from "../entities/complaint.entity";
+import { CreditPack } from "../entities/credit-pack.entity";
 import { CreditTransaction } from "../entities/credit-transaction.entity";
 import { Event } from "../entities/event.entity";
 import { Nominee } from "../entities/nominee.entity";
+import { PlatformSetting } from "../entities/platform-setting.entity";
 import { User } from "../entities/user.entity";
 import { Vote } from "../entities/vote.entity";
 import { VoteTransaction } from "../entities/vote-transaction.entity";
@@ -31,6 +39,7 @@ export interface SeederConfig {
 	voteTransactionsPerEvent: number;
 	freeVotesPerEvent: number;
 	auditLogsCount: number;
+	complaintsCount: number;
 }
 
 /**
@@ -48,6 +57,7 @@ export class CustomSeeder extends ProductionSafeSeeder {
 		voteTransactionsPerEvent: 10,
 		freeVotesPerEvent: 50,
 		auditLogsCount: 100,
+		complaintsCount: 25,
 	};
 
 	constructor(config?: Partial<SeederConfig>) {
@@ -81,6 +91,15 @@ export class CustomSeeder extends ProductionSafeSeeder {
 
 			// Step 5: Seed Audit Logs
 			await this.seedAuditLogs(em, users, events);
+
+			// Step 6: Seed Complaints (signalements)
+			await this.seedComplaints(em, events);
+
+			// Step 7: Seed Platform Settings
+			await this.seedPlatformSettings(em);
+
+			// Step 8: Seed Credit Packs
+			await this.seedCreditPacks(em);
 
 			const endTime = new Date();
 			const durationMs = endTime.getTime() - startTime.getTime();
@@ -677,5 +696,169 @@ export class CustomSeeder extends ProductionSafeSeeder {
 
 		await em.flush();
 		console.log(`  ✅ Created ${this.config.auditLogsCount} audit logs`);
+	}
+
+	/**
+	 * Seed complaints (signalements)
+	 */
+	private async seedComplaints(
+		em: EntityManager,
+		events: Event[],
+	): Promise<void> {
+		console.log(`\n🚩 Creating ${this.config.complaintsCount} complaints...`);
+
+		const existing = await em.count(Complaint);
+		if (existing > 0) {
+			console.log(`  ⚠️  ${existing} complaints already exist. Skipping.`);
+			return;
+		}
+
+		const complaintDescriptions: Record<string, string[]> = {
+			[ComplaintTypeEnum.FRAUD]: [
+				"Des votes ont été achetés en masse de manière suspecte sur ce nommé.",
+				"Je suspecte une manipulation des votes, des centaines de votes en quelques minutes.",
+				"Un bot semble voter automatiquement pour ce candidat.",
+				"Des doublons d'email ont été utilisés pour gonfler les votes.",
+			],
+			[ComplaintTypeEnum.INAPPROPRIATE]: [
+				"La photo de ce nommé est inappropriée et ne respecte pas les règles.",
+				"La description contient du contenu offensant et irrespectueux.",
+				"Le nom de l'événement est trompeur et induit les votants en erreur.",
+				"Ce contenu est discriminatoire et devrait être retiré.",
+			],
+			[ComplaintTypeEnum.TECHNICAL]: [
+				"Je n'arrive pas à voter, le bouton ne répond pas.",
+				"Le paiement a été débité mais les votes ne sont pas enregistrés.",
+				"La page se bloque après avoir sélectionné un pack de votes.",
+				"Je reçois une erreur 500 en essayant de confirmer mon vote.",
+			],
+			[ComplaintTypeEnum.OTHER]: [
+				"Les règles de participation ne sont pas claires.",
+				"Je n'ai pas reçu de confirmation par email après mon vote.",
+				"L'événement semble être fermé avant la date annoncée.",
+				"Les résultats affichés ne correspondent pas à ce que j'attendais.",
+			],
+		};
+
+		const statuses = [
+			ComplaintStatusEnum.PENDING,
+			ComplaintStatusEnum.PENDING,
+			ComplaintStatusEnum.PENDING,
+			ComplaintStatusEnum.REVIEWED,
+			ComplaintStatusEnum.RESOLVED,
+			ComplaintStatusEnum.DISMISSED,
+		];
+
+		const entityTypes = [
+			ComplaintEntityTypeEnum.EVENT,
+			ComplaintEntityTypeEnum.NOMINEE,
+			ComplaintEntityTypeEnum.VOTE,
+			ComplaintEntityTypeEnum.OTHER,
+		];
+
+		for (let i = 0; i < this.config.complaintsCount; i++) {
+			const type = faker.helpers.arrayElement(Object.values(ComplaintTypeEnum));
+			const status = faker.helpers.arrayElement(statuses);
+			const entityType = faker.helpers.arrayElement(entityTypes);
+			const event =
+				events.length > 0 ? faker.helpers.arrayElement(events) : undefined;
+			const isResolved =
+				status === ComplaintStatusEnum.RESOLVED ||
+				status === ComplaintStatusEnum.DISMISSED;
+
+			em.create(Complaint, {
+				reporterEmail: faker.internet.email(),
+				reporterName: faker.datatype.boolean(0.7)
+					? faker.person.fullName()
+					: undefined,
+				type,
+				status,
+				entityType,
+				entityId: event?.id,
+				event:
+					entityType === ComplaintEntityTypeEnum.EVENT ? event : undefined,
+				description: faker.helpers.arrayElement(
+					complaintDescriptions[type] || ["Signalement sans description."],
+				),
+				adminNote:
+					isResolved
+						? faker.helpers.arrayElement([
+								"Vérifié et traité. Aucune irrégularité constatée.",
+								"Contenu supprimé conformément à nos règles.",
+								"Signalement infondé après investigation.",
+								"Problème technique corrigé. Votes restaurés.",
+								"L'organisateur a été contacté et a rectifié le problème.",
+							])
+						: undefined,
+				resolvedAt: isResolved ? faker.date.recent({ days: 30 }) : undefined,
+				ipAddress: faker.internet.ip(),
+			});
+		}
+
+		await em.flush();
+		console.log(`  ✅ Created ${this.config.complaintsCount} complaints`);
+	}
+
+	/**
+	 * Seed platform settings with defaults
+	 */
+	private async seedPlatformSettings(em: EntityManager): Promise<void> {
+		console.log(`\n⚙️  Seeding platform settings...`);
+
+		const existing = await em.count(PlatformSetting);
+		if (existing > 0) {
+			console.log(`  ⚠️  ${existing} settings already exist. Skipping.`);
+			return;
+		}
+
+		const defaults = [
+			{ key: "commission_rate", value: "10", label: "Taux de commission (%)", description: "Pourcentage prélevé sur chaque transaction de vote payant", valueType: "number" as const },
+			{ key: "credit_price_fcfa", value: "100", label: "Prix par crédit (FCFA)", description: "Montant en FCFA pour acheter 1 crédit", valueType: "number" as const },
+			{ key: "min_credit_pack", value: "50", label: "Pack minimum (crédits)", description: "Nombre minimum de crédits par achat", valueType: "number" as const },
+			{ key: "low_credit_alert_threshold", value: "15", label: "Seuil d'alerte crédit bas", description: "Notifier l'organisateur quand son solde passe sous ce seuil", valueType: "number" as const },
+			{ key: "support_email", value: "support@crownd.io", label: "Email de support", description: "Email de contact affiché aux utilisateurs", valueType: "string" as const },
+			{ key: "platform_name", value: "Crownd", label: "Nom de la plateforme", description: "Nom officiel de la plateforme", valueType: "string" as const },
+			{ key: "max_events_per_organizer", value: "0", label: "Événements max par organisateur", description: "0 = illimité (limité uniquement par les crédits)", valueType: "number" as const },
+			{ key: "vote_rate_limit_per_minute", value: "30", label: "Limite de votes par minute (par IP)", description: "Nombre maximum de votes acceptés par IP par minute (anti-fraude)", valueType: "number" as const },
+			{ key: "event_cost_base", value: "10", label: "Création d'événement (base)", description: "Crédits déduits à chaque création d'événement", valueType: "number" as const },
+			{ key: "event_cost_paid_votes", value: "5", label: "Votes payants activés", description: "Crédits supplémentaires si les votes payants sont activés", valueType: "number" as const },
+			{ key: "event_cost_jury", value: "3", label: "Système jury activé", description: "Crédits supplémentaires si le système jury est activé", valueType: "number" as const },
+			{ key: "event_cost_custom_page", value: "2", label: "Page personnalisée (logo/couleurs)", description: "Crédits supplémentaires pour une page personnalisée", valueType: "number" as const },
+			{ key: "event_cost_export", value: "2", label: "Export résultats (Excel/CSV)", description: "Crédits supplémentaires pour l'export des résultats", valueType: "number" as const },
+		];
+
+		for (const setting of defaults) {
+			em.persist(em.create(PlatformSetting, setting));
+		}
+
+		await em.flush();
+		console.log(`  ✅ Created ${defaults.length} platform settings`);
+	}
+
+	/**
+	 * Seed credit packs
+	 */
+	private async seedCreditPacks(em: EntityManager): Promise<void> {
+		console.log(`\n📦 Seeding credit packs...`);
+
+		const existing = await em.count(CreditPack);
+		if (existing > 0) {
+			console.log(`  ⚠️  ${existing} credit packs already exist. Skipping.`);
+			return;
+		}
+
+		const packs = [
+			{ name: "Starter", creditCount: 50, price: 5000, isActive: true, order: 0 },
+			{ name: "Standard", creditCount: 120, price: 10000, isActive: true, order: 1 },
+			{ name: "Premium", creditCount: 300, price: 22000, isActive: true, order: 2 },
+			{ name: "Enterprise", creditCount: 700, price: 45000, isActive: true, order: 3 },
+		];
+
+		for (const pack of packs) {
+			em.persist(em.create(CreditPack, pack));
+		}
+
+		await em.flush();
+		console.log(`  ✅ Created ${packs.length} credit packs`);
 	}
 }

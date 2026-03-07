@@ -265,7 +265,7 @@ export const useCreateCreditPack = () => {
     mutationFn: (data: {
       name: string;
       creditCount: number;
-      priceFcfa: number;
+      price: number;
       isActive?: boolean;
     }) => createCreditPack({ data }),
     onSuccess: () => {
@@ -281,7 +281,7 @@ export const useUpdateCreditPack = () => {
       id: string;
       name?: string;
       creditCount?: number;
-      priceFcfa?: number;
+      price?: number;
       isActive?: boolean;
     }) => updateCreditPack({ data }),
     onSuccess: () => {

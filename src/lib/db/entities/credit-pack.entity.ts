@@ -14,7 +14,7 @@ export class CreditPack extends AppBaseEntity {
 	creditCount!: number;
 
 	@Property({ type: "number" })
-	priceFcfa!: number;
+	price!: number;
 
 	@Property({ type: "boolean", default: true })
 	isActive: boolean = true;
