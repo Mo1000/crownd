@@ -103,9 +103,7 @@ function Home() {
                   <p className='text-sm font-medium text-content'>
                     {user.name}
                   </p>
-                  <p className='text-xs text-content-subtle'>
-                    {user.email}
-                  </p>
+                  <p className='text-xs text-content-subtle'>{user.email}</p>
                 </div>
                 <Button
                   type='button'
@@ -137,7 +135,7 @@ function Home() {
       </header>
 
       {/* Hero Banner */}
-      <section className='bg-gradient-to-br from-crownd-blue/10 via-surface to-crownd-purple/5 border-b border-divider'>
+      <section className='bg-linear-to-br from-crownd-blue/10 via-surface to-crownd-purple/5 border-b border-divider'>
         <div className='max-w-7xl mx-auto px-6 py-16 text-center'>
           <div className='inline-flex items-center gap-2 px-4 py-2 bg-crownd-blue-dim border border-crownd-blue-border rounded-full text-sm text-crownd-blue mb-6'>
             <TrendingUp className='w-4 h-4' />
@@ -220,7 +218,7 @@ function Home() {
                   className='group bg-white dark:bg-[#141414] border border-gray-200 dark:border-[#1E1E1E] rounded-lg overflow-hidden hover:border-[#1A6BFF]/30 transition-all duration-150 hover:-translate-y-1 shadow-sm'
                 >
                   {/* Event Banner */}
-                  <div className='relative aspect-video bg-gradient-to-br from-[#1A6BFF]/20 to-[#A855F7]/10'>
+                  <div className='relative aspect-video bg-linear-to-br from-[#1A6BFF]/20 to-[#A855F7]/10'>
                     {event.bannerUrl ? (
                       <img
                         src={event.bannerUrl}
