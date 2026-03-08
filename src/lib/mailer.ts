@@ -1,25 +1,15 @@
-import nodemailer from "nodemailer";
+import {createTransport} from "nodemailer";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { env } from "#/lib/env";
 
-const {
-	MAILER_SEND,
-	MAILER_HOST,
-	MAILER_PORT,
-	MAILER_AUTH_USERNAME,
-	MAILER_AUTH_PASSWORD,
-	MAILER_EMAIL_DEFAULT_FROM,
-	MAILER_EMAIL_DEFAULT_REPLY_TO,
-	MAILER_TEMPLATES_VIEWS_ROOT,
-} = process.env;
-
-const transporter = nodemailer.createTransport({
-	host: MAILER_HOST || "localhost",
-	port: Number(MAILER_PORT) || 1025,
+const transporter = createTransport({
+	host: env.mail.host,
+	port: env.mail.port,
 	secure: false,
 	auth:
-		MAILER_AUTH_USERNAME && MAILER_AUTH_PASSWORD
-			? { user: MAILER_AUTH_USERNAME, pass: MAILER_AUTH_PASSWORD }
+		env.mail.auth.user && env.mail.auth.pass
+			? { user: env.mail.auth.user, pass: env.mail.auth.pass }
 			: undefined,
 });
 
@@ -30,8 +20,7 @@ async function loadTemplate(
 	templateName: string,
 	variables: Record<string, string>,
 ): Promise<string> {
-	const root = MAILER_TEMPLATES_VIEWS_ROOT || "./emails/templates";
-	const filePath = resolve(root, `${templateName}.html`);
+	const filePath = resolve(env.mail.templatesRoot, `${templateName}.html`);
 	let html = await readFile(filePath, "utf-8");
 
 	for (const [key, value] of Object.entries(variables)) {
@@ -50,16 +39,16 @@ export interface SendMailOptions {
 
 /**
  * Send a templated email.
- * When MAILER_SEND is not "true", the mail is skipped (silent in production if not configured).
+ * No-op when env.mail.send is false.
  */
 export async function sendMail(options: SendMailOptions): Promise<void> {
-	if (MAILER_SEND !== "true") return;
+	if (!env.mail.send) return;
 
 	const html = await loadTemplate(options.template, options.variables);
 
 	await transporter.sendMail({
-		from: MAILER_EMAIL_DEFAULT_FROM || "Crownd <noreply@crownd.io>",
-		replyTo: MAILER_EMAIL_DEFAULT_REPLY_TO,
+		from: env.mail.from,
+		replyTo: env.mail.replyTo,
 		to: options.to,
 		subject: options.subject,
 		html,
