@@ -14,16 +14,17 @@ function AccountPendingPage() {
 
 	const handleResend = async () => {
 		setResending(true);
-		try {
-			await authClient.sendVerificationEmail({
-				email: (await authClient.getSession())?.data?.user?.email ?? "",
-				callbackURL: "/organizer/dashboard",
-			});
+		const session = await authClient.getSession();
+		const email = session?.data?.user?.email ?? "";
+		const { error } = await authClient.sendVerificationEmail({
+			email,
+			callbackURL: "/organizer/dashboard",
+		});
+		setResending(false);
+		if (error) {
+			notify(error.message ?? "Impossible d'envoyer l'email.", { type: "error" });
+		} else {
 			notify("Email de vérification envoyé !");
-		} catch {
-			notify("Impossible d'envoyer l'email.", { type: "error" });
-		} finally {
-			setResending(false);
 		}
 	};
 
