@@ -1,29 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "#/lib/query-keys";
-import {
-  getAdminKPIs,
-  getAdminRevenue,
-  getAdminOrganizers,
-  getAdminOrganizerDetail,
-  updateOrganizerStatus,
-  addCreditsToOrganizer,
-  getAdminEvents,
-  getAdminVotes,
-  getAdminCredits,
-  getAdminCommissions,
-  getAdminReports,
-  getAdminAuditLogs,
-  getAdminComplaints,
-  updateComplaintStatus,
-  getPlatformSettings,
-  updatePlatformSetting,
-  getCreditPacks,
-  createCreditPack,
-  updateCreditPack,
-  deleteCreditPack,
-  getAdminAdmins,
-  createAdminAccount,
-} from "#/services/api/admin.api";
 import type { OrganizerStatusEnum, VoteTypeEnum } from "#/enums/user.enum";
 import type { EventStatusEnum } from "#/enums/event.enum";
 import type { CreditTransactionTypeEnum } from "#/enums/credit.enum";
@@ -34,6 +10,27 @@ import type {
 } from "#/enums/complaint.enum";
 import useDebounce from "#/hooks/use-debounce.ts";
 import {PlatformSettingsEnum} from "#/enums/settings.enum.ts";
+import {
+  createAdminAccount,
+  getAdminAdmins, getAdminKPIs,
+  getAdminOrganizers,
+  getAdminRevenue
+} from "#/services/api/admin/admin.admin.api.ts";
+import {
+  addCreditsToOrganizer,
+  createCreditPack,
+  deleteCreditPack, getAdminCredits,
+  getCreditPacks,
+  updateCreditPack
+} from "#/services/api/admin/credit.admin.api.ts";
+import {getPlatformSettings, updatePlatformSetting} from "#/services/api/admin/setting.admin.api.ts";
+import {getAdminComplaints, updateComplaintStatus} from "#/services/api/admin/complaint.admin.api.ts";
+import {getAdminAuditLogs} from "#/services/api/admin/log.admin.api.ts";
+import {getAdminReports} from "#/services/api/admin/report.admin.api.ts";
+import {getAdminCommissions} from "#/services/api/admin/commission.admin.api.ts";
+import {getAdminVotes} from "#/services/api/admin/vote.admin.api.ts";
+import {getAdminEvents} from "#/services/api/admin/event.admin.api.ts";
+import {getAdminOrganizerDetail, updateOrganizerStatus} from "#/services/api/admin/organizer.admin.api.ts";
 
 /**
  * Hook to fetch admin dashboard KPIs
