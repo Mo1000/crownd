@@ -11,10 +11,9 @@
  */
 
 function getEnvVar(key: string): string | undefined {
-	if (key.startsWith("VITE_")) {
-		return import.meta.env[key] as string | undefined;
-	}
-	return process.env[key];
+	// import.meta.env exists in Vite (client + SSR); undefined in plain Node (seeder, CLI tools)
+	const metaValue = (import.meta as any)?.env?.[key] as string | undefined;
+	return metaValue ?? process.env[key];
 }
 
 function required(key: string): string {

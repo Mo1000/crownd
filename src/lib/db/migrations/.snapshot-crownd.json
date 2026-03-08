@@ -1627,8 +1627,8 @@
         },
         "voting_open_at": {
           "name": "voting_open_at",
-          "type": "date",
-          "length": 0,
+          "type": "timestamptz(6)",
+          "length": 6,
           "precision": null,
           "scale": null,
           "nullable": false,
@@ -1639,12 +1639,12 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "date"
+          "mappedType": "datetime"
         },
         "voting_close_at": {
           "name": "voting_close_at",
-          "type": "date",
-          "length": 0,
+          "type": "timestamptz(6)",
+          "length": 6,
           "precision": null,
           "scale": null,
           "nullable": false,
@@ -1655,7 +1655,7 @@
           "primary": false,
           "unique": false,
           "enumItems": [],
-          "mappedType": "date"
+          "mappedType": "datetime"
         },
         "ceremony_at": {
           "name": "ceremony_at",
