@@ -35,6 +35,6 @@ export class Account extends AppBaseEntity {
 	@Property({ nullable: true, type: "string" })
 	password?: string | null;
 
-	@Property({ type: "boolean", default: true })
-	isActive: boolean = true;
+	@Property({ type: "boolean", default: false })
+	isActive: boolean = false;
 }

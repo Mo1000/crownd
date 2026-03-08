@@ -457,7 +457,17 @@ crownd/
 │   │   └── utils.ts
 │   ├── services/
 │   │   ├── api/
-│   │   │   └── admin.api.ts                 <- Tous les createServerFn admin
+│   │   │   └── admin/                       <- Server functions admin (1 fichier par domaine)
+│   │   │       ├── admin.admin.api.ts       <- KPIs dashboard, getAdminAdmins, createAdminAccount
+│   │   │       ├── organizer.admin.api.ts   <- getAdminOrganizers, detail, updateStatus, addCredits
+│   │   │       ├── event.admin.api.ts       <- getAdminEvents
+│   │   │       ├── vote.admin.api.ts        <- getAdminVotes
+│   │   │       ├── credit.admin.api.ts      <- getAdminCredits, getAdminCommissions
+│   │   │       ├── commission.admin.api.ts  <- getAdminCommissions
+│   │   │       ├── report.admin.api.ts      <- getAdminReports, getAdminRevenue
+│   │   │       ├── setting.admin.api.ts     <- getPlatformSettings, updatePlatformSetting, CreditPack CRUD
+│   │   │       ├── complaint.admin.api.ts   <- getAdminComplaints, updateComplaintStatus
+│   │   │       └── log.admin.api.ts         <- getAdminAuditLogs
 │   │   ├── hook/
 │   │   │   ├── queries/admin.service.ts     <- Hooks useQuery/useMutation admin
 │   │   │   └── mutates/auth.service.ts
@@ -925,6 +935,29 @@ DB columns   : camelCase          -> voteCount (MikroORM convention)
 - **Quotes:** Double quotes obligatoires
 - Toujours executer `pnpm check` avant de commit
 - Les imports sont organises automatiquement
+
+### Structure des Server Functions (API)
+
+Les server functions sont organisees par domaine metier dans `src/services/api/[domaine]/`.
+
+**Convention de nommage :** `[domaine].[contexte].api.ts`
+- `organizer.admin.api.ts` — fonctions admin pour les organisateurs
+- `event.admin.api.ts` — fonctions admin pour les evenements
+- Un fichier par domaine, jamais un fichier monolithique.
+
+**Quand ajouter une fonction :** l'ajouter dans le fichier du domaine correspondant, pas dans un fichier generique.
+
+### Dates avec moment.js
+
+`moment` est installe. Utiliser pour le formatage et la manipulation de dates :
+
+```typescript
+import moment from "moment";
+
+moment(date).format("DD MMM YYYY")       // "08 Mar 2026"
+moment(date).fromNow()                   // "il y a 2 jours"
+moment(date).locale("fr").format("LLLL") // format long localisé
+```
 
 ### Gestion des erreurs
 - Toujours utiliser des types `Result<T, E>` pour les operations critiques (paiements, votes)

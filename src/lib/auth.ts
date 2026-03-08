@@ -9,6 +9,7 @@ import {
 	sendVerifyEmailToOrganizer,
 	sendResetPasswordEmail,
 } from "#/services/mail/mail.service";
+import {afterVerificationEmail} from "#/lib/servers/auth/better-auth.ts";
 // import { tanstackStartCookies } from "better-auth/tanstack-start";
 
 // Initialize MikroORM synchronously for Better Auth (separate from server ORM)
@@ -34,6 +35,9 @@ export const auth = betterAuth({
         email: user.email,
         verifyUrl: url,
       });
+    },
+    async afterEmailVerification(user, ) {
+      await afterVerificationEmail({data:{userId: user.id, }})
     },
     sendOnSignUp: true,
   },

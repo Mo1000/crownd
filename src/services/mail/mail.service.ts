@@ -1,5 +1,4 @@
 import { sendMail } from "#/lib/mailer";
-import { env } from "#/lib/env";
 
 /**
  * Send admin credentials email when a super admin creates a new admin account.

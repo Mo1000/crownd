@@ -4,6 +4,7 @@ import {OrganizerStatusEnum, UserRoleEnum} from "#/enums/user.enum.ts";
 import z from "zod";
 import {CreditTransactionTypeEnum} from "#/enums/credit.enum.ts";
 import {EventStatusEnum} from "#/enums/event.enum.ts";
+import {sendAdminCredentialsEmail} from "#/services/mail/mail.service.ts";
 
 /**
  * Server function to create a new admin account and send credentials by email
@@ -18,9 +19,8 @@ export const createAdminAccount = createServerFn({method: "POST"})
   )
   .handler(async ({data}) => {
     const {auth} = await import("#/lib/auth");
-    const {sendAdminCredentialsEmail} = await import(
-      "#/services/mail/mail.service"
-      );
+
+
     const em = await getEm();
 
     // Check email is not already used
