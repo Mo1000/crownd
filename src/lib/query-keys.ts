@@ -99,6 +99,8 @@ export const queryKeys = {
   organizer: {
     all: ["organizer"] as const,
     dashboard: () => [...queryKeys.organizer.all, "dashboard"] as const,
+    events: () => [...queryKeys.organizer.all, "events"] as const,
+    eventDetail: (id: string) => [...queryKeys.organizer.all, "event", id] as const,
   },
 
   // Admin domain

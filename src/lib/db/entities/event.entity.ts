@@ -36,13 +36,13 @@ export class Event extends AppBaseEntity {
   @Property({ type: "json", nullable: true })
   customColors?: Record<string, string>;
 
-  @Property({ type: "date" })
+  @Property({ type: "datetime" })
   votingOpenAt!: Date;
 
-  @Property({ type: "date" })
+  @Property({ type: "datetime" })
   votingCloseAt!: Date;
 
-  @Property({ type: "Date", nullable: true })
+  @Property({ type: "datetime", nullable: true })
   ceremonyAt?: Date;
 
   @Enum({

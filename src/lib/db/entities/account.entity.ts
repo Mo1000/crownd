@@ -20,10 +20,10 @@ export class Account extends AppBaseEntity {
 	@Property({ nullable: true, type: TextType })
 	refreshToken?: string | null;
 
-	@Property({ type: "timestamp", nullable: true })
+	@Property({ type: "datetime", nullable: true })
 	accessTokenExpiresAt?: Date | null;
 
-	@Property({ type: "timestamp", nullable: true })
+	@Property({ type: "datetime", nullable: true })
 	refreshTokenExpiresAt?: Date | null;
 
 	@Property({ nullable: true, type: "string" })

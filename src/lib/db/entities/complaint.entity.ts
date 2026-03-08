@@ -36,7 +36,7 @@ export class Complaint extends AppBaseEntity {
 	@Property({ type: "text", nullable: true })
 	adminNote?: string;
 
-	@Property({ nullable: true, type: "Date" })
+	@Property({ nullable: true, type: "datetime" })
 	resolvedAt?: Date;
 
 	@Property({ type: "string", nullable: true })

@@ -4,6 +4,10 @@ import {
 	getOrganizerDashboard,
 	toggleOrganizerCategory,
 } from "#/services/api/organizer/dashboard.organizer.api";
+import {
+	getOrganizerEvents,
+	getOrganizerEventDetail,
+} from "#/services/api/organizer/events.organizer.api";
 
 export const useOrganizerDashboard = () => {
 	return useQuery({
@@ -13,11 +17,28 @@ export const useOrganizerDashboard = () => {
 	});
 };
 
+export const useOrganizerEvents = () => {
+	return useQuery({
+		queryKey: queryKeys.organizer.events(),
+		queryFn: () => getOrganizerEvents(),
+		staleTime: 30_000,
+	});
+};
+
+export const useOrganizerEventDetail = (eventId: string) => {
+	return useQuery({
+		queryKey: queryKeys.organizer.eventDetail(eventId),
+		queryFn: () => getOrganizerEventDetail({ data: { eventId } }),
+		staleTime: 30_000,
+		enabled: !!eventId,
+	});
+};
+
 export const useToggleOrganizerCategory = () => {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: (data: { categoryId: number; isActive: boolean }) =>
+		mutationFn: (data: { categoryId: string; isActive: boolean }) =>
 			toggleOrganizerCategory({ data }),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.dashboard() });

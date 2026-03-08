@@ -1,0 +1,217 @@
+import {createServerFn} from "@tanstack/react-start";
+import z from "zod";
+import {Category, Event, getEm, Nominee, Vote, VoteTransaction} from "#/lib/db";
+import {EventStatusEnum} from "#/enums/event.enum";
+import {VoteTypeEnum} from "#/enums/user.enum";
+import moment from "moment";
+import {ensureSession} from "#/lib/servers/auth/auth";
+import {QueryOrder} from "@mikro-orm/core";
+
+type UIStatus = "live" | "draft" | "closed";
+type BannerGradient = "music" | "culture" | "fashion";
+
+const GRADIENTS: BannerGradient[] = ["music", "culture", "fashion"];
+
+function statusToUI(status: EventStatusEnum): UIStatus {
+	if (status === EventStatusEnum.ACTIVE) return "live";
+	if (status === EventStatusEnum.CLOSED) return "closed";
+	return "draft";
+}
+
+function pickGradient(id: string): BannerGradient {
+	const hash = id.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
+	return GRADIENTS[hash % GRADIENTS.length];
+}
+
+function computeProgress(openAt: Date, closeAt: Date, status: EventStatusEnum): number {
+	if (status === EventStatusEnum.CLOSED) return 100;
+	if (status === EventStatusEnum.DRAFT) return 0;
+	const total = new Date(closeAt).getTime() - new Date(openAt).getTime();
+	const elapsed = Date.now() - openAt.getTime();
+	return Math.min(100, Math.max(0, Math.round((elapsed / total) * 100)));
+}
+
+/**
+ * Get the list of all events for the current organizer
+ */
+export const getOrganizerEvents = createServerFn({ method: "GET" }).handler(async () => {
+	try {
+    const { user } = await ensureSession();
+    const em = await getEm();
+
+    const events = await em.find(
+      Event,
+      { organizer: { id: user.id } },
+      { populate: ["categories", "nominees"], orderBy: { createdAt: QueryOrder.DESC } },
+    );
+
+    const eventIds = events.map((e) => e.id);
+
+    const allVotes = eventIds.length
+      ? await em.find(Vote, { event: { id: { $in: eventIds } } })
+      : [];
+
+    const allTransactions = eventIds.length
+      ? await em.find(VoteTransaction, { event: { id: { $in: eventIds } } })
+      : [];
+
+    const list = events.map((e) => {
+      const votes = allVotes
+        .filter((v) => (v.event as any).id === e.id)
+        .reduce((sum, v) => sum + v.voteCount, 0);
+
+      const revenue = allTransactions
+        .filter((t) => (t.event as any).id === e.id)
+        .reduce((sum, t) => sum + t.netAmount, 0);
+
+      const closeAt = moment(e.votingCloseAt);
+      const daysRemaining = Math.max(0, closeAt.diff(moment(), "days"));
+
+      return {
+        id: e.id,
+        name: e.name,
+        emoji: "🎉",
+        status: statusToUI(e.status),
+        slug: e.slug,
+        location: "—",
+        categories: e.categories.count(),
+        nominees: e.nominees.count(),
+        votes,
+        revenue,
+        daysRemaining,
+        progress: computeProgress(e.votingOpenAt, e.votingCloseAt, e.status),
+        closingDate: e.status !== EventStatusEnum.DRAFT ? closeAt.format("D MMM YYYY") : null,
+        bannerGradient: pickGradient(e.id),
+      };
+    });
+
+    const liveCount = list.filter((e) => e.status === "live").length;
+
+    return { events: list, total: list.length, liveCount };
+  }catch (e) {
+    console.log(e,"amos")
+  }
+});
+
+/**
+ * Get full detail of one event (organizer must own it)
+ */
+export const getOrganizerEventDetail = createServerFn({ method: "POST" })
+	.inputValidator(z.object({ eventId: z.string() }))
+	.handler(async ({ data }) => {
+		const { user } = await ensureSession();
+		const em = await getEm();
+
+		const event = await em.findOneOrFail(Event, data.eventId, {
+			populate: ["categories", "nominees", "juryMembers"],
+		});
+
+		// Ownership check
+		if ((event.organizer as any).id !== user.id) {
+			throw new Error("Accès refusé.");
+		}
+
+		// --- Votes ---
+		const votes = await em.find(Vote, { event });
+		const totalVotes = votes.reduce((sum, v) => sum + v.voteCount, 0);
+		const todayStart = moment().startOf("day").toDate();
+		const votesToday = votes
+			.filter((v) => v.createdAt >= todayStart)
+			.reduce((sum, v) => sum + v.voteCount, 0);
+
+		// --- Revenue ---
+		const transactions = await em.find(VoteTransaction, { event });
+		const totalGross = transactions.reduce((sum, t) => sum + t.totalAmount, 0);
+		const totalCommission = transactions.reduce((sum, t) => sum + t.crowndCommission, 0);
+		const revenueNet = totalGross - totalCommission;
+
+		// --- Categories + stats ---
+		const categories = await em.find(
+			Category,
+			{ event },
+			{ orderBy: { order: "ASC" } },
+		);
+
+		const categoriesData = await Promise.all(
+			categories.map(async (cat) => {
+				const catVotes = votes
+					.filter((v) => (v.category as any).id === cat.id)
+					.reduce((sum, v) => sum + v.voteCount, 0);
+				const nomineeCount = await em.count(Nominee, { category: cat });
+				return {
+					id: cat.id,
+					icon: cat.emoji ?? "📂",
+					name: cat.name,
+					nominees: nomineeCount,
+					type: cat.voteType as "paid" | "free",
+					votes: catVotes,
+					active: cat.isActive,
+					order: cat.order,
+				};
+			}),
+		);
+
+		const activeCategories = categories.filter((c) => c.isActive).length;
+
+		// --- Leaderboard ---
+		const nominees = await em.find(
+			Nominee,
+			{ event },
+			{ populate: ["category"] },
+		);
+
+		const nomineeVoteMap = new Map<string, number>();
+		for (const v of votes) {
+			const nid = (v.nominee as any).id;
+			nomineeVoteMap.set(nid, (nomineeVoteMap.get(nid) ?? 0) + v.voteCount);
+		}
+
+		const topVotes = Math.max(...Array.from(nomineeVoteMap.values()), 1);
+		const leaderboard = nominees
+			.map((n) => ({ nominee: n, votes: nomineeVoteMap.get(n.id) ?? 0 }))
+			.sort((a, b) => b.votes - a.votes)
+			.slice(0, 10)
+			.map(({ nominee, votes }, i) => ({
+				rank: i + 1,
+				emoji: (nominee.category as any)?.emoji ?? "🏆",
+				name: nominee.name,
+				category: (nominee.category as any)?.name ?? "—",
+				votes,
+				percentage: Math.round((votes / topVotes) * 100),
+			}));
+
+		// --- Closing date / days remaining ---
+		const closeAt = moment(event.votingCloseAt);
+		const daysRemaining = Math.max(0, closeAt.diff(moment(), "days"));
+
+		// --- Paid votes detection ---
+		const hasPaidVotes = categories.some((c) => c.voteType === VoteTypeEnum.PAID);
+		const pricePerVote = categories.find((c) => c.voteType === VoteTypeEnum.PAID)?.pricePerVote;
+
+		return {
+			event: {
+				id: event.id,
+				name: event.name,
+				emoji: "🎉",
+				status: statusToUI(event.status),
+				slug: event.slug,
+				location: "—",
+				nominees: nominees.length,
+				closingDate: closeAt.format("D MMM"),
+				categories: categories.length,
+				daysRemaining,
+				votes: { total: totalVotes, todayIncrease: votesToday },
+				revenue: { net: revenueNet, trend: "up" as const },
+				categoriesActive: activeCategories,
+				categoriesTotal: categories.length,
+				settings: {
+					paidVotes: hasPaidVotes,
+					pricePerVote,
+					publicResults: event.allowPublicResults,
+					jury: event.juryEnabled,
+				},
+			},
+			categories: categoriesData,
+			leaderboard,
+		};
+	});
