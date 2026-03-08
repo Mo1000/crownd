@@ -31,6 +31,7 @@ import type {
   ComplaintTypeEnum,
 } from "#/enums/complaint.enum";
 import useDebounce from "#/hooks/use-debounce.ts";
+import {PlatformSettingsEnum} from "#/enums/settings.enum.ts";
 
 /**
  * Hook to fetch admin dashboard KPIs
@@ -289,7 +290,7 @@ export const usePlatformSettings = () => {
 export const useUpdatePlatformSetting = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { key: string; value: string }) =>
+    mutationFn: (data: { key: PlatformSettingsEnum; value: string }) =>
       updatePlatformSetting({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.settings() });

@@ -1,5 +1,6 @@
-import { Entity, Property } from "@mikro-orm/core";
+import {Entity, Enum, Property} from "@mikro-orm/core";
 import { AppBaseEntity } from "./base.entity";
+import {PlatformSettingsEnum} from "#/enums/settings.enum.ts";
 
 /**
  * Platform Setting Entity
@@ -7,8 +8,8 @@ import { AppBaseEntity } from "./base.entity";
  */
 @Entity({ tableName: "platform_settings" })
 export class PlatformSetting extends AppBaseEntity {
-	@Property({ type: "string", unique: true })
-	key!: string;
+  @Enum({items:()=>PlatformSettingsEnum,type: "string", unique: true })
+	key!: PlatformSettingsEnum;
 
 	@Property({ type: "text" })
 	value!: string;
@@ -21,4 +22,9 @@ export class PlatformSetting extends AppBaseEntity {
 
 	@Property({ type: "string", default: "string" })
 	valueType: "string" | "number" | "boolean" = "string";
+
+
+  @Property({ type: "boolean", default: false, nullable: true })
+  isDisabled?: boolean = false;
+
 }

@@ -16,6 +16,8 @@ import {
 	useUpdatePlatformSetting,
 } from "#/services/hook/queries/admin.service";
 import { ErrorState, LoadingState } from "#/components/states";
+import {PlatformSettingsEnum} from "#/enums/settings.enum.ts";
+import type {PlatformSettingData} from "#/types/entities.ts";
 
 export const Route = createFileRoute("/_authed/admin/settings")({
 	component: SettingsPage,
@@ -29,9 +31,9 @@ const SECTION_CONFIG = [
 		color: "text-crownd-green",
 		bgColor: "bg-crownd-green-dim",
 		keys: [
-			"commission_rate",
-			"credit_price_fcfa",
-			"min_credit_pack",
+      PlatformSettingsEnum.commission_rate,
+      PlatformSettingsEnum.credit_price,
+      PlatformSettingsEnum.min_credit_pack,
 		],
 	},
 	{
@@ -40,7 +42,8 @@ const SECTION_CONFIG = [
 		icon: Bell,
 		color: "text-crownd-amber",
 		bgColor: "bg-crownd-amber-dim",
-		keys: ["low_credit_alert_threshold"],
+		keys: [
+    PlatformSettingsEnum.low_credit_alert_threshold,],
 	},
 	{
 		id: "platform",
@@ -48,7 +51,9 @@ const SECTION_CONFIG = [
 		icon: Globe,
 		color: "text-crownd-blue",
 		bgColor: "bg-crownd-blue-dim",
-		keys: ["platform_name", "support_email", "max_events_per_organizer"],
+		keys: [
+      PlatformSettingsEnum.platform_name,PlatformSettingsEnum.support_email,PlatformSettingsEnum.max_events_per_organizer,
+    ],
 	},
 	{
 		id: "security",
@@ -56,25 +61,18 @@ const SECTION_CONFIG = [
 		icon: Shield,
 		color: "text-crownd-purple",
 		bgColor: "bg-crownd-purple-dim",
-		keys: ["vote_rate_limit_per_minute"],
+		keys: [PlatformSettingsEnum.vote_rate_limit_per_minute],
 	},
 ];
 
-type SettingItem = {
-	id: string;
-	key: string;
-	value: string;
-	label: string;
-	description: string | null;
-	valueType: string;
-};
+
 
 function SettingField({
 	setting,
 	onSave,
 	isSaving,
 }: {
-	setting: SettingItem;
+	setting: PlatformSettingData;
 	onSave: (key: string, value: string) => void;
 	isSaving: boolean;
 }) {
@@ -120,6 +118,7 @@ function SettingField({
 						value={localValue}
 						onChange={(e) => setLocalValue(e.target.value)}
 						min={setting.valueType === "number" ? "0" : undefined}
+            disabled={setting.isDisabled}
 						className="w-36 px-3 py-2 rounded-lg border border-divider bg-surface text-content text-sm text-right focus:outline-none focus:border-crownd-blue focus:ring-1 focus:ring-crownd-blue transition-colors"
 					/>
 				)}
@@ -225,7 +224,7 @@ function SettingsPage() {
 									{sectionSettings.map((setting) => (
 										<SettingField
 											key={setting.key}
-											setting={setting}
+											setting={setting as PlatformSettingData}
 											onSave={handleSave}
 											isSaving={updateSetting.isPending}
 										/>
@@ -263,13 +262,13 @@ function SettingsPage() {
 						</div>
 						{(() => {
 							const pricePerCredit = Number(
-								settingsByKey["credit_price_fcfa"]?.value || 100
+								settingsByKey[PlatformSettingsEnum.credit_price]?.value || 100
 							);
 							const minPack = Number(
-								settingsByKey["min_credit_pack"]?.value || 50
+								settingsByKey[PlatformSettingsEnum.min_credit_pack]?.value || 50
 							);
 							const commissionRate = Number(
-								settingsByKey["commission_rate"]?.value || 10
+								settingsByKey[PlatformSettingsEnum.commission_rate]?.value || 10
 							);
 
 							return (

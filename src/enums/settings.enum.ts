@@ -1,0 +1,15 @@
+export enum PlatformSettingsEnum {
+	commission_rate = "commission_rate",
+	credit_price = "credit_price",
+	min_credit_pack = "min_credit_pack",
+	low_credit_alert_threshold = "low_credit_alert_threshold",
+	support_email = "support_email",
+	platform_name = "platform_name",
+	max_events_per_organizer = "max_events_per_organizer",
+	vote_rate_limit_per_minute = "vote_rate_limit_per_minute",
+	event_cost_base = "event_cost_base",
+	event_cost_paid_votes = "event_cost_paid_votes",
+	event_cost_jury = "event_cost_jury",
+	event_cost_custom_page = "event_cost_custom_page",
+	event_cost_export = "event_cost_export",
+}

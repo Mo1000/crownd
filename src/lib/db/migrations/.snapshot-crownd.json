@@ -2392,8 +2392,8 @@
         },
         "key": {
           "name": "key",
-          "type": "varchar(255)",
-          "length": 255,
+          "type": "text",
+          "length": null,
           "precision": null,
           "scale": null,
           "nullable": false,
@@ -2403,8 +2403,22 @@
           "comment": null,
           "primary": false,
           "unique": true,
-          "enumItems": [],
-          "mappedType": "string"
+          "enumItems": [
+            "commission_rate",
+            "credit_price",
+            "min_credit_pack",
+            "low_credit_alert_threshold",
+            "support_email",
+            "platform_name",
+            "max_events_per_organizer",
+            "vote_rate_limit_per_minute",
+            "event_cost_base",
+            "event_cost_paid_votes",
+            "event_cost_jury",
+            "event_cost_custom_page",
+            "event_cost_export"
+          ],
+          "mappedType": "enum"
         },
         "value": {
           "name": "value",
@@ -2469,6 +2483,22 @@
           "unique": false,
           "enumItems": [],
           "mappedType": "string"
+        },
+        "is_disabled": {
+          "name": "is_disabled",
+          "type": "bool",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": true,
+          "default": "false",
+          "unsigned": false,
+          "autoincrement": false,
+          "comment": null,
+          "primary": false,
+          "unique": false,
+          "enumItems": [],
+          "mappedType": "boolean"
         }
       },
       "name": "platform_settings",

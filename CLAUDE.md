@@ -682,7 +682,7 @@ export class PlatformSetting extends AppBaseEntity {
   @Property({ nullable: true }) description?: string;
   @Property({ default: 'string' }) valueType!: 'string' | 'number' | 'boolean';
 }
-// Cles gerees : commission_rate, credit_price_fcfa, min_credit_pack,
+// Cles gerees : commission_rate, credit_price, min_credit_pack,
 // low_credit_alert_threshold, support_email, platform_name,
 // max_events_per_organizer, vote_rate_limit_per_minute,
 // event_cost_base, event_cost_paid_votes, event_cost_jury,
