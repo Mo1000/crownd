@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import * as XLSX from "xlsx";
 import {
   Vote,
   Search,
@@ -84,6 +85,35 @@ function VotesPage() {
     return new Intl.NumberFormat("fr-FR").format(num);
   };
 
+  const handleExport = () => {
+    const wb = XLSX.utils.book_new();
+
+    const headers = ["Nominé", "Catégorie", "Événement", "Type", "Quantité", "Montant (FCFA)", "Email votant", "Date"];
+    const rows = votes.map((v) => [
+      v.nominee,
+      v.category,
+      v.event,
+      v.isPaid ? "Payant" : "Gratuit",
+      v.voteCount,
+      v.isPaid ? v.totalAmount : 0,
+      v.voterEmail ?? "",
+      v.votedAt,
+    ]);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers, ...rows]), "Votes");
+
+    const statsRows = [
+      ["Indicateur", "Valeur"],
+      ["Total votes", stats.total],
+      ["Votes payants", stats.paid],
+      ["Votes gratuits", stats.free],
+      ["Revenus votes (FCFA)", stats.revenue],
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(statsRows), "Stats");
+
+    const date = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `crownd-votes-${date}.xlsx`);
+  };
+
   const getVoteTypeBadge = (isPaid: boolean) => {
     if (isPaid) {
       return (
@@ -114,6 +144,7 @@ function VotesPage() {
         <div className='flex items-center gap-2'>
           <button
             type='button'
+            onClick={handleExport}
             className='px-3 md:px-4 py-2 rounded-lg bg-crownd-blue hover:bg-crownd-blue-light text-white text-[10px] md:text-xs font-bold transition-colors'
           >
             Exporter

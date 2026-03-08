@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import * as XLSX from "xlsx";
 import {
   Users,
   Calendar,
@@ -67,6 +68,75 @@ function ReportsPage() {
     return new Intl.NumberFormat("fr-FR").format(num);
   };
 
+  const handleExport = () => {
+    const wb = XLSX.utils.book_new();
+    const date = new Date().toISOString().slice(0, 10);
+
+    // Sheet 1 — Vue d'ensemble
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      ["Rapport Crownd — Vue d'ensemble", date],
+      [],
+      ["Indicateur", "Valeur"],
+      ["Utilisateurs total", overview.totalUsers],
+      ["Nouveaux utilisateurs (ce mois)", overview.recentUsers],
+      ["Organisateurs total", overview.totalOrganizers],
+      ["Organisateurs en attente", overview.pendingOrganizers],
+      ["Événements total", overview.totalEvents],
+      ["Événements actifs", overview.activeEvents],
+      ["Événements terminés", overview.completedEvents],
+      ["Événements brouillons", overview.draftEvents],
+      ["Catégories total", overview.totalCategories],
+      ["Nominés total", overview.totalNominees],
+      ["Votes total", overview.totalVotes],
+      ["Votes récents (cette semaine)", overview.recentVotes],
+    ]), "Vue d'ensemble");
+
+    // Sheet 2 — Financier
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      ["Rapport Crownd — Financier", date],
+      [],
+      ["Indicateur", "Valeur (FCFA)"],
+      ["Revenus totaux", financial.totalRevenue],
+      ["Commissions totales", financial.totalCommissions],
+      ["Revenus nets", financial.netRevenue],
+      ["Revenus ventes crédits", financial.creditsRevenue],
+      ["Crédits vendus (quantité)", financial.totalCreditsSold],
+      ["Taux commission moyen", financial.avgCommissionRate],
+      ["Revenu moyen par événement", financial.avgRevenuePerEvent],
+    ]), "Financier");
+
+    // Sheet 3 — Engagement
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      ["Rapport Crownd — Engagement", date],
+      [],
+      ["Indicateur", "Valeur"],
+      ["Votes moyens par événement", engagement.avgVotesPerEvent],
+      ["Transactions de votes total", engagement.totalVoteTransactions],
+      ["Votes récents (cette semaine)", engagement.recentVotes],
+    ]), "Engagement");
+
+    // Sheet 4 — Distribution événements
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      ["Rapport Crownd — Événements", date],
+      [],
+      ["Statut", "Nombre"],
+      ["Actifs", overview.activeEvents],
+      ["Terminés", overview.completedEvents],
+      ["Brouillons", overview.draftEvents],
+      ["Total", overview.totalEvents],
+    ]), "Événements");
+
+    // Sheet 5 — Revenus 7 jours
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      ["Rapport Crownd — Revenus 7 derniers jours", date],
+      [],
+      ["Date", "Revenus (FCFA)"],
+      ...trends.dailyRevenue.map((d) => [d.date, d.revenue]),
+    ]), "Revenus 7j");
+
+    XLSX.writeFile(wb, `crownd-rapport-complet-${date}.xlsx`);
+  };
+
   const formatCurrency = (num: number) => {
     return new Intl.NumberFormat("fr-FR", {
       style: "currency",
@@ -90,6 +160,13 @@ function ReportsPage() {
             Vue d'ensemble de la plateforme et tendances
           </p>
         </div>
+        <button
+          type='button'
+          onClick={handleExport}
+          className='px-3 md:px-4 py-2 rounded-lg bg-crownd-blue hover:bg-crownd-blue-light text-white text-[10px] md:text-xs font-bold transition-colors'
+        >
+          Exporter rapport complet
+        </button>
       </div>
 
       {/* Content */}

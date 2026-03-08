@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import * as XLSX from "xlsx";
 import {
   DollarSign,
   CreditCard,
@@ -148,6 +149,24 @@ function RevenuePage() {
     return new Intl.NumberFormat("fr-FR").format(num);
   };
 
+  const handleExport = () => {
+    const wb = XLSX.utils.book_new();
+
+    const rows = [
+      ["Indicateur", "Valeur (FCFA)"],
+      ["Revenus totaux", stats.total],
+      ["Ventes crédits", stats.creditsSales],
+      ["Commissions votes", stats.commissions],
+      ["Revenus nets (total - commissions)", stats.total - stats.commissions],
+      ["Votes payants (quantité)", stats.paidVotes],
+      ["Taux commission", stats.commissionRate],
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Revenus");
+
+    const date = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `crownd-revenus-${date}.xlsx`);
+  };
+
   const formatCurrency = (num: number) => {
     return new Intl.NumberFormat("fr-FR", {
       style: "currency",
@@ -171,6 +190,7 @@ function RevenuePage() {
         <div className='flex items-center gap-2'>
           <button
             type='button'
+            onClick={handleExport}
             className='px-3 md:px-4 py-2 rounded-lg bg-crownd-blue hover:bg-crownd-blue-light text-white text-[10px] md:text-xs font-bold transition-colors'
           >
             Exporter

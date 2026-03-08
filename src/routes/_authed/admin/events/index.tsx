@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import * as XLSX from "xlsx";
 import {
   Calendar,
   Search,
@@ -76,6 +77,35 @@ function RouteComponent() {
     closed: 0,
   };
 
+  const handleExport = () => {
+    const wb = XLSX.utils.book_new();
+
+    const headers = ["Nom", "Organisateur", "Statut", "Votes", "Revenus (FCFA)", "Catégories", "Nominés", "Clôture"];
+    const rows = events.map((e) => [
+      e.name,
+      e.organizer,
+      e.status,
+      e.totalVotes,
+      e.revenue,
+      e.categories,
+      e.nominees,
+      e.votingCloseAt ?? "",
+    ]);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers, ...rows]), "Événements");
+
+    const statsRows = [
+      ["Indicateur", "Valeur"],
+      ["Total", stats.total],
+      ["Live", stats.active],
+      ["Brouillon", stats.draft],
+      ["Terminés", stats.closed],
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(statsRows), "Stats");
+
+    const date = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `crownd-evenements-${date}.xlsx`);
+  };
+
   const formatDate = (dateString: string | null) => {
     if (!dateString) return "Non définie";
     const date = new Date(dateString);
@@ -131,6 +161,7 @@ function RouteComponent() {
         <div className='flex items-center gap-2'>
           <button
             type='button'
+            onClick={handleExport}
             className='px-3 md:px-4 py-2 rounded-lg bg-crownd-blue hover:bg-crownd-blue-light text-white text-[10px] md:text-xs font-bold transition-colors'
           >
             Exporter

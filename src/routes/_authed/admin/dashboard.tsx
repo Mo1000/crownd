@@ -11,6 +11,8 @@ import {
   Users,
   Vote,
 } from "lucide-react";
+import StatsCard from "#/components/StatsCard";
+import * as XLSX from "xlsx";
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow,} from "#/components/ui/table";
 import {useState} from "react";
 import {OrganizerStatusEnum} from "#/enums/user.enum";
@@ -77,6 +79,44 @@ function AdminDashboard() {
     endIndex
   );
 
+  const handleExport = () => {
+    const wb = XLSX.utils.book_new();
+
+    // Sheet 1 - KPIs
+    const kpiRows = [
+      ["Indicateur", "Valeur"],
+      ["Organisateurs", kpis?.organizers || 0],
+      ["Événements actifs", kpis?.activeEvents || 0],
+      ["Votes totaux", kpis?.totalVotes || 0],
+      ["Crédits vendus", kpis?.creditsSold || 0],
+      ["Revenus Crownd (FCFA)", revenue?.total || 0],
+      ["Ventes crédits (FCFA)", revenue?.creditsSales || 0],
+      ["Commissions votes (FCFA)", revenue?.commissions || 0],
+      ["Votes payants", revenue?.paidVotes || 0],
+      ["Taux commission", revenue?.commissionRate || "0%"],
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(kpiRows), "KPIs");
+
+    // Sheet 2 - Organisateurs
+    const orgHeaders = ["Nom", "Email", "Statut", "Crédits", "Événements", "Inscrit le"];
+    const orgRows = (organizers?.data || []).map((org: OrganizerData) => [
+      org.name,
+      org.email,
+      org.status,
+      org.credits,
+      org.events,
+      org.registeredDate,
+    ]);
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.aoa_to_sheet([orgHeaders, ...orgRows]),
+      "Organisateurs"
+    );
+
+    const date = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `crownd-dashboard-${date}.xlsx`);
+  };
+
   if (!user) {
     throw redirect({to: "/auth/login"});
   }
@@ -105,6 +145,7 @@ function AdminDashboard() {
           </button>
           <button
             type='button'
+            onClick={handleExport}
             className='px-3 md:px-4 py-2 rounded-lg bg-crownd-blue hover:bg-crownd-blue-light text-white text-[10px] md:text-xs font-bold transition-colors'
           >
             Exporter
@@ -140,95 +181,50 @@ function AdminDashboard() {
 
         {/* KPIs */}
         <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6'>
-          {/* Organisateurs */}
-          <div className='rounded-[10px] border border-divider bg-surface p-[18px] shadow-sm'>
-            <div className='flex items-start justify-between mb-2.5'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Organisateurs
-              </span>
-              <div className='w-7 h-7 rounded-[7px] bg-crownd-blue-dim flex items-center justify-center'>
-                <Users className='w-[13px] h-[13px] text-crownd-blue'/>
-              </div>
-            </div>
-            <div className='text-[26px] font-extrabold leading-none mb-1 text-crownd-blue'>
-              {kpis?.organizers || 0}
-            </div>
-            <div className='text-[11px] font-semibold text-content-secondary'>
-              Total inscrits
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-blue'
+            condition={false}
+            onClick={() => navigate({ to: "/admin/organizers" })}
+            stats={{ value: kpis?.organizers || 0, title: "Organisateurs", subtitle: "Total inscrits" }}
+          >
+            <Users className='w-4 h-4 text-crownd-blue' />
+          </StatsCard>
 
-          {/* Événements actifs */}
-          <div className='rounded-[10px] border border-divider bg-surface p-[18px] shadow-sm'>
-            <div className='flex items-start justify-between mb-2.5'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Événements actifs
-              </span>
-              <div className='w-7 h-7 rounded-[7px] bg-crownd-green-dim flex items-center justify-center'>
-                <Calendar className='w-[13px] h-[13px] text-crownd-green'/>
-              </div>
-            </div>
-            <div className='text-[26px] font-extrabold leading-none mb-1 text-crownd-green'>
-              {kpis?.activeEvents || 0}
-            </div>
-            <div className='text-[11px] font-semibold text-crownd-green'>
-              En cours
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-green'
+            condition={false}
+            onClick={() => navigate({ to: "/admin/events" })}
+            stats={{ value: kpis?.activeEvents || 0, title: "Événements actifs", subtitle: "En cours" }}
+          >
+            <Calendar className='w-4 h-4 text-crownd-green' />
+          </StatsCard>
 
-          {/* Votes totaux */}
-          <div className='rounded-[10px] border border-divider bg-surface p-[18px] shadow-sm'>
-            <div className='flex items-start justify-between mb-2.5'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Votes totaux
-              </span>
-              <div className='w-7 h-7 rounded-[7px] bg-crownd-blue-dim flex items-center justify-center'>
-                <Vote className='w-[13px] h-[13px] text-crownd-blue'/>
-              </div>
-            </div>
-            <div className='text-[26px] font-extrabold leading-none mb-1 text-content'>
-              {formatNumber(kpis?.totalVotes || 0)}
-            </div>
-            <div className='text-[11px] font-semibold text-content-secondary'>
-              Tous événements
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-blue'
+            condition={false}
+            onClick={() => navigate({ to: "/admin/votes" })}
+            stats={{ value: formatNumber(kpis?.totalVotes || 0), title: "Votes totaux", subtitle: "Tous événements" }}
+          >
+            <Vote className='w-4 h-4 text-crownd-blue' />
+          </StatsCard>
 
-          {/* Revenus Crownd */}
-          <div className='rounded-[10px] border border-divider bg-surface p-[18px] shadow-sm'>
-            <div className='flex items-start justify-between mb-2.5'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Revenus Crownd
-              </span>
-              <div className='w-7 h-7 rounded-[7px] bg-crownd-green-dim flex items-center justify-center'>
-                <DollarSign className='w-[13px] h-[13px] text-crownd-green'/>
-              </div>
-            </div>
-            <div className='text-[26px] font-extrabold leading-none mb-1 text-crownd-green'>
-              {formatNumber(revenue?.total || 0)}
-            </div>
-            <div className='text-[11px] font-semibold text-content-secondary'>
-              FCFA total
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-green'
+            condition={false}
+            onClick={() => navigate({ to: "/admin/revenue" })}
+            stats={{ value: formatNumber(revenue?.total || 0), title: "Revenus Crownd", subtitle: "FCFA total" }}
+          >
+            <DollarSign className='w-4 h-4 text-crownd-green' />
+          </StatsCard>
 
-          {/* Crédits vendus */}
-          <div className='rounded-[10px] border border-divider bg-surface p-[18px] shadow-sm'>
-            <div className='flex items-start justify-between mb-2.5'>
-              <span className='text-[11px] font-medium text-content-secondary'>
-                Crédits vendus
-              </span>
-              <div className='w-7 h-7 rounded-[7px] bg-crownd-purple-dim flex items-center justify-center'>
-                <CreditCard className='w-[13px] h-[13px] text-crownd-purple'/>
-              </div>
-            </div>
-            <div className='text-[26px] font-extrabold leading-none mb-1 text-crownd-purple'>
-              {formatNumber(kpis?.creditsSold || 0)}
-            </div>
-            <div className='text-[11px] font-semibold text-content-secondary'>
-              Crédits actifs
-            </div>
-          </div>
+          <StatsCard
+            color='crownd-purple'
+            condition={false}
+            onClick={() => navigate({ to: "/admin/credits" })}
+            stats={{ value: formatNumber(kpis?.creditsSold || 0), title: "Crédits vendus", subtitle: "Crédits actifs" }}
+          >
+            <CreditCard className='w-4 h-4 text-crownd-purple' />
+          </StatsCard>
         </div>
 
         {/* Revenue Panel */}
@@ -633,12 +629,13 @@ function AdminDashboard() {
                     </div>
                   </div>
                   <div className='flex items-center gap-1.5'>
-                    <button
-                      type='button'
-                      className='flex-1 px-2.5 py-1.5 rounded border border-crownd-blue-border text-crownd-blue text-[10px] font-bold hover:bg-crownd-blue-dim transition-colors'
+                    <RouterLink
+                      to='/admin/organizers/$organizerId'
+                      params={{ organizerId: String(org.id) }}
+                      className='flex-1 px-2.5 py-1.5 rounded border border-crownd-blue-border text-crownd-blue text-[10px] font-bold hover:bg-crownd-blue-dim transition-colors text-center'
                     >
                       Voir
-                    </button>
+                    </RouterLink>
                     {org.status === OrganizerStatusEnum.SUSPENDED ? (
                       <button
                         type='button'

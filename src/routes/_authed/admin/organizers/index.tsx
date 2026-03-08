@@ -1,4 +1,5 @@
 import {createFileRoute, Link} from "@tanstack/react-router";
+import * as XLSX from "xlsx";
 import {debounce, parseAsInteger, parseAsStringEnum, useQueryState,} from "nuqs";
 import {useAdminOrganizers} from "#/services/hook/queries/admin.service";
 import {AdminTable, StatusBadge} from "#/components/admin/AdminTable";
@@ -56,6 +57,34 @@ function OrganizersPage() {
     limit: 10,
     totalCount: 0,
     totalPages: 0,
+  };
+
+  const handleExport = () => {
+    const wb = XLSX.utils.book_new();
+
+    const headers = ["Nom", "Email", "Statut", "Crédits", "Événements", "Inscrit le"];
+    const rows = (filteredData || []).map((org) => [
+      org.name,
+      org.email,
+      org.status,
+      org.credits,
+      org.events,
+      org.registeredDate,
+    ]);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers, ...rows]), "Organisateurs");
+
+    const statsRows = [
+      ["Indicateur", "Valeur"],
+      ["Total", stats.total],
+      ["Actifs", stats.active],
+      ["Nouveaux", stats.new],
+      ["Suspendus", stats.suspended],
+      ["Crédits faibles (< 15)", stats.lowCredit],
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(statsRows), "Stats");
+
+    const date = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `crownd-organisateurs-${date}.xlsx`);
   };
 
   // Handle status filter - updates URL and resets to page 1
@@ -178,6 +207,7 @@ function OrganizersPage() {
         <div className='flex items-center gap-2'>
           <button
             type='button'
+            onClick={handleExport}
             className='px-3 md:px-4 py-2 rounded-lg bg-crownd-blue hover:bg-crownd-blue-light text-white text-[10px] md:text-xs font-bold transition-colors'
           >
             Exporter
