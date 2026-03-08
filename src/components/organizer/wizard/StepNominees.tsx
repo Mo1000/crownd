@@ -5,12 +5,14 @@ import { Plus, Trash2, Upload, User } from "lucide-react";
 import InputField from "#/ui/inputs/InputField";
 import Textarea from "#/ui/inputs/Textarea";
 import type { WizardStepProps, EventFormData } from "#/types/organizer";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { uploadFileToCloudinary } from "#/services/api/upload/upload.api";
+import { notify } from "#/utils/toast/toast";
 
 type StepNomineesProps = WizardStepProps;
 
 export function StepNominees({ onNext, onBack }: StepNomineesProps) {
-	const { control, watch, trigger } = useFormContext<EventFormData>();
+	const { control, watch, trigger, setValue } = useFormContext<EventFormData>();
 	const { fields, append, remove } = useFieldArray({
 		control,
 		name: "step3.nominees",
@@ -21,6 +23,20 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 	const [selectedCategory, setSelectedCategory] = useState<string>(
 		categories[0]?.id || "",
 	);
+	const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
+	const fileInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
+
+	const handlePhotoUpload = async (index: number, file: File) => {
+		setUploadingIndex(index);
+		try {
+			const url = await uploadFileToCloudinary(file);
+			setValue(`step3.nominees.${index}.photoUrl` as const, url);
+		} catch (err: any) {
+			notify(err?.message ?? "Erreur lors de l'upload.", { type: "error" });
+		} finally {
+			setUploadingIndex(null);
+		}
+	};
 
 	const handleAddNominee = (categoryId: string) => {
 		append({
@@ -162,16 +178,31 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 													alt={nominee.name}
 													className="w-full h-full object-cover"
 												/>
+											) : uploadingIndex === index ? (
+												<div className="w-5 h-5 border-2 border-crownd-blue border-t-transparent rounded-full animate-spin" />
 											) : (
 												<User className="w-8 h-8 text-(--text-tertiary)" />
 											)}
 										</div>
+										<input
+											ref={(el) => { fileInputRefs.current[index] = el; }}
+											type="file"
+											accept="image/*"
+											className="hidden"
+											onChange={(e) => {
+												const file = e.target.files?.[0];
+												if (file) handlePhotoUpload(index, file);
+												e.target.value = "";
+											}}
+										/>
 										<button
 											type="button"
-											className="mt-2 w-full text-xs font-semibold text-crownd-blue hover:underline flex items-center justify-center gap-1"
+											disabled={uploadingIndex === index}
+											onClick={() => fileInputRefs.current[index]?.click()}
+											className="mt-2 w-full text-xs font-semibold text-crownd-blue hover:underline flex items-center justify-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
 										>
 											<Upload className="w-3 h-3" />
-											Upload
+											{uploadingIndex === index ? "Upload..." : "Upload"}
 										</button>
 									</div>
 
@@ -211,14 +242,6 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 												className="resize-none"
 											/>
 										</div>
-
-										{/* Photo URL (temporary - will be replaced with upload) */}
-										<InputField
-											name={getName(index, "photoUrl")}
-											type="url"
-											label="URL de la photo (temporaire)"
-											placeholder="https://example.com/photo.jpg"
-										/>
 									</div>
 								</div>
 							</div>

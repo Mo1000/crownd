@@ -34,6 +34,15 @@ export const env = {
 		url: required("DATABASE_URL"),
 	},
 
+	// ── Cloudinary ────────────────────────────────────────────────────────────
+	cloudinary: {
+		cloudName: optional("VITE_CLOUDINARY_CLOUD_NAME", "") as string,
+		apiKey: optional("VITE_CLOUDINARY_API_KEY", "") as string,
+		folder: optional("VITE_CLOUDINARY_FOLDER", "crownd") as string,
+		uploadPreset: optional("VITE_CLOUDINARY_UPLOAD_PRESET", "") as string,
+		maxFileSizeMb: Number(optional("VITE_MAX_FILE_SIZE", "3")),
+	},
+
 	// ── Mailer ────────────────────────────────────────────────────────────────
 	mail: {
 		/** Set to "true" to actually send emails */
