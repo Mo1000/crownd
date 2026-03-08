@@ -1629,3 +1629,72 @@ export const deleteCreditPack = createServerFn({ method: "POST" })
       throw error;
     }
   });
+
+/**
+ * Server function to list all admin users
+ */
+export const getAdminAdmins = createServerFn({ method: "POST" }).handler(
+	async () => {
+		const em = await getEm();
+		const admins = await em.find(
+			User,
+			{ role: UserRoleEnum.ADMIN },
+			{ orderBy: { createdAt: "DESC" } },
+		);
+		return admins.map((admin) => ({
+			id: admin.id,
+			name: admin.name,
+			email: admin.email,
+			emailVerified: admin.emailVerified,
+			createdAt: admin.createdAt.toLocaleDateString("fr-FR", {
+				day: "numeric",
+				month: "short",
+				year: "numeric",
+			}),
+		}));
+	},
+);
+
+/**
+ * Server function to create a new admin account and send credentials by email
+ */
+export const createAdminAccount = createServerFn({ method: "POST" })
+	.inputValidator(
+		z.object({
+			name: z.string().min(2),
+			email: z.string().email(),
+			tempPassword: z.string().min(8),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const { auth } = await import("#/lib/auth");
+		const { sendAdminCredentialsEmail } = await import(
+			"#/services/mail/mail.service"
+		);
+		const em = await getEm();
+
+		// Check email is not already used
+		const existing = await em.findOne(User, { email: data.email });
+		if (existing) {
+			throw new Error("Cette adresse email est déjà utilisée.");
+		}
+
+		// Create account via Better Auth (handles password hashing)
+		await auth.api.signUpEmail({
+			body: { name: data.name, email: data.email, password: data.tempPassword },
+		});
+
+		// Update role to ADMIN
+		const newUser = await em.findOneOrFail(User, { email: data.email });
+		newUser.role = UserRoleEnum.ADMIN;
+		await em.flush();
+
+		// Send credentials email
+		await sendAdminCredentialsEmail({
+			name: data.name,
+			email: data.email,
+			tempPassword: data.tempPassword,
+		});
+
+		return { success: true, id: newUser.id };
+	});

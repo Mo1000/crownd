@@ -85,24 +85,30 @@ bunx mikro-orm schema:update      # Update schema (dev only)
 - Theme toggle (dark/light)
 - TanStack Query + Devtools
 - **Interface Super Admin complete :**
-  - Dashboard (Vue Globale, KPIs temps reel)
-  - Organisateurs (liste, recherche, suspension/activation)
-  - Evenements (liste, filtres, stats)
-  - Votes (liste, types free/paid, stats)
-  - Revenus (breakdown commissions)
+  - Dashboard (Vue Globale, KPIs temps reel + export XLSX)
+  - Organisateurs (liste, recherche, suspension/activation, filtre credits faibles, export XLSX)
+  - Evenements (liste, filtres, stats, export XLSX)
+  - Votes (liste, types free/paid, stats, export XLSX)
+  - Revenus (breakdown commissions, export XLSX)
   - Credits (transactions purchase/deduction/manual)
   - Commissions (suivi par transaction)
-  - Rapports & Analytics (overview + chart 7 jours)
+  - Rapports & Analytics (overview + chart 7 jours, export XLSX 5 feuilles)
   - Journal d'Audit (logs actions systeme)
   - Signalements (complaints avec workflow traitement)
   - Configuration (parametres plateforme editables)
   - Taux & Tarifs (packs credits CRUD + couts evenements editables)
+  - Page detail organisateur (stats, events, credit transactions, status toggle)
 - **Entities DB crees :**
   - User, Event, Category, Nominee, Vote, VoteTransaction
   - CreditTransaction, JuryMember, AuditLog
   - Complaint, PlatformSetting, CreditPack
 - **Enums :** user, event, vote, credit, audit, complaint
 - **Seeder complet** (users, events, categories, nominees, votes, transactions, audit logs, complaints, platform settings, credit packs)
+- **Infrastructure email :**
+  - Nodemailer + MailDev (dev local sur port 1025/1080)
+  - Templates HTML Crownd-branded (admin-credentials, verify-email)
+  - Service mail type-safe (`src/services/mail/mail.service.ts`)
+- **Typed env config** (`src/lib/env.ts`) — source unique pour toutes les variables d'environnement
 
 ### A implementer (MVP)
 - Wizard creation evenement (5 etapes + deduction credits)
@@ -110,7 +116,7 @@ bunx mikro-orm schema:update      # Update schema (dev only)
 - Interface votant publique (4 ecrans mobile-first)
 - Integration paiements Mobile Money (Fedapay/PayDunya)
 - Votes gratuits + votes payants (packs)
-- Notifications email (Resend)
+- Notifications email (envoi verification compte organisateur)
 
 ---
 
@@ -445,16 +451,26 @@ crownd/
 │   │   │   └── index.ts
 │   │   ├── auth.ts
 │   │   ├── auth-client.ts
+│   │   ├── env.ts                           <- Source unique des variables d'env (typees)
+│   │   ├── mailer.ts                        <- Config nodemailer + sendMail()
 │   │   ├── query-keys.ts                    <- Centralise tous les query keys
 │   │   └── utils.ts
 │   ├── services/
 │   │   ├── api/
 │   │   │   └── admin.api.ts                 <- Tous les createServerFn admin
-│   │   └── hook/
-│   │       ├── queries/admin.service.ts     <- Hooks useQuery/useMutation admin
-│   │       └── mutates/auth.service.ts
+│   │   ├── hook/
+│   │   │   ├── queries/admin.service.ts     <- Hooks useQuery/useMutation admin
+│   │   │   └── mutates/auth.service.ts
+│   │   └── mail/
+│   │       └── mail.service.ts              <- sendAdminCredentialsEmail, sendVerifyEmailToOrganizer
 │   └── stores/
 │       └── root.store.ts
+├── emails/
+│   ├── server/
+│   │   └── smtp_dev_server.mjs              <- Serveur MailDev (dev uniquement)
+│   └── templates/
+│       ├── admin-credentials.html           <- Email credentials nouvel admin
+│       └── verify-email.html               <- Email verification compte organisateur
 ├── wrangler.jsonc
 ├── biome.json
 ├── vite.config.ts
@@ -924,16 +940,37 @@ export const formatFCFA = (amount: number): string =>
 ```
 
 ### Variables d'environnement requises
+
+Toutes les variables sont typees dans `src/lib/env.ts`. **Ne jamais acceder a `process.env` directement — toujours passer par `env`.**
+
 ```env
-DATABASE_URL=
-REDIS_URL=
+# App
+NODE_ENV=development
+
+# Better Auth
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=                    # bunx @better-auth/cli secret
+
+# Database
+DATABASE_URL=postgresql://user:pass@localhost:5432/crownd
+
+# Mailer (dev: MailDev sur port 1025 / web UI port 1080)
+MAILER_SEND=true
+MAILER_HOST=localhost
+MAILER_PORT=1025
+MAILER_AUTH_USERNAME=noreply@crownd.com
+MAILER_AUTH_PASSWORD=
+MAILER_EMAIL_DEFAULT_FROM=Crownd <noreply@crownd.io>
+MAILER_EMAIL_DEFAULT_REPLY_TO=no-reply@crownd.io
+MAILER_TEMPLATES_VIEWS_ROOT=./emails/templates
+
+# A venir (MVP)
 FEDAPAY_API_KEY=
 FEDAPAY_SECRET=
 CLOUDINARY_URL=
-RESEND_API_KEY=
-BETTER_AUTH_SECRET=
-BETTER_AUTH_URL=
 ```
+
+Pour ajouter une nouvelle variable : l'ajouter dans `.env` ET dans `src/lib/env.ts` dans le groupe correspondant.
 
 ---
 
@@ -981,7 +1018,52 @@ Ne pas commencer les fonctionnalites Phase 2 (export CSV, notifications SMS, jur
 
 ---
 
-## 13. CE QUE CROWND N'EST PAS
+## 13. INFRASTRUCTURE EMAIL
+
+### Setup
+- **Dev :** MailDev (intercepte tous les emails, web UI sur `http://localhost:1080`)
+- **Prod :** Remplacer `MAILER_HOST/PORT` par le SMTP reel (Resend, Brevo, etc.)
+- Demarrage dev : `bun dev` lance le serveur MailDev automatiquement (via `concurrently`)
+
+### Utilisation
+
+```typescript
+import { sendAdminCredentialsEmail, sendVerifyEmailToOrganizer } from "#/services/mail/mail.service";
+
+// Envoyer les credentials a un nouvel admin
+await sendAdminCredentialsEmail({
+  name: "Raymond Bocovo",
+  email: "raymond@crownd.io",
+  tempPassword: "Tmp@2026!",
+  role: "Super Admin",           // optionnel, defaut: "Super Admin"
+  loginUrl: "http://...",        // optionnel, defaut: BETTER_AUTH_URL/auth/login
+});
+
+// Envoyer la verification de compte a un organisateur
+await sendVerifyEmailToOrganizer({
+  name: "Jean Organisateur",
+  email: "jean@example.com",
+  verifyUrl: "https://crownd.io/verify?token=abc123",
+  expiryHours: 24,               // optionnel, defaut: 24
+});
+```
+
+### Ajouter un nouveau template
+
+1. Creer `emails/templates/[nom].html` avec des placeholders `{{VARIABLE}}`
+2. Ajouter une fonction dans `src/services/mail/mail.service.ts`
+3. Appeler `sendMail({ template: "[nom]", variables: { VARIABLE: "valeur" } })`
+
+### Templates disponibles
+
+| Template | Fichier | Placeholders |
+|---|---|---|
+| Credentials admin | `admin-credentials.html` | `ADMIN_NAME`, `ADMIN_EMAIL`, `TEMP_PASSWORD`, `ADMIN_ROLE`, `LOGIN_URL`, `YEAR` |
+| Verification email | `verify-email.html` | `ORGANIZER_NAME`, `ORGANIZER_EMAIL`, `VERIFY_URL`, `EXPIRY_HOURS`, `YEAR` |
+
+---
+
+## 14. CE QUE CROWND N'EST PAS
 
 - Pas une billetterie (pas de vente de places pour la ceremonie)
 - Pas un reseau social

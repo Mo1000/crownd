@@ -21,6 +21,8 @@ import {
   createCreditPack,
   updateCreditPack,
   deleteCreditPack,
+  getAdminAdmins,
+  createAdminAccount,
 } from "#/services/api/admin.api";
 import type { OrganizerStatusEnum, VoteTypeEnum } from "#/enums/user.enum";
 import type { EventStatusEnum } from "#/enums/event.enum";
@@ -346,6 +348,25 @@ export const useDeleteCreditPack = () => {
     mutationFn: (id: string) => deleteCreditPack({ data: { id } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.creditPacks() });
+    },
+  });
+};
+
+export const useAdminAdmins = () => {
+  return useQuery({
+    queryKey: queryKeys.admin.admins(),
+    queryFn: () => getAdminAdmins(),
+    staleTime: 60_000,
+  });
+};
+
+export const useCreateAdminAccount = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { name: string; email: string; tempPassword: string }) =>
+      createAdminAccount({ data }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.admins() });
     },
   });
 };

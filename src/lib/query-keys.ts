@@ -127,6 +127,7 @@ export const queryKeys = {
       [...queryKeys.admin.complaints(), filters] as const,
     settings: () => [...queryKeys.admin.all, "settings"] as const,
     creditPacks: () => [...queryKeys.admin.all, "credit-packs"] as const,
+    admins: () => [...queryKeys.admin.all, "admins"] as const,
   },
 } as const;
 

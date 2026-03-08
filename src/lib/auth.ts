@@ -4,16 +4,38 @@ import { mikroOrmAdapter } from "better-auth-mikro-orm";
 import "dotenv/config";
 import { jwt } from "better-auth/plugins";
 import mikroOrmConfig from "./db/mikro-orm.config";
+import { env } from "#/lib/env";
+import {
+	sendVerifyEmailToOrganizer,
+	sendResetPasswordEmail,
+} from "#/services/mail/mail.service";
 // import { tanstackStartCookies } from "better-auth/tanstack-start";
 
 // Initialize MikroORM synchronously for Better Auth (separate from server ORM)
 const orm = MikroORM.initSync(mikroOrmConfig);
 
 export const auth = betterAuth({
-  secret: process.env.BETTER_AUTH_SECRET,
+  secret: env.auth.secret,
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
+    sendResetPassword: async ({ user, url }) => {
+      void sendResetPasswordEmail({
+        name: user.name,
+        email: user.email,
+        resetUrl: url,
+      });
+    },
+  },
+  emailVerification: {
+    sendVerificationEmail: async ({ user, url }) => {
+      void sendVerifyEmailToOrganizer({
+        name: user.name,
+        email: user.email,
+        verifyUrl: url,
+      });
+    },
+    sendOnSignUp: true,
   },
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 days
@@ -42,8 +64,8 @@ export const auth = betterAuth({
         name: "crownd_session",
         attributes: {
           httpOnly: true,
-          sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-          secure: process.env.NODE_ENV === "production",
+          sameSite: env.isProd ? "none" : "lax",
+          secure: env.isProd,
           path: "/",
         },
       },

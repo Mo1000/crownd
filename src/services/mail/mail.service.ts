@@ -1,4 +1,5 @@
 import { sendMail } from "#/lib/mailer";
+import { env } from "#/lib/env";
 
 /**
  * Send admin credentials email when a super admin creates a new admin account.
@@ -43,6 +44,29 @@ export async function sendVerifyEmailToOrganizer(params: {
 			ORGANIZER_EMAIL: params.email,
 			VERIFY_URL: params.verifyUrl,
 			EXPIRY_HOURS: String(params.expiryHours ?? 24),
+			YEAR: String(new Date().getFullYear()),
+		},
+	});
+}
+
+/**
+ * Send password reset link to a user.
+ */
+export async function sendResetPasswordEmail(params: {
+	name: string;
+	email: string;
+	resetUrl: string;
+	expiryHours?: number;
+}): Promise<void> {
+	await sendMail({
+		to: params.email,
+		subject: "Réinitialisation de votre mot de passe — Crownd",
+		template: "reset-password",
+		variables: {
+			USER_NAME: params.name,
+			USER_EMAIL: params.email,
+			RESET_URL: params.resetUrl,
+			EXPIRY_HOURS: String(params.expiryHours ?? 1),
 			YEAR: String(new Date().getFullYear()),
 		},
 	});

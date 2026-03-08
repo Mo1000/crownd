@@ -5,6 +5,7 @@ import {
 	CreditCard,
 	Settings,
 	BarChart3,
+	ShieldCheck,
 } from "lucide-react";
 import type { NavItem } from "../SidebarNavItem";
 
@@ -33,6 +34,11 @@ export const getAdminNavItems = (): NavItem[] => [
 		label: "Rapports",
 		icon: BarChart3,
 		to: "/admin/reports",
+	},
+	{
+		label: "Admins",
+		icon: ShieldCheck,
+		to: "/admin/admins",
 	},
 	{
 		label: "Paramètres",
