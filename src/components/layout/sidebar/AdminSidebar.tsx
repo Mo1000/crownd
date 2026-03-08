@@ -13,7 +13,8 @@ import {
   Settings,
   Receipt,
   Zap,
-  BookIcon
+  BookIcon,
+  ShieldCheck,
 } from "lucide-react";
 import { cn } from "#/lib/utils";
 import { useRootStore } from "#/stores/root.store";
@@ -118,6 +119,11 @@ const navSections: NavSection[] = [
         icon: Receipt,
         label: "Taux & Tarifs",
         href: "/admin/pricing",
+      },
+      {
+        icon: ShieldCheck,
+        label: "Admins",
+        href: "/admin/admins",
       },
     ],
   },

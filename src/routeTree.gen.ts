@@ -34,10 +34,10 @@ import { Route as AuthedAdminCreditsRouteImport } from './routes/_authed/admin/c
 import { Route as AuthedAdminComplaintsRouteImport } from './routes/_authed/admin/complaints'
 import { Route as AuthedAdminCommissionsRouteImport } from './routes/_authed/admin/commissions'
 import { Route as AuthedAdminAuditLogsRouteImport } from './routes/_authed/admin/audit-logs'
+import { Route as AuthedAdminAdminsRouteImport } from './routes/_authed/admin/admins'
 import { Route as AuthedOrganizerEventsIndexRouteImport } from './routes/_authed/organizer/events/index'
 import { Route as AuthedAdminOrganizersIndexRouteImport } from './routes/_authed/admin/organizers/index'
 import { Route as AuthedAdminEventsIndexRouteImport } from './routes/_authed/admin/events/index'
-import { Route as AuthedAdminAdminsIndexRouteImport } from './routes/_authed/admin/admins/index'
 import { Route as AuthedOrganizerEventsNewRouteImport } from './routes/_authed/organizer/events/new'
 import { Route as AuthedAdminOrganizersOrganizerIdRouteImport } from './routes/_authed/admin/organizers/$organizerId'
 import { Route as AuthedOrganizerEventsDetailsEventIdRouteImport } from './routes/_authed/organizer/events/details/$eventId'
@@ -167,6 +167,11 @@ const AuthedAdminAuditLogsRoute = AuthedAdminAuditLogsRouteImport.update({
   path: '/audit-logs',
   getParentRoute: () => AuthedAdminRoute,
 } as any)
+const AuthedAdminAdminsRoute = AuthedAdminAdminsRouteImport.update({
+  id: '/admins',
+  path: '/admins',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
 const AuthedOrganizerEventsIndexRoute =
   AuthedOrganizerEventsIndexRouteImport.update({
     id: '/events/',
@@ -182,11 +187,6 @@ const AuthedAdminOrganizersIndexRoute =
 const AuthedAdminEventsIndexRoute = AuthedAdminEventsIndexRouteImport.update({
   id: '/events/',
   path: '/events/',
-  getParentRoute: () => AuthedAdminRoute,
-} as any)
-const AuthedAdminAdminsIndexRoute = AuthedAdminAdminsIndexRouteImport.update({
-  id: '/admins/',
-  path: '/admins/',
   getParentRoute: () => AuthedAdminRoute,
 } as any)
 const AuthedOrganizerEventsNewRoute =
@@ -220,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/auth/register': typeof AuthRegisterRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/admin/admins': typeof AuthedAdminAdminsRoute
   '/admin/audit-logs': typeof AuthedAdminAuditLogsRoute
   '/admin/commissions': typeof AuthedAdminCommissionsRoute
   '/admin/complaints': typeof AuthedAdminComplaintsRoute
@@ -235,7 +236,6 @@ export interface FileRoutesByFullPath {
   '/organizer/': typeof AuthedOrganizerIndexRoute
   '/admin/organizers/$organizerId': typeof AuthedAdminOrganizersOrganizerIdRoute
   '/organizer/events/new': typeof AuthedOrganizerEventsNewRoute
-  '/admin/admins/': typeof AuthedAdminAdminsIndexRoute
   '/admin/events/': typeof AuthedAdminEventsIndexRoute
   '/admin/organizers/': typeof AuthedAdminOrganizersIndexRoute
   '/organizer/events/': typeof AuthedOrganizerEventsIndexRoute
@@ -252,6 +252,7 @@ export interface FileRoutesByTo {
   '/auth/register': typeof AuthRegisterRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog': typeof BlogIndexRoute
+  '/admin/admins': typeof AuthedAdminAdminsRoute
   '/admin/audit-logs': typeof AuthedAdminAuditLogsRoute
   '/admin/commissions': typeof AuthedAdminCommissionsRoute
   '/admin/complaints': typeof AuthedAdminComplaintsRoute
@@ -267,7 +268,6 @@ export interface FileRoutesByTo {
   '/organizer': typeof AuthedOrganizerIndexRoute
   '/admin/organizers/$organizerId': typeof AuthedAdminOrganizersOrganizerIdRoute
   '/organizer/events/new': typeof AuthedOrganizerEventsNewRoute
-  '/admin/admins': typeof AuthedAdminAdminsIndexRoute
   '/admin/events': typeof AuthedAdminEventsIndexRoute
   '/admin/organizers': typeof AuthedAdminOrganizersIndexRoute
   '/organizer/events': typeof AuthedOrganizerEventsIndexRoute
@@ -287,6 +287,7 @@ export interface FileRoutesById {
   '/auth/register': typeof AuthRegisterRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/_authed/admin/admins': typeof AuthedAdminAdminsRoute
   '/_authed/admin/audit-logs': typeof AuthedAdminAuditLogsRoute
   '/_authed/admin/commissions': typeof AuthedAdminCommissionsRoute
   '/_authed/admin/complaints': typeof AuthedAdminComplaintsRoute
@@ -302,7 +303,6 @@ export interface FileRoutesById {
   '/_authed/organizer/': typeof AuthedOrganizerIndexRoute
   '/_authed/admin/organizers/$organizerId': typeof AuthedAdminOrganizersOrganizerIdRoute
   '/_authed/organizer/events/new': typeof AuthedOrganizerEventsNewRoute
-  '/_authed/admin/admins/': typeof AuthedAdminAdminsIndexRoute
   '/_authed/admin/events/': typeof AuthedAdminEventsIndexRoute
   '/_authed/admin/organizers/': typeof AuthedAdminOrganizersIndexRoute
   '/_authed/organizer/events/': typeof AuthedOrganizerEventsIndexRoute
@@ -322,6 +322,7 @@ export interface FileRouteTypes {
     | '/auth/register'
     | '/blog/$slug'
     | '/blog/'
+    | '/admin/admins'
     | '/admin/audit-logs'
     | '/admin/commissions'
     | '/admin/complaints'
@@ -337,7 +338,6 @@ export interface FileRouteTypes {
     | '/organizer/'
     | '/admin/organizers/$organizerId'
     | '/organizer/events/new'
-    | '/admin/admins/'
     | '/admin/events/'
     | '/admin/organizers/'
     | '/organizer/events/'
@@ -354,6 +354,7 @@ export interface FileRouteTypes {
     | '/auth/register'
     | '/blog/$slug'
     | '/blog'
+    | '/admin/admins'
     | '/admin/audit-logs'
     | '/admin/commissions'
     | '/admin/complaints'
@@ -369,7 +370,6 @@ export interface FileRouteTypes {
     | '/organizer'
     | '/admin/organizers/$organizerId'
     | '/organizer/events/new'
-    | '/admin/admins'
     | '/admin/events'
     | '/admin/organizers'
     | '/organizer/events'
@@ -388,6 +388,7 @@ export interface FileRouteTypes {
     | '/auth/register'
     | '/blog/$slug'
     | '/blog/'
+    | '/_authed/admin/admins'
     | '/_authed/admin/audit-logs'
     | '/_authed/admin/commissions'
     | '/_authed/admin/complaints'
@@ -403,7 +404,6 @@ export interface FileRouteTypes {
     | '/_authed/organizer/'
     | '/_authed/admin/organizers/$organizerId'
     | '/_authed/organizer/events/new'
-    | '/_authed/admin/admins/'
     | '/_authed/admin/events/'
     | '/_authed/admin/organizers/'
     | '/_authed/organizer/events/'
@@ -601,6 +601,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminAuditLogsRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
+    '/_authed/admin/admins': {
+      id: '/_authed/admin/admins'
+      path: '/admins'
+      fullPath: '/admin/admins'
+      preLoaderRoute: typeof AuthedAdminAdminsRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
     '/_authed/organizer/events/': {
       id: '/_authed/organizer/events/'
       path: '/events'
@@ -620,13 +627,6 @@ declare module '@tanstack/react-router' {
       path: '/events'
       fullPath: '/admin/events/'
       preLoaderRoute: typeof AuthedAdminEventsIndexRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
-    '/_authed/admin/admins/': {
-      id: '/_authed/admin/admins/'
-      path: '/admins'
-      fullPath: '/admin/admins/'
-      preLoaderRoute: typeof AuthedAdminAdminsIndexRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
     '/_authed/organizer/events/new': {
@@ -654,6 +654,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthedAdminRouteChildren {
+  AuthedAdminAdminsRoute: typeof AuthedAdminAdminsRoute
   AuthedAdminAuditLogsRoute: typeof AuthedAdminAuditLogsRoute
   AuthedAdminCommissionsRoute: typeof AuthedAdminCommissionsRoute
   AuthedAdminComplaintsRoute: typeof AuthedAdminComplaintsRoute
@@ -665,12 +666,12 @@ interface AuthedAdminRouteChildren {
   AuthedAdminSettingsRoute: typeof AuthedAdminSettingsRoute
   AuthedAdminVotesRoute: typeof AuthedAdminVotesRoute
   AuthedAdminOrganizersOrganizerIdRoute: typeof AuthedAdminOrganizersOrganizerIdRoute
-  AuthedAdminAdminsIndexRoute: typeof AuthedAdminAdminsIndexRoute
   AuthedAdminEventsIndexRoute: typeof AuthedAdminEventsIndexRoute
   AuthedAdminOrganizersIndexRoute: typeof AuthedAdminOrganizersIndexRoute
 }
 
 const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
+  AuthedAdminAdminsRoute: AuthedAdminAdminsRoute,
   AuthedAdminAuditLogsRoute: AuthedAdminAuditLogsRoute,
   AuthedAdminCommissionsRoute: AuthedAdminCommissionsRoute,
   AuthedAdminComplaintsRoute: AuthedAdminComplaintsRoute,
@@ -682,7 +683,6 @@ const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
   AuthedAdminSettingsRoute: AuthedAdminSettingsRoute,
   AuthedAdminVotesRoute: AuthedAdminVotesRoute,
   AuthedAdminOrganizersOrganizerIdRoute: AuthedAdminOrganizersOrganizerIdRoute,
-  AuthedAdminAdminsIndexRoute: AuthedAdminAdminsIndexRoute,
   AuthedAdminEventsIndexRoute: AuthedAdminEventsIndexRoute,
   AuthedAdminOrganizersIndexRoute: AuthedAdminOrganizersIndexRoute,
 }
