@@ -3,7 +3,7 @@ import {debounce, parseAsInteger, parseAsStringEnum, useQueryState,} from "nuqs"
 import {useAdminOrganizers} from "#/services/hook/queries/admin.service";
 import {AdminTable, StatusBadge} from "#/components/admin/AdminTable";
 import {AdminFilter, AdminFilters} from "#/components/admin/AdminFilters";
-import {Filter, Search, UserCheck, UserPlus, Users, UserX,} from "lucide-react";
+import {AlertTriangle, Filter, Search, UserCheck, UserPlus, Users, UserX,} from "lucide-react";
 import {OrganizerStatusEnum} from "#/enums/user.enum";
 import {convertEnumToStringList} from "#/utils";
 import {ErrorState, LoadingState} from "#/components/states";
@@ -50,7 +50,7 @@ function OrganizersPage() {
   // No need for client-side filtering anymore - all done server-side
   const filteredData = data?.data;
 
-  const stats = data?.stats || {total: 0, active: 0, new: 0, suspended: 0};
+  const stats = data?.stats || {total: 0, active: 0, new: 0, suspended: 0, lowCredit: 0};
   const pagination = data?.pagination || {
     page: 1,
     limit: 10,
@@ -188,7 +188,7 @@ function OrganizersPage() {
       {/* Content */}
       <div className='flex-1 overflow-y-auto p-4 md:p-7 bg-app pb-20 md:pb-7'>
         {/* Stats Cards */}
-        <div className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-6'>
+        <div className='grid grid-cols-2 md:grid-cols-5 gap-3 mb-6'>
           <StatsCard
             color='crownd-purple'
             condition={status === OrganizerStatusEnum.ALL}
@@ -223,6 +223,15 @@ function OrganizersPage() {
             stats={{ value: stats.suspended, title: "Suspendus" }}
           >
             <UserX className='w-4 h-4 text-crownd-red' />
+          </StatsCard>
+
+          <StatsCard
+            color='crownd-amber'
+            condition={status === OrganizerStatusEnum.LOW_CREDIT}
+            onClick={() => handleStatusFilter(OrganizerStatusEnum.LOW_CREDIT)}
+            stats={{ value: stats.lowCredit, title: "Crédits faibles", subtitle: "< 15 crédits" }}
+          >
+            <AlertTriangle className='w-4 h-4 text-crownd-amber' />
           </StatsCard>
         </div>
 

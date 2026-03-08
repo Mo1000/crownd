@@ -21,4 +21,5 @@ export enum OrganizerStatusEnum {
   ACTIVE = "active",
   NEW = "new",
   SUSPENDED = "suspended",
+  LOW_CREDIT = "low_credit",
 }

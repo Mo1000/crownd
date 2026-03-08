@@ -160,7 +160,11 @@ export const getAdminOrganizers = createServerFn({ method: "POST" })
       };
 
       if (status && status !== OrganizerStatusEnum.ALL) {
-        where.status = status;
+        if (status === OrganizerStatusEnum.LOW_CREDIT) {
+          where.creditBalance = { $lt: 15 };
+        } else {
+          where.status = status;
+        }
       }
 
       // Filter by search (name or email)
@@ -212,12 +216,17 @@ export const getAdminOrganizers = createServerFn({ method: "POST" })
       const allTotalCount = await em.count(User, {
         role: UserRoleEnum.ORGANIZER,
       });
+      const allLowCreditCount = await em.count(User, {
+        role: UserRoleEnum.ORGANIZER,
+        creditBalance: { $lt: 15 },
+      });
 
       const stats = {
         total: allTotalCount,
         active: allActiveCount,
         new: allNewCount,
         suspended: allSuspendedCount,
+        lowCredit: allLowCreditCount,
       };
 
       return {

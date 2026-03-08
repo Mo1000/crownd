@@ -128,12 +128,13 @@ function AdminDashboard() {
               Ils ne pourront pas créer de nouveaux événements sans recharger
               leur compte.
             </div>
-            <button
-              type='button'
+            <RouterLink
+              to='/admin/organizers'
+              search={{ status: OrganizerStatusEnum.LOW_CREDIT }}
               className='text-[10px] font-bold text-crownd-amber opacity-60 hover:opacity-100 transition-opacity'
             >
               Voir →
-            </button>
+            </RouterLink>
           </div>
         )}
 
