@@ -16,10 +16,12 @@ function ResetPasswordPage() {
 	const [confirm, setConfirm] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
 	const [done, setDone] = useState(false);
+  const {token}:Record<string, string>=Route.useSearch()
+
 
 	const { mutate: resetPassword, isPending } = useMutation({
 		mutationFn: async () => {
-			const result = await authClient.resetPassword({ newPassword: password });
+			const result = await authClient.resetPassword({ newPassword: password ,token});
 			if (result.error) throw result.error;
 			return result.data;
 		},

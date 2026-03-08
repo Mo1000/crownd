@@ -19,9 +19,8 @@ const orm = MikroORM.initSync(mikroOrmConfig);
 export const auth = betterAuth({
   secret: env.auth.secret,
   emailAndPassword: {
-
     enabled: true,
-    requireEmailVerification: false,
+    requireEmailVerification: true,
     sendResetPassword: async ({ user, url }) => {
       void sendResetPasswordEmail({
         name: user.name,
@@ -31,7 +30,6 @@ export const auth = betterAuth({
     },
   },
   emailVerification: {
-
     sendVerificationEmail: async ({ user, url }) => {
       void sendVerifyEmailToOrganizer({
         name: user.name,
