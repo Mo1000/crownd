@@ -24,6 +24,7 @@
     "start:mail_dev": "bun emails/server/smtp_dev_server.mjs"
   },
   "dependencies": {
+    "@cloudinary/url-gen": "^1.22.0",
     "@hookform/resolvers": "^5.2.2",
     "@mikro-orm/core": "^6.6.7",
     "@mikro-orm/postgresql": "^6.6.7",

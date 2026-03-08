@@ -3,10 +3,14 @@ import { Calendar, MapPin, CreditCard, Check, AlertCircle } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import type { WizardStepProps, EventFormData } from "#/types/organizer";
 
-type StepReviewProps = WizardStepProps;
+type StepReviewProps = WizardStepProps & {
+  userCredits: number;
+  onSubmit: () => void;
+  isSubmitting: boolean;
+};
 
-export function StepReview({ onBack }: StepReviewProps) {
-  const { watch, getValues } = useFormContext<EventFormData>();
+export function StepReview({ onBack, userCredits, onSubmit, isSubmitting }: StepReviewProps) {
+  const { watch } = useFormContext<EventFormData>();
   const step1 = watch("step1");
   const step2 = watch("step2");
   const step4 = watch("step4");
@@ -16,8 +20,6 @@ export function StepReview({ onBack }: StepReviewProps) {
   const juryCost = step4.juryEnabled ? 3 : 0;
   const totalCost = baseCost + paidVotesCost + juryCost;
 
-  // Mock user credits
-  const userCredits = 50; // This would come from user data
   const hasEnoughCredits = userCredits >= totalCost;
 
   const formatDate = (dateString: string) => {
@@ -238,13 +240,11 @@ export function StepReview({ onBack }: StepReviewProps) {
           )}
           <Button
             type='button'
-            disabled={!hasEnoughCredits}
-            onClick={() => {
-              console.log(getValues());
-            }}
+            disabled={!hasEnoughCredits || isSubmitting}
+            onClick={onSubmit}
             className='bg-crownd-blue hover:bg-crownd-blue-light text-white font-semibold px-8'
           >
-            {hasEnoughCredits ? "Créer l'événement" : "Crédits insuffisants"}
+            {isSubmitting ? "Création en cours..." : hasEnoughCredits ? "Créer l'événement" : "Crédits insuffisants"}
           </Button>
         </div>
       </div>

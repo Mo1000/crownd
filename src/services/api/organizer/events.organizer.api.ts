@@ -1,8 +1,9 @@
 import {createServerFn} from "@tanstack/react-start";
 import z from "zod";
-import {Category, Event, getEm, Nominee, Vote, VoteTransaction} from "#/lib/db";
+import {Category, CreditTransaction, Event, getEm, Nominee, User, Vote, VoteTransaction} from "#/lib/db";
 import {EventStatusEnum} from "#/enums/event.enum";
 import {VoteTypeEnum} from "#/enums/user.enum";
+import {CreditTransactionTypeEnum} from "#/enums/credit.enum";
 import moment from "moment";
 import {ensureSession} from "#/lib/servers/auth/auth";
 import {QueryOrder} from "@mikro-orm/core";
@@ -214,4 +215,131 @@ export const getOrganizerEventDetail = createServerFn({ method: "POST" })
 			categories: categoriesData,
 			leaderboard,
 		};
+	});
+
+const createEventSchema = z.object({
+	step1: z.object({
+		name: z.string().min(3),
+		description: z.string().optional(),
+		slug: z.string().min(3),
+		emoji: z.string(),
+		location: z.string().optional(),
+		votingOpenAt: z.string(),
+		votingCloseAt: z.string(),
+		ceremonyAt: z.string().optional(),
+	}),
+	step2: z.object({
+		categories: z.array(z.object({
+			id: z.string(),
+			name: z.string(),
+			description: z.string().optional(),
+			emoji: z.string(),
+			active: z.boolean(),
+			order: z.number().optional(),
+		})).min(1),
+	}),
+	step3: z.object({
+		nominees: z.array(z.object({
+			id: z.string(),
+			categoryId: z.string(),
+			name: z.string(),
+			bio: z.string().optional(),
+			photoUrl: z.string().optional(),
+			active: z.boolean(),
+		})).optional(),
+	}),
+	step4: z.object({
+		voteType: z.string(),
+		pricePerVote: z.number().optional(),
+		requireAccount: z.boolean(),
+		juryEnabled: z.boolean(),
+		juryWeight: z.number(),
+		publicResults: z.boolean(),
+	}),
+});
+
+/**
+ * Create a new event with categories and nominees, deduct credits from organizer
+ */
+export const createEvent = createServerFn({ method: "POST" })
+	.inputValidator(createEventSchema)
+	.handler(async ({ data }) => {
+		const { user } = await ensureSession();
+		const em = await getEm();
+
+		const organizer = await em.findOneOrFail(User, user.id);
+
+		const baseCost = 10;
+		const paidVotesCost = data.step4.voteType === VoteTypeEnum.PAID ? 5 : 0;
+		const juryCost = data.step4.juryEnabled ? 3 : 0;
+		const totalCost = baseCost + paidVotesCost + juryCost;
+
+		if (organizer.creditBalance < totalCost) {
+			throw new Error(
+				`Crédits insuffisants. Requis : ${totalCost}, disponible : ${organizer.creditBalance}.`,
+			);
+		}
+
+		const event = em.create(Event, {
+			organizer,
+			name: data.step1.name,
+			description: data.step1.description,
+			slug: data.step1.slug,
+			votingOpenAt: new Date(data.step1.votingOpenAt),
+			votingCloseAt: new Date(data.step1.votingCloseAt),
+			ceremonyAt: data.step1.ceremonyAt ? new Date(data.step1.ceremonyAt) : undefined,
+			status: EventStatusEnum.DRAFT,
+			allowPublicResults: data.step4.publicResults,
+			requireAccount: data.step4.requireAccount,
+			juryEnabled: data.step4.juryEnabled,
+			juryWeight: data.step4.juryWeight,
+			creditsCost: totalCost,
+		});
+
+		// Create categories and map temp form IDs to real entities
+		const categoryMap = new Map<string, ReturnType<typeof em.create<Category>>>();
+		for (let i = 0; i < data.step2.categories.length; i++) {
+			const cat = data.step2.categories[i];
+			const category = em.create(Category, {
+				event,
+				name: cat.name,
+				description: cat.description,
+				emoji: cat.emoji,
+				isActive: cat.active,
+				order: cat.order ?? i,
+				voteType: data.step4.voteType === VoteTypeEnum.PAID ? VoteTypeEnum.PAID : VoteTypeEnum.FREE,
+				pricePerVote: data.step4.voteType === VoteTypeEnum.PAID ? data.step4.pricePerVote : undefined,
+			});
+			categoryMap.set(cat.id, category);
+		}
+
+		// Create nominees linked to their real category entity
+		if (data.step3.nominees && data.step3.nominees.length > 0) {
+			for (const nom of data.step3.nominees) {
+				const category = categoryMap.get(nom.categoryId);
+				if (!category) continue;
+				em.create(Nominee, {
+					event,
+					category,
+					name: nom.name,
+					bio: nom.bio,
+					photoUrl: nom.photoUrl,
+					isActive: nom.active,
+				});
+			}
+		}
+
+		// Deduct credits and record the transaction
+		organizer.creditBalance -= totalCost;
+		em.create(CreditTransaction, {
+			organizer,
+			amount: 0,
+			creditCount: -totalCost,
+			type: CreditTransactionTypeEnum.DEDUCTION,
+			description: `Création événement : ${data.step1.name}`,
+		});
+
+		await em.flush();
+
+		return { success: true, eventId: event.id, slug: event.slug };
 	});

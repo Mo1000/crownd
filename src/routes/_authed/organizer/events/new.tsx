@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,8 +11,11 @@ import { StepReview } from "#/components/organizer/wizard/StepReview";
 import { newEventValidator } from "#/utils/form/validator/event.validator";
 import type { EventFormData } from "#/types/organizer";
 import { IdentificationMethodEnum, VoteTypeEnum } from "#/enums/user.enum";
+import { useCreateEvent } from "#/services/hook/queries/organizer.service";
+import { notify } from "#/utils/toast/toast";
 
 export const Route = createFileRoute("/_authed/organizer/events/new")({
+  loader: ({ context }) => ({ user: context?.session?.user }),
   component: RouteComponent,
 });
 
@@ -25,7 +28,10 @@ const steps = [
 ];
 
 function RouteComponent() {
+  const { user } = Route.useLoaderData();
+  const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
+  const createEvent = useCreateEvent();
 
   const formMethods = useForm<EventFormData>({
     // Use the complete validator - individual steps handle their own validation via trigger()
@@ -77,6 +83,27 @@ function RouteComponent() {
     if (currentStep > 1) {
       setCurrentStep(currentStep - 1);
     }
+  };
+
+  const handleCreate = () => {
+    const values = formMethods.getValues();
+    createEvent.mutate(
+      {
+        step1: values.step1,
+        step2: values.step2,
+        step3: values.step3,
+        step4: values.step4,
+      },
+      {
+        onSuccess: ({ eventId }) => {
+          notify("Événement créé avec succès !");
+          navigate({ to: "/organizer/events/details/$eventId", params: { eventId } });
+        },
+        onError: (err: any) => {
+          notify(err?.message ?? "Une erreur est survenue.", { type: "error" });
+        },
+      },
+    );
   };
 
   return (
@@ -148,6 +175,10 @@ function RouteComponent() {
               onBack={handleBack}
               isFirstStep={currentStep === 1}
               isLastStep={currentStep === steps.length}
+              // StepReview-specific props
+              userCredits={user?.creditBalance ?? 0}
+              onSubmit={handleCreate}
+              isSubmitting={createEvent.isPending}
             />
           </FormProvider>
         </div>

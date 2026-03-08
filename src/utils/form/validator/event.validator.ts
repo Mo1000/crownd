@@ -27,9 +27,7 @@ export const newEventValidator = z.object({
         1,
         "La date de clôture des votes doit contenir au moins 1 caractère",
       ),
-    ceremonyAt: z
-      .string()
-      .min(1, "La date de la cérémonie doit contenir au moins 1 caractère"),
+    ceremonyAt: z.string().optional(),
   }),
   // Step 2: Categories
   step2: z.object({

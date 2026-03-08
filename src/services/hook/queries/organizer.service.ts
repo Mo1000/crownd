@@ -7,6 +7,7 @@ import {
 import {
 	getOrganizerEvents,
 	getOrganizerEventDetail,
+	createEvent,
 } from "#/services/api/organizer/events.organizer.api";
 
 export const useOrganizerDashboard = () => {
@@ -31,6 +32,19 @@ export const useOrganizerEventDetail = (eventId: string) => {
 		queryFn: () => getOrganizerEventDetail({ data: { eventId } }),
 		staleTime: 30_000,
 		enabled: !!eventId,
+	});
+};
+
+export const useCreateEvent = () => {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (data: Parameters<typeof createEvent>[0]["data"]) =>
+			createEvent({ data }),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.events() });
+			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.dashboard() });
+		},
 	});
 };
 
