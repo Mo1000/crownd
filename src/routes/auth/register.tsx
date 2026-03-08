@@ -1,24 +1,24 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { FormProvider, useForm } from "react-hook-form";
+import {zodResolver} from "@hookform/resolvers/zod";
+import {createFileRoute, Link, redirect} from "@tanstack/react-router";
+import {FormProvider, useForm} from "react-hook-form";
 import Logo from "#/components/ui/Logo";
-import type { IRegisterFormValues } from "#/interfaces/auth";
-import { authClient } from "#/lib/auth-client";
-import { useRegister } from "#/services/hook/mutates/auth.service";
+import type {IRegisterFormValues} from "#/interfaces/auth";
+import {useRegister} from "#/services/hook/mutates/auth.service";
 import InputField from "#/ui/inputs/InputField";
 import PasswordInput from "#/ui/inputs/PasswordInput";
-import { registerValidator } from "#/utils/form/validator/auth.validator";
-import { Button } from "#/ui/inputs/Button";
-import { redirectBasedOnRole } from "#/utils/auth/auth.utils";
-import { UserRoleEnum } from "#/enums/user.enum";
+import {registerValidator} from "#/utils/form/validator/auth.validator";
+import {Button} from "#/ui/inputs/Button";
+import {redirectBasedOnRole} from "#/utils/auth/auth.utils";
+import {UserRoleEnum} from "#/enums/user.enum";
+import {getSession} from "#/lib/servers/auth/auth.ts";
 
 export const Route = createFileRoute("/auth/register")({
-  beforeLoad: async ({ context: _context }) => {
-    const session = await authClient.getSession();
+  beforeLoad: async ({context: _context}) => {
+    const session = await getSession();
 
-    const user = session.data?.user;
+    const user = session?.user;
     if (user) {
-      throw redirect({ to: redirectBasedOnRole(user.role as UserRoleEnum) });
+      throw redirect({to: redirectBasedOnRole(user.role as UserRoleEnum)});
     }
   },
   component: RegisterPage,
@@ -35,7 +35,7 @@ function RegisterPage() {
     },
   });
 
-  const { handleSubmit } = formMethods;
+  const {handleSubmit} = formMethods;
   const registerMutate = useRegister();
 
   const onSubmit = async (data: IRegisterFormValues) => {
@@ -44,10 +44,11 @@ function RegisterPage() {
 
   return (
     <div className='min-h-screen flex items-center justify-center bg-white dark:bg-[#0A0A0A] py-12 px-4'>
-      <div className='w-full max-w-md p-8 bg-gray-50 dark:bg-[#141414] border border-gray-200 dark:border-[#1E1E1E] rounded-lg shadow-lg'>
+      <div
+        className='w-full max-w-md p-8 bg-gray-50 dark:bg-[#141414] border border-gray-200 dark:border-[#1E1E1E] rounded-lg shadow-lg'>
         {/* Logo */}
         <div className='mb-8 text-center'>
-          <Logo />
+          <Logo/>
           <p className='text-sm text-gray-600 dark:text-[#A8A8A8]'>
             Créez votre compte organisateur
           </p>
@@ -111,7 +112,7 @@ function RegisterPage() {
         {/* Divider */}
         <div className='relative my-6'>
           <div className='absolute inset-0 flex items-center'>
-            <div className='w-full border-t border-gray-200 dark:border-[#2E2E2E]' />
+            <div className='w-full border-t border-gray-200 dark:border-[#2E2E2E]'/>
           </div>
           <div className='relative flex justify-center text-xs'>
             <span className='bg-gray-50 dark:bg-[#141414] px-2 text-gray-500 dark:text-[#6B6B6B]'>

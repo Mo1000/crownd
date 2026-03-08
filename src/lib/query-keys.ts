@@ -95,6 +95,12 @@ export const queryKeys = {
       [...queryKeys.jury.lists(), eventId] as const,
   },
 
+  // Organizer domain
+  organizer: {
+    all: ["organizer"] as const,
+    dashboard: () => [...queryKeys.organizer.all, "dashboard"] as const,
+  },
+
   // Admin domain
   admin: {
     all: ["admin"] as const,

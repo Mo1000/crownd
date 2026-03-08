@@ -1,12 +1,10 @@
-import { createServerFn } from "@tanstack/react-start";
-import {
-  addSessionToContextFromServer,
-  userRequiredMiddleware,
-} from "#/middlewares/auth/auth.middleware";
-import { getRequestHeaders } from "@tanstack/react-start/server";
-import { auth } from "@/lib/auth";
-import { redirect } from "@tanstack/react-router";
-import { Account, getEm } from "#/lib/db";
+import {createServerFn} from "@tanstack/react-start";
+import {addSessionToContextFromServer, userRequiredMiddleware,} from "#/middlewares/auth/auth.middleware";
+import {getRequestHeaders} from "@tanstack/react-start/server";
+import {auth} from "@/lib/auth";
+import {redirect} from "@tanstack/react-router";
+import {Account, getEm} from "#/lib/db";
+
 export const getUser = createServerFn({ method: "GET" })
   .middleware([userRequiredMiddleware])
   .handler(async ({ context }) => {
@@ -16,9 +14,8 @@ export const getUser = createServerFn({ method: "GET" })
 export const getSession = createServerFn({ method: "GET" }).handler(
   async () => {
     const headers = getRequestHeaders();
-    const session = await auth.api.getSession({ headers });
 
-    return session;
+    return await auth.api.getSession({headers});
   },
 );
 

@@ -69,7 +69,7 @@ export function EventsTable({
 			return `${daysRemaining} jours restants`;
 		}
 
-		return `${openAt.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} - ${closeDate.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`;
+		return `${new Date(openAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} - ${closeDate.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`;
 	};
 
 	return (
