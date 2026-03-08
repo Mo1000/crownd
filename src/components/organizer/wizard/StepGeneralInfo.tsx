@@ -59,7 +59,6 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
   // Auto-generate slug from name
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newName = e.target.value;
-    console.log(newName);
     setValue(getName("name"), newName);
     if (!slug) {
       const generatedSlug = newName
@@ -127,7 +126,7 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
             className='resize-none'
           />
           <p className='text-xs text-(--text-tertiary)'>
-            {description.length}/500 caractères
+            {description?.length}/500 caractères
           </p>
         </div>
 
