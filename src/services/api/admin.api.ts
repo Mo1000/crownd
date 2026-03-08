@@ -1448,6 +1448,7 @@ export const getPlatformSettings = createServerFn({ method: "GET" }).handler(
         label: s.label || s.key,
         description: s.description || null,
         valueType: s.valueType,
+        isDisabled: s.isDisabled || false,
       }));
     } catch (error) {
       console.error("Error fetching platform settings:", error);

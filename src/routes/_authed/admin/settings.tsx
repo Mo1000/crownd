@@ -73,7 +73,7 @@ function SettingField({
 	isSaving,
 }: {
 	setting: PlatformSettingData;
-	onSave: (key: string, value: string) => void;
+	onSave: (key: PlatformSettingsEnum, value: string) => void;
 	isSaving: boolean;
 }) {
 	const [localValue, setLocalValue] = useState(setting.value);
@@ -152,6 +152,7 @@ function SettingsPage() {
 	const { data: settings, isLoading, error } = usePlatformSettings();
 	const updateSetting = useUpdatePlatformSetting();
 
+
 	if (isLoading) return <LoadingState />;
 	if (error) return <ErrorState />;
 
@@ -159,7 +160,7 @@ function SettingsPage() {
 		(settings || []).map((s) => [s.key, s])
 	);
 
-	const handleSave = (key: string, value: string) => {
+	const handleSave = (key: PlatformSettingsEnum, value: string) => {
 		updateSetting.mutate({ key, value });
 	};
 
