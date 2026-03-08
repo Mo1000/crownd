@@ -17,8 +17,10 @@ import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as ApiHelloRouteImport } from './routes/api/hello'
 import { Route as AuthedOrganizerRouteImport } from './routes/_authed/organizer'
 import { Route as AuthedAdminRouteImport } from './routes/_authed/admin'
 import { Route as AuthedOrganizerIndexRouteImport } from './routes/_authed/organizer/index'
@@ -81,6 +83,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/auth/reset-password',
+  path: '/auth/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRegisterRoute = AuthRegisterRouteImport.update({
   id: '/auth/register',
   path: '/auth/register',
@@ -89,6 +96,11 @@ const AuthRegisterRoute = AuthRegisterRouteImport.update({
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/auth/login',
   path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHelloRoute = ApiHelloRouteImport.update({
+  id: '/api/hello',
+  path: '/api/hello',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthedOrganizerRoute = AuthedOrganizerRouteImport.update({
@@ -216,8 +228,10 @@ export interface FileRoutesByFullPath {
   '/unauthorized': typeof UnauthorizedRoute
   '/admin': typeof AuthedAdminRouteWithChildren
   '/organizer': typeof AuthedOrganizerRouteWithChildren
+  '/api/hello': typeof ApiHelloRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/admin/admins': typeof AuthedAdminAdminsRoute
@@ -248,8 +262,10 @@ export interface FileRoutesByTo {
   '/rss.xml': typeof RssDotxmlRoute
   '/unauthorized': typeof UnauthorizedRoute
   '/admin': typeof AuthedAdminRouteWithChildren
+  '/api/hello': typeof ApiHelloRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog': typeof BlogIndexRoute
   '/admin/admins': typeof AuthedAdminAdminsRoute
@@ -283,8 +299,10 @@ export interface FileRoutesById {
   '/unauthorized': typeof UnauthorizedRoute
   '/_authed/admin': typeof AuthedAdminRouteWithChildren
   '/_authed/organizer': typeof AuthedOrganizerRouteWithChildren
+  '/api/hello': typeof ApiHelloRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/_authed/admin/admins': typeof AuthedAdminAdminsRoute
@@ -318,8 +336,10 @@ export interface FileRouteTypes {
     | '/unauthorized'
     | '/admin'
     | '/organizer'
+    | '/api/hello'
     | '/auth/login'
     | '/auth/register'
+    | '/auth/reset-password'
     | '/blog/$slug'
     | '/blog/'
     | '/admin/admins'
@@ -350,8 +370,10 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/unauthorized'
     | '/admin'
+    | '/api/hello'
     | '/auth/login'
     | '/auth/register'
+    | '/auth/reset-password'
     | '/blog/$slug'
     | '/blog'
     | '/admin/admins'
@@ -384,8 +406,10 @@ export interface FileRouteTypes {
     | '/unauthorized'
     | '/_authed/admin'
     | '/_authed/organizer'
+    | '/api/hello'
     | '/auth/login'
     | '/auth/register'
+    | '/auth/reset-password'
     | '/blog/$slug'
     | '/blog/'
     | '/_authed/admin/admins'
@@ -417,8 +441,10 @@ export interface RootRouteChildren {
   AccountSuspendedRoute: typeof AccountSuspendedRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   UnauthorizedRoute: typeof UnauthorizedRoute
+  ApiHelloRoute: typeof ApiHelloRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
+  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -482,6 +508,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/reset-password': {
+      id: '/auth/reset-password'
+      path: '/auth/reset-password'
+      fullPath: '/auth/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/register': {
       id: '/auth/register'
       path: '/auth/register'
@@ -494,6 +527,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/login'
       fullPath: '/auth/login'
       preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/hello': {
+      id: '/api/hello'
+      path: '/api/hello'
+      fullPath: '/api/hello'
+      preLoaderRoute: typeof ApiHelloRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authed/organizer': {
@@ -732,8 +772,10 @@ const rootRouteChildren: RootRouteChildren = {
   AccountSuspendedRoute: AccountSuspendedRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   UnauthorizedRoute: UnauthorizedRoute,
+  ApiHelloRoute: ApiHelloRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRegisterRoute: AuthRegisterRoute,
+  AuthResetPasswordRoute: AuthResetPasswordRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

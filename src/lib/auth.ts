@@ -10,6 +10,7 @@ import {
 	sendResetPasswordEmail,
 } from "#/services/mail/mail.service";
 import {afterVerificationEmail} from "#/lib/servers/auth/better-auth.ts";
+import {OrganizerStatusEnum} from "#/enums/user.enum.ts";
 // import { tanstackStartCookies } from "better-auth/tanstack-start";
 
 // Initialize MikroORM synchronously for Better Auth (separate from server ORM)
@@ -18,6 +19,7 @@ const orm = MikroORM.initSync(mikroOrmConfig);
 export const auth = betterAuth({
   secret: env.auth.secret,
   emailAndPassword: {
+
     enabled: true,
     requireEmailVerification: false,
     sendResetPassword: async ({ user, url }) => {
@@ -29,6 +31,7 @@ export const auth = betterAuth({
     },
   },
   emailVerification: {
+
     sendVerificationEmail: async ({ user, url }) => {
       void sendVerifyEmailToOrganizer({
         name: user.name,
@@ -37,9 +40,10 @@ export const auth = betterAuth({
       });
     },
     async afterEmailVerification(user, ) {
-      await afterVerificationEmail({data:{userId: user.id, }})
+       afterVerificationEmail({data:{userId: user.id, }})
     },
     sendOnSignUp: true,
+
   },
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 days
@@ -57,6 +61,11 @@ export const auth = betterAuth({
         type: "number",
         required: false,
         defaultValue: 0,
+      },
+      status: {
+        type: "string",
+        required: false,
+        defaultValue: OrganizerStatusEnum.NEW,
       },
     },
   },

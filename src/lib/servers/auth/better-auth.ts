@@ -1,8 +1,9 @@
 import {createServerFn} from "@tanstack/react-start";
-import {Account, getEm} from "#/lib/db";
+import {Account, getEm, User} from "#/lib/db";
 import {z} from "zod";
+import {OrganizerStatusEnum} from "#/enums/user.enum.ts";
 
-export  const afterVerificationEmail = createServerFn({method: "POST"})
+export const afterVerificationEmail = createServerFn({method: "POST"})
   .inputValidator(z.object({
     userId: z.string(),
   }))
@@ -10,13 +11,19 @@ export  const afterVerificationEmail = createServerFn({method: "POST"})
   .handler(async ({data}) => {
     const {userId} = data;
     const em = await getEm()
-    const isSuccess = await em.nativeUpdate(Account, {
+
+    const isSuccessUser = await em.nativeUpdate(User, {id: userId}, {
+      status: OrganizerStatusEnum.ACTIVE
+    })
+    const isSuccessAccount = await em.nativeUpdate(Account, {
       accountId: userId
     }, {
       isActive: true
     })
 
-    if (isSuccess === 1) {
+    const isSuccess = isSuccessUser === 1 && isSuccessAccount === 1
+
+    if (isSuccess) {
       return {
         success: true,
       }

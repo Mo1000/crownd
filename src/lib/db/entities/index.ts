@@ -22,6 +22,7 @@ export { VoteTransaction } from "./vote-transaction.entity";
 export { Account } from "./account.entity";
 export { Session } from "./session.entity";
 export { Jwks } from "./jwks.entity";
+export { Verification } from "./verification.entity";
 // Complaint entity
 export { Complaint } from "./complaint.entity";
 // PlatformSetting entity

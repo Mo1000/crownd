@@ -1,14 +1,13 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import type { ILoginFormValues, IRegisterFormValues } from "#/interfaces/auth";
-import { authClient } from "#/lib/auth-client";
-import { queryKeys } from "#/lib/query-keys";
-import { notify } from "#/utils/toast/toast";
-import { redirectBasedOnRole } from "#/utils/auth/auth.utils";
-import type { UserRoleEnum } from "#/enums/user.enum";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
+import {useNavigate} from "@tanstack/react-router";
+import type {ILoginFormValues, IRegisterFormValues} from "#/interfaces/auth";
+import {authClient} from "#/lib/auth-client";
+import {queryKeys} from "#/lib/query-keys";
+import {notify} from "#/utils/toast/toast";
+import {redirectBasedOnRole} from "#/utils/auth/auth.utils";
+import type {UserRoleEnum} from "#/enums/user.enum";
 
 export const useRegister = () => {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const { mutate: register, isPending: isLoading } = useMutation({
@@ -26,10 +25,8 @@ export const useRegister = () => {
       return result.data;
     },
     onSuccess: () => {
-      // Invalidate auth-related queries
       queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
-      navigate({ to: "/organizer/dashboard" });
-      notify("You have been registered successfully");
+      notify("Compte créé avec succès ! Vérifiez votre boîte mail pour activer votre compte.");
     },
     onError: (error) => {
       notify(error.message, { type: "error" });
@@ -48,24 +45,60 @@ export const useLogin = () => {
       const result = await authClient.signIn.email({
         email: data.email,
         password: data.password,
+      },{
+        onError: (ctx) => {
+          // Handle the error
+          if(ctx.error.status === 403) {
+            notify("Please verify your email address",{
+              type: "error",
+            })
+          }
+          //you can also show the original error message
+          notify(ctx.error.message,{
+            type: "error",
+          })
+        }
       });
 
       if (result.error) {
         throw result.error;
       }
-      const session = await authClient.getSession();
-
-      return session;
+      return await authClient.getSession();
     },
     onSuccess: (session) => {
-      // Invalidate auth-related queries
       queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
       const user = session?.data?.user;
       navigate({ to: redirectBasedOnRole(user?.role as UserRoleEnum) });
     },
+    onError: (error) => {
+      notify(error.message, { type: "error" });
+    },
   });
 
   return { login, isLoading };
+};
+
+export const useForgotPassword = () => {
+  const { mutate: forgotPassword, isPending: isLoading, isSuccess } = useMutation({
+    mutationFn: async (email: string) => {
+      const result = await authClient.forgetPassword({
+        email,
+        redirectTo: `${window.location.origin}/auth/reset-password`,
+      });
+      if (result.error) {
+        throw result.error;
+      }
+      return result.data;
+    },
+    onSuccess: () => {
+      notify("Un lien de réinitialisation a été envoyé à votre adresse email.");
+    },
+    onError: () => {
+      notify("Impossible d'envoyer l'email. Vérifiez l'adresse et réessayez.", { type: "error" });
+    },
+  });
+
+  return { forgotPassword, isLoading, isSuccess };
 };
 
 export const useLogout = () => {

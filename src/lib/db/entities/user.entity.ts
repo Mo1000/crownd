@@ -43,10 +43,10 @@ export class User extends AppBaseEntity {
       Object.values(OrganizerStatusEnum).filter(
         (v) => v !== OrganizerStatusEnum.ALL,
       ),
-    default: OrganizerStatusEnum.ACTIVE,
+    default: OrganizerStatusEnum.NEW,
     type: "string",
   })
-  status: OrganizerStatusEnum = OrganizerStatusEnum.ACTIVE;
+  status: OrganizerStatusEnum = OrganizerStatusEnum.NEW;
 
   @Property({ type: "boolean", default: false })
   banned: boolean = false;
