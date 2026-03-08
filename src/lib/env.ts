@@ -2,29 +2,30 @@
  * Typed environment configuration
  *
  * All env access should go through this file.
- * - VITE_* vars → import.meta.env (available on client + server)
- * - Other vars  → process.env (server-only)
- *
- * Server-only sections (auth, db, mail) use getters so they are lazily
- * evaluated — client-side code importing only env.cloudinary will not
- * trigger a missing-variable error for BETTER_AUTH_URL etc.
+ * - Server-only vars (auth, db, mail): use process.env via getters (lazy — not evaluated on client)
+ * - VITE_* vars (cloudinary): static import.meta.env access (Vite requires this),
+ *   with process.env fallback for Node.js contexts (seeder, MikroORM CLI)
  */
 
-function getEnvVar(key: string): string | undefined {
-	// import.meta.env exists in Vite (client + SSR); undefined in plain Node (seeder, CLI tools)
-	const metaValue = (import.meta as any)?.env?.[key] as string | undefined;
-	return metaValue ?? process.env[key];
-}
-
 function required(key: string): string {
-	const value = getEnvVar(key);
+	const value = process.env[key];
 	if (!value) throw new Error(`Missing required environment variable: ${key}`);
 	return value;
 }
 
 function optional(key: string, fallback?: string): string | undefined {
-	return getEnvVar(key) ?? fallback;
+	return process.env[key] ?? fallback;
 }
+
+// Static VITE_ access: Vite requires literal property names (no dynamic bracket access).
+// Optional chaining handles Node.js contexts where import.meta.env is undefined.
+const vite = {
+	CLOUDINARY_CLOUD_NAME: import.meta.env?.VITE_CLOUDINARY_CLOUD_NAME ?? process.env.VITE_CLOUDINARY_CLOUD_NAME ?? "",
+	CLOUDINARY_API_KEY: import.meta.env?.VITE_CLOUDINARY_API_KEY ?? process.env.VITE_CLOUDINARY_API_KEY ?? "",
+	CLOUDINARY_FOLDER: import.meta.env?.VITE_CLOUDINARY_FOLDER ?? process.env.VITE_CLOUDINARY_FOLDER ?? "crownd",
+	CLOUDINARY_UPLOAD_PRESET: import.meta.env?.VITE_CLOUDINARY_UPLOAD_PRESET ?? process.env.VITE_CLOUDINARY_UPLOAD_PRESET ?? "",
+	MAX_FILE_SIZE: import.meta.env?.VITE_MAX_FILE_SIZE ?? process.env.VITE_MAX_FILE_SIZE ?? "3",
+} as const;
 
 export const env = {
 	// ── App ────────────────────────────────────────────────────────────────────
@@ -47,19 +48,18 @@ export const env = {
 		};
 	},
 
-	// ── Cloudinary (VITE_ vars — safe on client + server) ────────────────────
+	// ── Cloudinary (VITE_ vars — safe on client + server + Node CLI) ──────────
 	cloudinary: {
-		cloudName: optional("VITE_CLOUDINARY_CLOUD_NAME", "") as string,
-		apiKey: optional("VITE_CLOUDINARY_API_KEY", "") as string,
-		folder: optional("VITE_CLOUDINARY_FOLDER", "crownd") as string,
-		uploadPreset: optional("VITE_CLOUDINARY_UPLOAD_PRESET", "") as string,
-		maxFileSizeMb: Number(optional("VITE_MAX_FILE_SIZE", "3")),
+		cloudName: vite.CLOUDINARY_CLOUD_NAME as string,
+		apiKey: vite.CLOUDINARY_API_KEY as string,
+		folder: vite.CLOUDINARY_FOLDER as string,
+		uploadPreset: vite.CLOUDINARY_UPLOAD_PRESET as string,
+		maxFileSizeMb: Number(vite.MAX_FILE_SIZE),
 	},
 
 	// ── Mailer (server-only, lazy) ────────────────────────────────────────────
 	get mail() {
 		return {
-			/** Set to "true" to actually send emails */
 			send: optional("MAILER_SEND", "false") === "true",
 			host: optional("MAILER_HOST", "localhost") as string,
 			port: Number(optional("MAILER_PORT", "1025")),

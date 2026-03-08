@@ -4,6 +4,7 @@ import {getRequestHeaders} from "@tanstack/react-start/server";
 import {auth} from "@/lib/auth";
 import {redirect} from "@tanstack/react-router";
 import {Account, getEm} from "#/lib/db";
+import {OrganizerStatusEnum} from "#/enums/user.enum";
 
 export const getUser = createServerFn({ method: "GET" })
   .middleware([userRequiredMiddleware])
@@ -40,8 +41,14 @@ export const ensureSession = createServerFn({ method: "POST" })
     const account = await em.findOne(Account, {
       accountId: user.id,
     });
+    console.log(user,"amos")
     if (!account?.isActive) {
-      throw redirect({ to: "/account-suspended" });
+      const status = (user as any).status as string | undefined;
+
+      if (status === OrganizerStatusEnum.SUSPENDED) {
+        throw redirect({ to: "/account-suspended" });
+      }
+      throw redirect({ to: "/account-pending" });
     }
 
     return session;

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as AccountSuspendedRouteImport } from './routes/account-suspended'
+import { Route as AccountPendingRouteImport } from './routes/account-pending'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as IndexRouteImport } from './routes/index'
@@ -57,6 +58,11 @@ const RssDotxmlRoute = RssDotxmlRouteImport.update({
 const AccountSuspendedRoute = AccountSuspendedRouteImport.update({
   id: '/account-suspended',
   path: '/account-suspended',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountPendingRoute = AccountPendingRouteImport.update({
+  id: '/account-pending',
+  path: '/account-pending',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -223,6 +229,7 @@ const AuthedOrganizerEventsDetailsEventIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account-pending': typeof AccountPendingRoute
   '/account-suspended': typeof AccountSuspendedRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/unauthorized': typeof UnauthorizedRoute
@@ -258,6 +265,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account-pending': typeof AccountPendingRoute
   '/account-suspended': typeof AccountSuspendedRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/unauthorized': typeof UnauthorizedRoute
@@ -294,6 +302,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authed': typeof AuthedRouteWithChildren
   '/about': typeof AboutRoute
+  '/account-pending': typeof AccountPendingRoute
   '/account-suspended': typeof AccountSuspendedRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/unauthorized': typeof UnauthorizedRoute
@@ -331,6 +340,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/account-pending'
     | '/account-suspended'
     | '/rss.xml'
     | '/unauthorized'
@@ -366,6 +376,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/account-pending'
     | '/account-suspended'
     | '/rss.xml'
     | '/unauthorized'
@@ -401,6 +412,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authed'
     | '/about'
+    | '/account-pending'
     | '/account-suspended'
     | '/rss.xml'
     | '/unauthorized'
@@ -438,6 +450,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthedRoute: typeof AuthedRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AccountPendingRoute: typeof AccountPendingRoute
   AccountSuspendedRoute: typeof AccountSuspendedRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   UnauthorizedRoute: typeof UnauthorizedRoute
@@ -471,6 +484,13 @@ declare module '@tanstack/react-router' {
       path: '/account-suspended'
       fullPath: '/account-suspended'
       preLoaderRoute: typeof AccountSuspendedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account-pending': {
+      id: '/account-pending'
+      path: '/account-pending'
+      fullPath: '/account-pending'
+      preLoaderRoute: typeof AccountPendingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -769,6 +789,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthedRoute: AuthedRouteWithChildren,
   AboutRoute: AboutRoute,
+  AccountPendingRoute: AccountPendingRoute,
   AccountSuspendedRoute: AccountSuspendedRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   UnauthorizedRoute: UnauthorizedRoute,

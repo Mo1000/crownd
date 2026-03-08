@@ -1,6 +1,7 @@
 import { faker } from "@faker-js/faker";
 import type { EntityManager } from "@mikro-orm/core";
 import process from "process";
+import { Account } from "../entities/account.entity";
 import { AuditActionEnum, AuditEntityEnum } from "#/enums/audit.enum";
 import {
 	ComplaintEntityTypeEnum,
@@ -146,13 +147,20 @@ export class CustomSeeder extends ProductionSafeSeeder {
 			});
 
 			if (adminResult?.user?.id) {
-				// Update user role to admin
+				// Update user role to admin and activate account
 				const adminUser = await em.findOne(User, { id: adminResult.user.id });
+				const adminAccount = await em.findOne(Account, { accountId: adminResult.user.id });
 				if (adminUser) {
 					adminUser.role = UserRoleEnum.ADMIN;
 					adminUser.creditBalance = 10000;
 					adminUser.emailVerified = true;
-					await em.flush();
+					adminUser.status = OrganizerStatusEnum.ACTIVE;
+				}
+				if (adminAccount) {
+					adminAccount.isActive = true;
+				}
+				await em.flush();
+				if (adminUser) {
 					createdUserIds.push(adminUser.id);
 					console.log("  ✅ Super Admin created:", adminUser.email);
 				}
@@ -178,14 +186,15 @@ export class CustomSeeder extends ProductionSafeSeeder {
 					});
 
 					if (result?.user?.id) {
-						// Update user with additional data
+						// Update user with additional data and activate account (bypassing email flow)
 						const user = await em.findOne(User, { id: result.user.id });
+						const account = await em.findOne(Account, { accountId: result.user.id });
 						if (user) {
 							user.role = UserRoleEnum.ORGANIZER;
 							user.creditBalance = faker.number.int({ min: 10, max: 100 });
-							user.emailVerified = faker.datatype.boolean();
+							user.emailVerified = true;
 
-							// Randomly assign suspended status (~20% chance)
+							// Randomly assign suspended status (~20% chance), otherwise active
 							if (faker.datatype.boolean(0.2)) {
 								user.status = OrganizerStatusEnum.SUSPENDED;
 								user.banned = true;
@@ -197,6 +206,9 @@ export class CustomSeeder extends ProductionSafeSeeder {
 									"Tentative de manipulation des votes",
 								]);
 								user.banExpires = faker.date.future({ years: 1 });
+							} else {
+								user.status = OrganizerStatusEnum.ACTIVE;
+								if (account) account.isActive = true;
 							}
 
 							await em.flush();

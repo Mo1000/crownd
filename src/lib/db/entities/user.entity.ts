@@ -48,6 +48,7 @@ export class User extends AppBaseEntity {
   })
   status: OrganizerStatusEnum = OrganizerStatusEnum.NEW;
 
+
   @Property({ type: "boolean", default: false })
   banned: boolean = false;
 
