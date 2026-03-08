@@ -1,11 +1,9 @@
 import { Cloudinary } from "@cloudinary/url-gen";
 import { auto } from "@cloudinary/url-gen/actions/resize";
 import { autoGravity } from "@cloudinary/url-gen/qualifiers/gravity";
+import { env } from "#/lib/env";
 
-const cloudName =
-	typeof import.meta !== "undefined"
-		? import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
-		: process.env.VITE_CLOUDINARY_CLOUD_NAME;
+const cloudName = env.cloudinary.cloudName;
 
 export const cloudinaryInstance = new Cloudinary({
 	cloud: { cloudName },

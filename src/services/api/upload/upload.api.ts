@@ -1,9 +1,8 @@
 import ky from "ky";
+import { env } from "#/lib/env";
+import {convertMegabytesToBytes} from "#/utils/fileUtils.ts";
 
-const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME as string;
-const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET as string;
-const FOLDER = import.meta.env.VITE_CLOUDINARY_FOLDER as string;
-const MAX_FILE_SIZE_MB = Number(import.meta.env.VITE_MAX_FILE_SIZE ?? 3);
+const { cloudName: CLOUD_NAME, uploadPreset: UPLOAD_PRESET, folder: FOLDER, maxFileSizeMb: MAX_FILE_SIZE_MB } = env.cloudinary;
 
 interface CloudinaryUploadResponse {
 	secure_url: string;
@@ -20,7 +19,7 @@ interface CloudinaryUploadResponse {
 export async function uploadFileToCloudinary(file: File): Promise<string> {
 	if (!file) throw new Error("Aucun fichier sélectionné.");
 
-	const maxBytes = MAX_FILE_SIZE_MB * 1024 * 1024;
+	const maxBytes = convertMegabytesToBytes(MAX_FILE_SIZE_MB) ;
 	if (file.size > maxBytes) {
 		throw new Error(`Le fichier ne doit pas dépasser ${MAX_FILE_SIZE_MB} Mo.`);
 	}
