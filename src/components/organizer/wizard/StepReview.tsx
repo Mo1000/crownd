@@ -2,6 +2,7 @@ import { Button } from "#/components/ui/button";
 import { Calendar, MapPin, CreditCard, Check, AlertCircle } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import type { WizardStepProps, EventFormData } from "#/types/organizer";
+import { useEventCosts } from "#/services/hook/queries/organizer.service";
 
 type StepReviewProps = WizardStepProps & {
   userCredits: number;
@@ -14,10 +15,12 @@ export function StepReview({ onBack, userCredits, onSubmit, isSubmitting }: Step
   const step1 = watch("step1");
   const step2 = watch("step2");
   const step4 = watch("step4");
-  // Calculate total cost (simplified)
-  const baseCost = 10;
-  const paidVotesCost = step4.voteType === "paid" ? 5 : 0;
-  const juryCost = step4.juryEnabled ? 3 : 0;
+  const { data: costs } = useEventCosts();
+
+  // Use real platform costs with fallbacks while loading
+  const baseCost = costs?.base ?? 10;
+  const paidVotesCost = step4.voteType === "paid" ? (costs?.paidVotes ?? 5) : 0;
+  const juryCost = step4.juryEnabled ? (costs?.jury ?? 3) : 0;
   const totalCost = baseCost + paidVotesCost + juryCost;
 
   const hasEnoughCredits = userCredits >= totalCost;

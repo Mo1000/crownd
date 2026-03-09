@@ -102,6 +102,7 @@ export const queryKeys = {
     events: () => [...queryKeys.organizer.all, "events"] as const,
     eventDetail: (id: string) => [...queryKeys.organizer.all, "event", id] as const,
     creditBalance: () => [...queryKeys.organizer.all, "credit-balance"] as const,
+    eventCosts: () => [...queryKeys.organizer.all, "event-costs"] as const,
   },
 
   // Admin domain

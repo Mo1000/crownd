@@ -8,6 +8,7 @@ import {
 	getOrganizerEvents,
 	getOrganizerEventDetail,
 	getOrganizerCreditBalance,
+	getEventCosts,
 	createEvent,
 } from "#/services/api/organizer/events.organizer.api";
 
@@ -33,6 +34,14 @@ export const useOrganizerEventDetail = (eventId: string) => {
 		queryFn: () => getOrganizerEventDetail({ data: { eventId } }),
 		staleTime: 30_000,
 		enabled: !!eventId,
+	});
+};
+
+export const useEventCosts = () => {
+	return useQuery({
+		queryKey: queryKeys.organizer.eventCosts(),
+		queryFn: () => getEventCosts(),
+		staleTime: 5 * 60_000, // 5 min — costs change rarely
 	});
 };
 
