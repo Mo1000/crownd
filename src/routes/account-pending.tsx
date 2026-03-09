@@ -11,13 +11,19 @@ export const Route = createFileRoute("/account-pending")({
 
 function AccountPendingPage() {
 	const [resending, setResending] = useState(false);
+  const {email} :Record<string, string>=Route.useSearch()
+
+  const getEmail=async ()=>{
+    const session = await authClient.getSession();
+    return session?.data?.user?.email ?? ""
+  }
 
 	const handleResend = async () => {
 		setResending(true);
-		const session = await authClient.getSession();
-		const email = session?.data?.user?.email ?? "";
+
+		const mail = email?email:await getEmail();
 		const { error } = await authClient.sendVerificationEmail({
-			email,
+			email:mail,
 			callbackURL: "/organizer/dashboard",
 		});
 		setResending(false);

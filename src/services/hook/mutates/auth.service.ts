@@ -10,7 +10,7 @@ import type {UserRoleEnum} from "#/enums/user.enum";
 export const useRegister = () => {
   const queryClient = useQueryClient();
 
-  const { mutate: register, isPending: isLoading } = useMutation({
+  const {mutate: register, isPending: isLoading} = useMutation({
     mutationFn: async (data: IRegisterFormValues) => {
       const result = await authClient.signUp.email({
         email: data.email,
@@ -25,61 +25,74 @@ export const useRegister = () => {
       return result.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+      queryClient.invalidateQueries({queryKey: queryKeys.auth.all});
       notify("Compte créé avec succès ! Vérifiez votre boîte mail pour activer votre compte.");
     },
     onError: (error) => {
-      notify(error.message, { type: "error" });
+      notify(error.message, {type: "error"});
     },
   });
 
-  return { register, isLoading };
+  return {register, isLoading};
 };
 
 export const useLogin = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { mutate: login, isPending: isLoading } = useMutation({
+  const {mutate: login, isPending: isLoading} = useMutation({
     mutationFn: async (data: ILoginFormValues) => {
       const result = await authClient.signIn.email({
-        email: data.email,
-        password: data.password,
-      },{
-        onError: (ctx) => {
-          // Handle the error
-          if(ctx.error.status === 403) {
-            notify("Please verify your email address",{
-              type: "error",
-            })
-          }
-          //you can also show the original error message
-          notify(ctx.error.message,{
-            type: "error",
-          })
-        }
-      });
-
+          email: data.email,
+          password: data.password,
+        },
+        //   {
+        //   onError: (ctx) => {
+        //     // Handle the error
+        //     if(ctx.error.code === "EMAIL_NOT_VERIFIED") {
+        //     console.log(ctx)
+        //
+        //      throw redirect({to:'/account-pending'})
+        //     }
+        //
+        //     //you can also show the original error message
+        //     notify(ctx.error.message,{
+        //       type: "error",
+        //     })
+        //     return
+        //   }
+        // }
+      );
       if (result.error) {
         throw result.error;
       }
       return await authClient.getSession();
     },
     onSuccess: (session) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+      queryClient.invalidateQueries({queryKey: queryKeys.auth.all});
       const user = session?.data?.user;
-      navigate({ to: redirectBasedOnRole(user?.role as UserRoleEnum) });
+      navigate({to: redirectBasedOnRole(user?.role as UserRoleEnum)});
     },
-    onError: (error) => {
-      notify(error.message, { type: "error" });
+    onError: async (err,variables) => {
+      const error = err as unknown as { message: string, code: string };
+      if (error.code === "EMAIL_NOT_VERIFIED") {
+        await navigate({
+          to: "/account-pending",
+          search:{
+            email:variables.email
+          }
+        })
+        return
+      }
+      notify(error.message, {type: "error"});
     },
   });
 
-  return { login, isLoading };
+  return {login, isLoading};
 };
 
 export const useForgotPassword = () => {
-  const { mutate: forgotPassword, isPending: isLoading, isSuccess } = useMutation({
+  const {mutate: forgotPassword, isPending: isLoading, isSuccess} = useMutation({
     mutationFn: async (email: string) => {
       const result = await authClient.forgetPassword({
         email,
@@ -94,11 +107,11 @@ export const useForgotPassword = () => {
       notify("Un lien de réinitialisation a été envoyé à votre adresse email.");
     },
     onError: () => {
-      notify("Impossible d'envoyer l'email. Vérifiez l'adresse et réessayez.", { type: "error" });
+      notify("Impossible d'envoyer l'email. Vérifiez l'adresse et réessayez.", {type: "error"});
     },
   });
 
-  return { forgotPassword, isLoading, isSuccess };
+  return {forgotPassword, isLoading, isSuccess};
 };
 
 export const useLogout = () => {
@@ -112,7 +125,7 @@ export const useLogout = () => {
     onSuccess: () => {
       // Clear all queries on logout
       queryClient.clear();
-      navigate({ to: "/auth/login" });
+      navigate({to: "/auth/login"});
     },
   });
 };
