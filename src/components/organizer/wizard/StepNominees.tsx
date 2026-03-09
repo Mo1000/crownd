@@ -23,19 +23,31 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 	const [selectedCategory, setSelectedCategory] = useState<string>(
 		categories[0]?.id || "",
 	);
-	const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
+
+	// Pending files: stored locally, uploaded only on "Suivant"
+	const [pendingFiles, setPendingFiles] = useState<Record<number, File>>({});
+	// Local preview URLs (object URLs, not Cloudinary)
+	const [previews, setPreviews] = useState<Record<number, string>>({});
+	const [uploading, setUploading] = useState(false);
+
 	const fileInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
 
-	const handlePhotoUpload = async (index: number, file: File) => {
-		setUploadingIndex(index);
-		try {
-			const url = await uploadFileToCloudinary(file);
-			setValue(`step3.nominees.${index}.photoUrl` as const, url);
-		} catch (err: any) {
-			notify(err?.message ?? "Erreur lors de l'upload.", { type: "error" });
-		} finally {
-			setUploadingIndex(null);
+	const handleFileSelect = (index: number, file: File) => {
+		// Store file for later upload
+		setPendingFiles((prev) => ({ ...prev, [index]: file }));
+		// Show local preview immediately (no network request)
+		const previewUrl = URL.createObjectURL(file);
+		setPreviews((prev) => ({ ...prev, [index]: previewUrl }));
+	};
+
+	const handleRemoveNominee = (index: number) => {
+		// Clean up preview URL to avoid memory leak
+		if (previews[index]) {
+			URL.revokeObjectURL(previews[index]);
+			setPreviews((prev) => { const n = { ...prev }; delete n[index]; return n; });
 		}
+		setPendingFiles((prev) => { const n = { ...prev }; delete n[index]; return n; });
+		remove(index);
 	};
 
 	const handleAddNominee = (categoryId: string) => {
@@ -60,14 +72,43 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		// Step 3 is optional, so just proceed even if validation fails
 		await trigger("step3.nominees");
-		onNext();
+
+		const pendingEntries = Object.entries(pendingFiles);
+		if (pendingEntries.length === 0) {
+			onNext();
+			return;
+		}
+
+		// Upload all pending files now, right before moving to the next step
+		setUploading(true);
+		try {
+			await Promise.all(
+				pendingEntries.map(async ([idxStr, file]) => {
+					const index = Number(idxStr);
+					const url = await uploadFileToCloudinary(file);
+					setValue(`step3.nominees.${index}.photoUrl` as const, url);
+					// Clean up the object URL
+					if (previews[index]) URL.revokeObjectURL(previews[index]);
+				}),
+			);
+			setPendingFiles({});
+			setPreviews({});
+			onNext();
+		} catch (err: any) {
+			notify(err?.message ?? "Erreur lors de l'upload des photos.", { type: "error" });
+		} finally {
+			setUploading(false);
+		}
 	};
 
 	const getName = (index: number, field: string) => {
 		return `step3.nominees.${index}.${field}` as const;
 	};
+
+	// Resolve display URL: prefer local preview, then already-uploaded URL
+	const getDisplayUrl = (index: number) =>
+		previews[index] || nominees[index]?.photoUrl || null;
 
 	if (categories.length === 0) {
 		return (
@@ -162,7 +203,8 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 					</div>
 				) : (
 					getNomineesByCategory(selectedCategory).map(({ index }) => {
-						const nominee = nominees[index];
+						const displayUrl = getDisplayUrl(index);
+						const hasPending = !!pendingFiles[index];
 						return (
 							<div
 								key={index}
@@ -172,14 +214,12 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 									{/* Photo preview */}
 									<div className="flex-shrink-0">
 										<div className="w-20 h-20 rounded-lg border-2 border-dashed border-(--border-primary) bg-(--bg-secondary) flex items-center justify-center overflow-hidden">
-											{nominee?.photoUrl ? (
+											{displayUrl ? (
 												<img
-													src={nominee.photoUrl}
-													alt={nominee.name}
+													src={displayUrl}
+													alt={nominees[index]?.name}
 													className="w-full h-full object-cover"
 												/>
-											) : uploadingIndex === index ? (
-												<div className="w-5 h-5 border-2 border-crownd-blue border-t-transparent rounded-full animate-spin" />
 											) : (
 												<User className="w-8 h-8 text-(--text-tertiary)" />
 											)}
@@ -191,19 +231,23 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 											className="hidden"
 											onChange={(e) => {
 												const file = e.target.files?.[0];
-												if (file) handlePhotoUpload(index, file);
+												if (file) handleFileSelect(index, file);
 												e.target.value = "";
 											}}
 										/>
 										<button
 											type="button"
-											disabled={uploadingIndex === index}
 											onClick={() => fileInputRefs.current[index]?.click()}
-											className="mt-2 w-full text-xs font-semibold text-crownd-blue hover:underline flex items-center justify-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+											className="mt-2 w-full text-xs font-semibold text-crownd-blue hover:underline flex items-center justify-center gap-1"
 										>
 											<Upload className="w-3 h-3" />
-											{uploadingIndex === index ? "Upload..." : "Upload"}
+											{hasPending ? "Changer" : "Upload"}
 										</button>
+										{hasPending && (
+											<p className="mt-1 text-center text-xs text-(--text-tertiary)">
+												En attente…
+											</p>
+										)}
 									</div>
 
 									{/* Form fields */}
@@ -214,7 +258,7 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 											</span>
 											<button
 												type="button"
-												onClick={() => remove(index)}
+												onClick={() => handleRemoveNominee(index)}
 												className="p-1.5 rounded-md hover:bg-(--hover-bg) text-(--text-tertiary) hover:text-crownd-red transition-colors"
 											>
 												<Trash2 className="w-4 h-4" />
@@ -276,14 +320,18 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 					onClick={onBack}
 					variant="outline"
 					className="font-semibold"
+					disabled={uploading}
 				>
 					← Retour
 				</Button>
 				<Button
 					type="submit"
+					disabled={uploading}
 					className="bg-crownd-blue hover:bg-crownd-blue-light text-white font-semibold px-6"
 				>
-					Suivant →
+					{uploading
+						? `Upload en cours (${Object.keys(pendingFiles).length})…`
+						: "Suivant →"}
 				</Button>
 			</div>
 		</form>
