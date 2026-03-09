@@ -11,11 +11,10 @@ import { StepReview } from "#/components/organizer/wizard/StepReview";
 import { newEventValidator } from "#/utils/form/validator/event.validator";
 import type { EventFormData } from "#/types/organizer";
 import { IdentificationMethodEnum, VoteTypeEnum } from "#/enums/user.enum";
-import { useCreateEvent } from "#/services/hook/queries/organizer.service";
+import { useCreateEvent, useOrganizerCreditBalance } from "#/services/hook/queries/organizer.service";
 import { notify } from "#/utils/toast/toast";
 
 export const Route = createFileRoute("/_authed/organizer/events/new")({
-  loader: ({ context }) => ({ user: context?.session?.user }),
   component: RouteComponent,
 });
 
@@ -28,10 +27,10 @@ const steps = [
 ];
 
 function RouteComponent() {
-  const { user } = Route.useLoaderData();
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const createEvent = useCreateEvent();
+  const { data: creditData } = useOrganizerCreditBalance();
 
   const formMethods = useForm<EventFormData>({
     // Use the complete validator - individual steps handle their own validation via trigger()
@@ -176,7 +175,7 @@ function RouteComponent() {
               isFirstStep={currentStep === 1}
               isLastStep={currentStep === steps.length}
               // StepReview-specific props
-              userCredits={user?.creditBalance ?? 0}
+              userCredits={creditData?.creditBalance ?? 0}
               onSubmit={handleCreate}
               isSubmitting={createEvent.isPending}
             />

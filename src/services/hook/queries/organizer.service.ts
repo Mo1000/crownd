@@ -7,6 +7,7 @@ import {
 import {
 	getOrganizerEvents,
 	getOrganizerEventDetail,
+	getOrganizerCreditBalance,
 	createEvent,
 } from "#/services/api/organizer/events.organizer.api";
 
@@ -35,6 +36,14 @@ export const useOrganizerEventDetail = (eventId: string) => {
 	});
 };
 
+export const useOrganizerCreditBalance = () => {
+	return useQuery({
+		queryKey: queryKeys.organizer.creditBalance(),
+		queryFn: () => getOrganizerCreditBalance(),
+		staleTime: 0, // always refetch — balance changes after admin updates or event creation
+	});
+};
+
 export const useCreateEvent = () => {
 	const queryClient = useQueryClient();
 
@@ -44,6 +53,7 @@ export const useCreateEvent = () => {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.events() });
 			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.dashboard() });
+			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.creditBalance() });
 		},
 	});
 };

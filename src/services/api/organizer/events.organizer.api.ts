@@ -33,6 +33,16 @@ function computeProgress(openAt: Date, closeAt: Date, status: EventStatusEnum): 
 }
 
 /**
+ * Get the current organizer's live credit balance from the database
+ */
+export const getOrganizerCreditBalance = createServerFn({ method: "GET" }).handler(async () => {
+	const { user } = await ensureSession();
+	const em = await getEm();
+	const organizer = await em.findOneOrFail(User, { id: user.id });
+	return { creditBalance: organizer.creditBalance };
+});
+
+/**
  * Get the list of all events for the current organizer
  */
 export const getOrganizerEvents = createServerFn({ method: "GET" }).handler(async () => {
