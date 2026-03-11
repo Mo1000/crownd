@@ -1,56 +1,20 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ErrorState, LoadingState, NotFoundState } from "#/components/states";
+import {createFileRoute, Link, useNavigate} from "@tanstack/react-router";
+import {ErrorState, LoadingState, NotFoundState} from "#/components/states";
 import ThemeToggle from "#/components/ThemeToggle";
-import {
-  Crown,
-  TrendingUp,
-  Search,
-  ArrowRight,
-  Calendar,
-  Users,
-} from "lucide-react";
-import { createServerFn } from "@tanstack/react-start";
-import { getEm } from "#/lib/db";
-import { Event } from "#/lib/db/entities";
-import { EventStatusEnum } from "#/enums/event.enum";
-import { Button } from "#/ui/inputs/Button";
-import { useRootStore } from "#/stores/root.store";
-import { UserRoleEnum } from "#/enums/user.enum";
-import { redirectBasedOnRole } from "#/utils/auth/auth.utils";
+import {ArrowRight, Calendar, Crown, Search, TrendingUp, Users,} from "lucide-react";
+import {Button} from "#/ui/inputs/Button";
+import {useRootStore} from "#/stores/root.store";
+import {UserRoleEnum} from "#/enums/user.enum";
+import {redirectBasedOnRole} from "#/utils/auth/auth.utils";
+import {getActivePublicEvents} from "#/services/public/event.public.api.ts";
 
-// Server function to fetch active events
-const getActiveEvents = createServerFn({ method: "GET" }).handler(async () => {
-  const em = await getEm();
-  const events = await em.find(
-    Event,
-    {
-      status: { $in: [EventStatusEnum.ACTIVE, EventStatusEnum.CLOSED] },
-    },
-    {
-      orderBy: { votingOpenAt: "DESC" },
-      limit: 50,
-    }
-  );
-  return events.map((event) => ({
-    id: event.id,
-    name: event.name,
-    slug: event.slug,
-    description: event.description,
-    bannerUrl: event.bannerUrl,
-    logoUrl: event.logoUrl,
-    status: event.status,
-    votingOpenAt: event.votingOpenAt.toString(),
-    votingCloseAt: event.votingCloseAt.toString(),
-    ceremonyAt: event.ceremonyAt?.toString(),
-  }));
-});
 
 export const Route = createFileRoute("/")({
   component: Home,
   loader: async () => {
     try {
-      const events = await getActiveEvents();
-      return { events };
+      const events = await getActivePublicEvents();
+      return {events};
     } catch (error) {
       console.error(error);
       throw error;
@@ -59,12 +23,12 @@ export const Route = createFileRoute("/")({
   errorComponent: ErrorState,
   pendingComponent: LoadingState,
   notFoundComponent() {
-    return <NotFoundState />;
+    return <NotFoundState/>;
   },
 });
 
 function Home() {
-  const { events } = Route.useLoaderData();
+  const {events} = Route.useLoaderData();
   const user = useRootStore.use.user();
   const navigate = useNavigate();
 
@@ -73,14 +37,14 @@ function Home() {
     const openAt = new Date(event.votingOpenAt);
     const closeAt = new Date(event.votingCloseAt);
 
-    if (now < openAt) return { label: "Bientôt", color: "amber" };
+    if (now < openAt) return {label: "Bientôt", color: "amber"};
     if (now >= openAt && now <= closeAt)
-      return { label: "En cours", color: "green" };
-    return { label: "Terminé", color: "grey" };
+      return {label: "En cours", color: "green"};
+    return {label: "Terminé", color: "grey"};
   };
 
   const handleDashboardClick = () => {
-    navigate({ to: redirectBasedOnRole(user?.role as UserRoleEnum) });
+    navigate({to: redirectBasedOnRole(user?.role as UserRoleEnum)});
   };
 
   return (
@@ -89,14 +53,14 @@ function Home() {
       <header className='border-b border-divider sticky top-0 bg-app/95 backdrop-blur-sm z-50'>
         <div className='max-w-7xl mx-auto px-6 py-4 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
-            <Crown className='w-8 h-8 text-crownd-blue' />
+            <Crown className='w-8 h-8 text-crownd-blue'/>
             <h1 className="text-2xl font-light tracking-tight font-['Cormorant_Garamond'] text-content">
               Crow
               <em className='not-italic font-semibold text-crownd-blue'>nd</em>
             </h1>
           </div>
           <nav className='flex items-center gap-4'>
-            <ThemeToggle variant='circle-blur' start='top-right' />
+            <ThemeToggle variant='circle-blur' start='top-right'/>
             {user ? (
               <>
                 <div className='text-right'>
@@ -137,8 +101,9 @@ function Home() {
       {/* Hero Banner */}
       <section className='bg-linear-to-br from-crownd-blue/10 via-surface to-crownd-purple/5 border-b border-divider'>
         <div className='max-w-7xl mx-auto px-6 py-16 text-center'>
-          <div className='inline-flex items-center gap-2 px-4 py-2 bg-crownd-blue-dim border border-crownd-blue-border rounded-full text-sm text-crownd-blue mb-6'>
-            <TrendingUp className='w-4 h-4' />
+          <div
+            className='inline-flex items-center gap-2 px-4 py-2 bg-crownd-blue-dim border border-crownd-blue-border rounded-full text-sm text-crownd-blue mb-6'>
+            <TrendingUp className='w-4 h-4'/>
             <span>Plateforme de vote pour l'Afrique de l'Ouest</span>
           </div>
 
@@ -157,7 +122,7 @@ function Home() {
           {/* Search Bar */}
           <div className='max-w-xl mx-auto'>
             <div className='relative'>
-              <Search className='absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-content-subtle' />
+              <Search className='absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-content-subtle'/>
               <input
                 type='text'
                 placeholder='Rechercher un événement...'
@@ -185,14 +150,14 @@ function Home() {
             to='/auth/register'
             className='px-6 py-2.5 bg-crownd-blue text-white! text-sm font-medium rounded-sm hover:bg-crownd-blue-light transition-all duration-150 hover:-translate-y-0.5 inline-flex items-center gap-2'
           >
-            <Crown className='w-4 h-4' />
+            <Crown className='w-4 h-4'/>
             Créer un événement
           </Link>
         </div>
 
         {events.length === 0 ? (
           <div className='text-center py-24'>
-            <Crown className='w-16 h-16 text-divider mx-auto mb-4' />
+            <Crown className='w-16 h-16 text-divider mx-auto mb-4'/>
             <p className='text-content-subtle text-lg mb-2'>
               Aucun événement disponible pour le moment
             </p>
@@ -204,7 +169,7 @@ function Home() {
               className='inline-flex items-center gap-2 px-6 py-3 bg-crownd-blue text-white! font-medium rounded-sm hover:bg-crownd-blue-light transition-all duration-150 hover:-translate-y-0.5'
             >
               Créer mon événement
-              <ArrowRight className='w-4 h-4' />
+              <ArrowRight className='w-4 h-4'/>
             </Link>
           </div>
         ) : (
@@ -227,7 +192,7 @@ function Home() {
                       />
                     ) : (
                       <div className='w-full h-full flex items-center justify-center'>
-                        <Crown className='w-12 h-12 text-[#1A6BFF]/40' />
+                        <Crown className='w-12 h-12 text-[#1A6BFF]/40'/>
                       </div>
                     )}
 
@@ -242,7 +207,7 @@ function Home() {
                               : "bg-white/10 text-[#A8A8A8] border border-white/20"
                         }`}
                       >
-                        <span className='w-1.5 h-1.5 rounded-full bg-current' />
+                        <span className='w-1.5 h-1.5 rounded-full bg-current'/>
                         {status.label}
                       </span>
                     </div>
@@ -259,7 +224,8 @@ function Home() {
                         />
                       )}
                       <div className='flex-1 min-w-0'>
-                        <h4 className='font-semibold text-[#FAFAFA] mb-1 group-hover:text-[#1A6BFF] transition-colors line-clamp-1'>
+                        <h4
+                          className='font-semibold text-[#FAFAFA] mb-1 group-hover:text-[#1A6BFF] transition-colors line-clamp-1'>
                           {event.name}
                         </h4>
                         {event.description && (
@@ -273,7 +239,7 @@ function Home() {
                     {/* Event Meta */}
                     <div className='flex items-center gap-4 text-xs text-[#6B6B6B] mb-4'>
                       <div className='flex items-center gap-1.5'>
-                        <Calendar className='w-3.5 h-3.5' />
+                        <Calendar className='w-3.5 h-3.5'/>
                         <span>
                           {new Date(event.votingOpenAt).toLocaleDateString(
                             "fr-FR",
@@ -286,7 +252,7 @@ function Home() {
                       </div>
                       {event.ceremonyAt && (
                         <div className='flex items-center gap-1.5'>
-                          <Users className='w-3.5 h-3.5' />
+                          <Users className='w-3.5 h-3.5'/>
                           <span>
                             Cérémonie:{" "}
                             {new Date(event.ceremonyAt).toLocaleDateString(
@@ -308,7 +274,7 @@ function Home() {
                       className='w-full py-2.5 px-4 text-sm justify-center'
                     >
                       Voir les nominé(e)s
-                      <ArrowRight className='w-4 h-4' />
+                      <ArrowRight className='w-4 h-4'/>
                     </Button>
                   </div>
                 </Link>
@@ -326,10 +292,10 @@ function Home() {
           </p>
           <div className='grid grid-cols-2 md:grid-cols-4 gap-8 items-center'>
             {/* Placeholder for partner logos */}
-            <div className='h-12 bg-gray-200 dark:bg-[#1E1E1E] rounded opacity-40 hover:opacity-60 transition-opacity' />
-            <div className='h-12 bg-gray-200 dark:bg-[#1E1E1E] rounded opacity-40 hover:opacity-60 transition-opacity' />
-            <div className='h-12 bg-gray-200 dark:bg-[#1E1E1E] rounded opacity-40 hover:opacity-60 transition-opacity' />
-            <div className='h-12 bg-gray-200 dark:bg-[#1E1E1E] rounded opacity-40 hover:opacity-60 transition-opacity' />
+            <div className='h-12 bg-gray-200 dark:bg-[#1E1E1E] rounded opacity-40 hover:opacity-60 transition-opacity'/>
+            <div className='h-12 bg-gray-200 dark:bg-[#1E1E1E] rounded opacity-40 hover:opacity-60 transition-opacity'/>
+            <div className='h-12 bg-gray-200 dark:bg-[#1E1E1E] rounded opacity-40 hover:opacity-60 transition-opacity'/>
+            <div className='h-12 bg-gray-200 dark:bg-[#1E1E1E] rounded opacity-40 hover:opacity-60 transition-opacity'/>
           </div>
         </div>
       </section>
@@ -341,8 +307,9 @@ function Home() {
             {/* Crownd Info */}
             <div className='md:col-span-2'>
               <div className='flex items-center gap-2 mb-4'>
-                <Crown className='w-6 h-6 text-[#1A6BFF]' />
-                <span className="text-lg font-light tracking-tight font-['Cormorant_Garamond'] text-gray-900 dark:text-[#FAFAFA]">
+                <Crown className='w-6 h-6 text-[#1A6BFF]'/>
+                <span
+                  className="text-lg font-light tracking-tight font-['Cormorant_Garamond'] text-gray-900 dark:text-[#FAFAFA]">
                   Crow
                   <em className='not-italic font-semibold text-[#1A6BFF]'>
                     nd
@@ -408,7 +375,8 @@ function Home() {
             </div>
           </div>
 
-          <div className='pt-8 border-t border-gray-200 dark:border-[#1E1E1E] flex flex-col md:flex-row items-center justify-between gap-4'>
+          <div
+            className='pt-8 border-t border-gray-200 dark:border-[#1E1E1E] flex flex-col md:flex-row items-center justify-between gap-4'>
             <div className='text-sm text-gray-600 dark:text-[#6B6B6B]'>
               © 2026 Crownd by Smarttco. Tous droits réservés.
             </div>

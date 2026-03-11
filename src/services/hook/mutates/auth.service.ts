@@ -6,6 +6,7 @@ import {queryKeys} from "#/lib/query-keys";
 import {notify} from "#/utils/toast/toast";
 import {redirectBasedOnRole} from "#/utils/auth/auth.utils";
 import type {UserRoleEnum} from "#/enums/user.enum";
+import {useRootStore} from "#/stores/root.store.ts";
 
 export const useRegister = () => {
   const queryClient = useQueryClient();
@@ -118,9 +119,11 @@ export const useLogout = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  const clearSession=useRootStore.use.clearSession()
   return useMutation({
     mutationFn: async () => {
       await authClient.signOut();
+      clearSession()
     },
     onSuccess: () => {
       // Clear all queries on logout

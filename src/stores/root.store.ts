@@ -1,7 +1,7 @@
-import type { SessionData, UserData } from "#/types/entities";
-import { createSelectors } from "#/utils/store";
-import { create } from "zustand";
-import { combine, devtools } from "zustand/middleware";
+import type {SessionData, UserData} from "#/types/entities";
+import {createSelectors} from "#/utils/store";
+import {create} from "zustand";
+import {combine, devtools} from "zustand/middleware";
 
 type State = {
   user: UserData | null;
@@ -11,14 +11,21 @@ type State = {
 type Action = {
   updateUser: (user: State["user"]) => void;
   updateSession: (session: State["session"]) => void;
+  clearSession: () => void;
 };
 
 const useRootStoreBase = create(
   devtools(
     combine(
-      { user: null, session: null } as State,
+      {user: null, session: null} as State,
       (set) =>
         ({
+          clearSession: () => {
+            set(() => ({
+              user: null, session: null
+            }));
+          },
+
           updateUser: (user) => {
             set((state) => ({
               user: {

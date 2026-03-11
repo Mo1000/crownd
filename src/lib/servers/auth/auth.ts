@@ -41,7 +41,6 @@ export const ensureSession = createServerFn({ method: "POST" })
     const account = await em.findOne(Account, {
       accountId: user.id,
     });
-    console.log(user,"amos")
     if (!account?.isActive) {
       const status = (user as any).status as string | undefined;
 
