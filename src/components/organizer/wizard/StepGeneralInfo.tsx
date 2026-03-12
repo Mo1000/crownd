@@ -7,6 +7,7 @@ import Textarea from "#/ui/inputs/Textarea";
 import type { WizardStepProps, EventFormData } from "#/types/organizer";
 import ErrorMessageField from "#/components/ErrorMessageField";
 import { get } from "es-toolkit/compat";
+import * as React from "react";
 
 type StepGeneralInfoProps = WizardStepProps;
 
@@ -27,16 +28,15 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
   const {
     watch,
     setValue,
-    register,
     trigger,
     formState: { errors },
   } = useFormContext<EventFormData>();
   const getName = (name: keyof EventFormData["step1"]) => {
     return `step1.${name}` as `step1.${keyof EventFormData["step1"]}`;
   };
-  const slug = watch(getName("slug"));
-  const emoji = watch(getName("emoji"));
-  const description = watch(getName("description"));
+  const slug = watch(getName("slug")) as string;
+  const emoji = watch(getName("emoji")) as string;
+  const description = watch(getName("description")) as string;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,7 +60,6 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newName = e.target.value;
     setValue(getName("name"), newName);
-    if (!slug) {
       const generatedSlug = newName
         .toLowerCase()
         .normalize("NFD")
@@ -68,23 +67,22 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)/g, "");
       setValue(getName("slug"), generatedSlug);
-    }
   };
 
   return (
     <form onSubmit={handleSubmit} className='space-y-6'>
       {/* Title */}
       <div>
-        <h2 className='text-xl font-bold text-(--text-primary) mb-1'>
+        <h2 className='text-xl font-bold text-content mb-1'>
           Informations générales
         </h2>
-        <p className='text-sm text-(--text-secondary)'>
+        <p className='text-sm text-content-secondary'>
           Définissez les détails principaux de votre événement
         </p>
       </div>
 
       {/* Card */}
-      <div className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-6 space-y-5 shadow-sm'>
+      <div className='rounded-[10px] border border-divider bg-surface p-6 space-y-5 shadow-sm'>
         {/* Emoji picker */}
         <div className='space-y-2'>
           <Label className='text-sm font-semibold'>Icône de l'événement</Label>
@@ -97,7 +95,7 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
                 className={`w-12 h-12 rounded-lg text-2xl flex items-center justify-center transition-all ${
                   emoji === option
                     ? "bg-crownd-blue-dim ring-2 ring-crownd-blue"
-                    : "bg-(--bg-secondary) hover:bg-(--bg-tertiary)"
+                    : "bg-surface-alt hover:bg-surface-elevated"
                 }`}
               >
                 {option}
@@ -125,7 +123,7 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
             rows={4}
             className='resize-none'
           />
-          <p className='text-xs text-(--text-tertiary)'>
+          <p className='text-xs text-content-subtle'>
             {description?.length}/500 caractères
           </p>
         </div>
@@ -134,7 +132,7 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
         <div className='space-y-2'>
           <Label className='text-sm font-semibold'>Lieu</Label>
           <div className='relative'>
-            <MapPin className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-(--text-tertiary)' />
+            <MapPin className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-subtle' />
             <InputField
               name={getName("location")}
               type='text'
@@ -148,15 +146,14 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
         <div className='space-y-2'>
           <Label className='text-sm font-semibold'>URL personnalisée</Label>
           <div className='flex items-center gap-2'>
-            <div className='flex items-center flex-1 rounded-lg border border-(--border-primary) bg-(--bg-secondary) overflow-hidden'>
-              <span className='px-3 text-sm text-(--text-tertiary) whitespace-nowrap'>
+            <div className='flex items-center flex-1 rounded-lg border border-divider bg-surface-alt overflow-hidden'>
+              <span className='px-3 text-sm text-content-subtle whitespace-nowrap'>
                 crownd.io/
               </span>
               <input
                 type='text'
                 placeholder='benin-music-awards-2026'
                 value={slug}
-                {...register(getName("slug"))}
                 onChange={(e) =>
                   setValue(
                     getName("slug"),
@@ -164,13 +161,13 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
                   )
                 }
                 pattern='[a-z0-9-]+'
-                className='flex-1 px-3 py-2 bg-transparent border-none outline-none text-sm font-medium text-(--text-primary) placeholder:text-(--text-tertiary)'
+                className='flex-1 px-3 py-2 bg-transparent border-none outline-none text-sm font-medium text-content placeholder:text-content-subtle'
               />
             </div>
-            <LinkIcon className='w-4 h-4 text-(--text-tertiary)' />
+            <LinkIcon className='w-4 h-4 text-content-subtle' />
           </div>
           <ErrorMessageField error={get(errors, getName("slug"))} />
-          <p className='text-xs text-(--text-tertiary)'>
+          <p className='text-xs text-content-subtle'>
             Lettres minuscules, chiffres et tirets uniquement
           </p>
         </div>
@@ -201,7 +198,7 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
 
       {/* Actions */}
       <div className='flex items-center justify-between pt-4'>
-        <div className='text-xs text-(--text-tertiary)'>
+        <div className='text-xs text-content-subtle'>
           * Champs obligatoires
         </div>
         <div className='flex gap-3'>

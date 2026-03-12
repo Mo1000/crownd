@@ -1,5 +1,6 @@
 import { IdentificationMethodEnum, VoteTypeEnum } from "#/enums/user.enum";
 import z from "zod";
+import moment from "moment";
 
 /**
  * Complete form validator (all steps combined)
@@ -28,7 +29,17 @@ export const newEventValidator = z.object({
         "La date de clôture des votes doit contenir au moins 1 caractère",
       ),
     ceremonyAt: z.string().optional(),
-  }),
+  })
+    .superRefine((data,ctx)=>{
+      if(moment(data.votingOpenAt).isAfter(data.votingCloseAt)){
+        ctx.addIssue({
+          code:z.ZodIssueCode.custom,
+          message:"La date de clôture des votes ne peut pas etre inférieur à celle d'ouverture des votes",
+          path:["votingCloseAt"],
+        })
+      }
+    })
+  ,
   // Step 2: Categories
   step2: z.object({
     categories: z
@@ -66,7 +77,7 @@ export const newEventValidator = z.object({
     voteType: z.enum(Object.values(VoteTypeEnum), {
       error: "Type de vote invalide",
     }),
-    pricePerVote: z.number().min(50, "Le prix minimum est 50 FCFA"),
+    pricePerVote: z.number().min(50, "Le prix minimum est 100 FCFA").multipleOf(50),
     requireAccount: z.boolean(),
     identificationMethod: z.enum(Object.values(IdentificationMethodEnum), {
       error: "Méthode d'identification invalide",

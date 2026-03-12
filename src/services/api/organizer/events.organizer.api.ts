@@ -19,6 +19,7 @@ import moment from "moment";
 import {ensureSession} from "#/lib/servers/auth/auth";
 import {QueryOrder} from "@mikro-orm/core";
 import {DEFAULT_EVENT_SETTINGS} from "#/constants/event/event.ts";
+import {newEventValidator} from "#/utils/form/validator/event.validator.ts";
 
 type UIStatus = "live" | "draft" | "closed";
 type BannerGradient = "music" | "culture" | "fashion";
@@ -269,52 +270,12 @@ export const getOrganizerEventDetail = createServerFn({method: "POST"})
     };
   });
 
-const createEventSchema = z.object({
-  step1: z.object({
-    name: z.string().min(3),
-    description: z.string().optional(),
-    slug: z.string().min(3),
-    emoji: z.string(),
-    location: z.string().optional(),
-    votingOpenAt: z.string(),
-    votingCloseAt: z.string(),
-    ceremonyAt: z.string().optional(),
-  }),
-  step2: z.object({
-    categories: z.array(z.object({
-      id: z.string(),
-      name: z.string(),
-      description: z.string().optional(),
-      emoji: z.string(),
-      active: z.boolean(),
-      order: z.number().optional(),
-    })).min(1),
-  }),
-  step3: z.object({
-    nominees: z.array(z.object({
-      id: z.string(),
-      categoryId: z.string(),
-      name: z.string(),
-      bio: z.string().optional(),
-      photoUrl: z.string().optional(),
-      active: z.boolean(),
-    })).optional(),
-  }),
-  step4: z.object({
-    voteType: z.string(),
-    pricePerVote: z.number().optional(),
-    requireAccount: z.boolean(),
-    juryEnabled: z.boolean(),
-    juryWeight: z.number(),
-    publicResults: z.boolean(),
-  }),
-});
 
 /**
  * Create a new event with categories and nominees, deduct credits from organizer
  */
 export const createEvent = createServerFn({method: "POST"})
-  .inputValidator(createEventSchema)
+  .inputValidator(newEventValidator)
   .handler(async ({data}) => {
     const {user} = await ensureSession();
     const em = await getEm();

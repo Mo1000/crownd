@@ -31,7 +31,7 @@ const InputFieldDumb = ({
 	...inputProps
 }: InputFieldProps) => {
 	// Use stable ID based on name prop to prevent SSR hydration mismatch
-	const id = inputProps.name ? `${inputProps.name}-input` : useId();
+	const id =  useId();
 
 	return (
 		<div className={cn("mt-2", className)}>
@@ -51,7 +51,7 @@ const InputFieldDumb = ({
 			)}
 			<div className={cn("mb-2", prefix && "flex items-center justify-center")}>
 				{prefix && (
-					<span className="shadow text-gray-600 dark:text-[#A8A8A8] h-[37px] px-2 bg-white dark:bg-[#1E1E1E] inline-flex items-center rounded-l-sm border border-r-0 border-gray-200 dark:border-[#2E2E2E] text-sm">
+					<span className="shadow text-gray-600 dark:text-[#A8A8A8] h-9.25 px-2 bg-white dark:bg-[#1E1E1E] inline-flex items-center rounded-l-sm border border-r-0 border-gray-200 dark:border-[#2E2E2E] text-sm">
 						{prefix}
 					</span>
 				)}
@@ -59,7 +59,7 @@ const InputFieldDumb = ({
 					id={id}
 					ref={ref}
 					className={cn(
-						"block w-full appearance-none rounded-sm h-[37px] px-4 border transition-colors sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed",
+						"block w-full appearance-none rounded-sm h-9.25 px-4 border transition-colors sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed",
 						"bg-white dark:bg-[#1E1E1E]",
 						"text-gray-900 dark:text-[#FAFAFA]",
 						"placeholder:text-gray-400 dark:placeholder:text-[#6B6B6B]",

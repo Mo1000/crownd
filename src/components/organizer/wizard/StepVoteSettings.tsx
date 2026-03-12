@@ -1,9 +1,10 @@
-import { Button } from "#/components/ui/button";
-import { Label } from "#/components/ui/label";
-import { useFormContext } from "react-hook-form";
+import {Button} from "#/components/ui/button";
+import {Label} from "#/components/ui/label";
+import {useFormContext} from "react-hook-form";
 import InputField from "#/ui/inputs/InputField";
-import type { WizardStepProps, EventFormData } from "#/types/organizer";
-import { IdentificationMethodEnum, VoteTypeEnum } from "#/enums/user.enum";
+import type {EventFormData, WizardStepProps} from "#/types/organizer";
+import {IdentificationMethodEnum, VoteTypeEnum} from "#/enums/user.enum";
+import * as React from "react";
 
 type StepVoteSettingsProps = WizardStepProps;
 
@@ -12,39 +13,37 @@ interface ToggleProps {
   onChange: (enabled: boolean) => void;
 }
 
-function Toggle({ enabled, onChange }: ToggleProps) {
+function Toggle({enabled, onChange}: ToggleProps) {
   return (
     <button
       type='button'
       onClick={() => onChange(!enabled)}
-      className={`w-[42px] h-[24px] rounded-full relative transition-colors ${
-        enabled ? "bg-crownd-blue" : "bg-(--bg-tertiary)"
+      className={`w-10.5 h-6 rounded-full relative transition-colors ${
+        enabled ? "bg-crownd-blue" : "bg-surface-elevated"
       }`}
     >
       <div
         className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all shadow-sm ${
-          enabled ? "left-[22px]" : "left-0.5"
+          enabled ? "left-5.5" : "left-0.5"
         }`}
       />
     </button>
   );
 }
 
-export function StepVoteSettings({ onNext, onBack }: StepVoteSettingsProps) {
-  const { watch, setValue, trigger } = useFormContext<EventFormData>();
+export function StepVoteSettings({onNext, onBack}: StepVoteSettingsProps) {
+  const {watch, setValue, trigger} = useFormContext<EventFormData>();
 
   const getName = (field: keyof EventFormData["step4"]) => {
     return `step4.${field}` as `step4.${keyof EventFormData["step4"]}`;
   };
 
   const voteType = watch(getName("voteType"));
-  const pricePerVote = watch(getName("pricePerVote"));
   const requireAccount = watch(getName("requireAccount"));
   const identificationMethod = watch(getName("identificationMethod"));
   const juryEnabled = watch(getName("juryEnabled"));
   const juryWeight = watch(getName("juryWeight"));
   const publicResults = watch(getName("publicResults"));
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     // Validate step 4 fields before proceeding
@@ -66,16 +65,16 @@ export function StepVoteSettings({ onNext, onBack }: StepVoteSettingsProps) {
     <form onSubmit={handleSubmit} className='space-y-6'>
       {/* Title */}
       <div>
-        <h2 className='text-xl font-bold text-(--text-primary) mb-1'>
+        <h2 className='text-xl font-bold text-content mb-1'>
           Paramètres de vote
         </h2>
-        <p className='text-sm text-(--text-secondary)'>
+        <p className='text-sm text-content-secondary'>
           Configurez les règles et options de vote
         </p>
       </div>
 
       {/* Card */}
-      <div className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-6 space-y-6 shadow-sm'>
+      <div className='rounded-[10px] border border-divider bg-surface p-6 space-y-6 shadow-sm'>
         {/* Vote type */}
         <div>
           <Label className='text-sm font-semibold mb-3 block'>
@@ -88,11 +87,11 @@ export function StepVoteSettings({ onNext, onBack }: StepVoteSettingsProps) {
               className={`p-4 rounded-lg border-2 text-left transition-all ${
                 voteType === VoteTypeEnum.FREE
                   ? "border-crownd-blue bg-crownd-blue-dim"
-                  : "border-(--border-primary) hover:border-(--border-secondary)"
+                  : "border-divider hover:border-divider-alt"
               }`}
             >
               <div className='font-semibold text-sm mb-1'>Votes gratuits</div>
-              <div className='text-xs text-(--text-tertiary)'>
+              <div className='text-xs text-content-subtle'>
                 Pas de paiement requis
               </div>
             </button>
@@ -102,11 +101,11 @@ export function StepVoteSettings({ onNext, onBack }: StepVoteSettingsProps) {
               className={`p-4 rounded-lg border-2 text-left transition-all ${
                 voteType === VoteTypeEnum.PAID
                   ? "border-crownd-blue bg-crownd-blue-dim"
-                  : "border-(--border-primary) hover:border-(--border-secondary)"
+                  : "border-divider hover:border-divider-alt"
               }`}
             >
               <div className='font-semibold text-sm mb-1'>Votes payants</div>
-              <div className='text-xs text-(--text-tertiary)'>
+              <div className='text-xs text-content-subtle'>
                 Les votants achètent des packs
               </div>
             </button>
@@ -119,17 +118,17 @@ export function StepVoteSettings({ onNext, onBack }: StepVoteSettingsProps) {
             name={getName("pricePerVote")}
             type='number'
             label='Prix par vote (FCFA)'
-            min='50'
-            step='50'
+            min={100}
             isRequired
+
           />
         )}
 
         {/* Require account */}
-        <div className='flex items-center justify-between py-3 border-t border-(--border-primary)'>
+        <div className='flex items-center justify-between py-3 border-t border-divider'>
           <div>
             <div className='text-sm font-semibold mb-0.5'>Compte requis</div>
-            <div className='text-xs text-(--text-tertiary)'>
+            <div className='text-xs text-content-subtle'>
               Les votants doivent créer un compte
             </div>
           </div>
@@ -155,7 +154,7 @@ export function StepVoteSettings({ onNext, onBack }: StepVoteSettingsProps) {
                 className={`px-4 py-3 rounded-lg border-2 text-sm font-medium transition-all ${
                   identificationMethod === method
                     ? "border-crownd-blue bg-crownd-blue-dim text-crownd-blue"
-                    : "border-(--border-primary) text-(--text-secondary) hover:border-(--border-secondary)"
+                    : "border-divider text-content-secondary hover:border-divider-alt"
                 }`}
               >
                 {method === IdentificationMethodEnum.EMAIL
@@ -171,11 +170,11 @@ export function StepVoteSettings({ onNext, onBack }: StepVoteSettingsProps) {
         </div>
 
         {/* Jury system */}
-        <div className='space-y-4 pt-3 border-t border-(--border-primary)'>
+        <div className='space-y-4 pt-3 border-t border-divider'>
           <div className='flex items-center justify-between'>
             <div>
               <div className='text-sm font-semibold mb-0.5'>Système jury</div>
-              <div className='text-xs text-(--text-tertiary)'>
+              <div className='text-xs text-content-subtle'>
                 Combiner votes publics et jury professionnel
               </div>
             </div>
@@ -206,7 +205,7 @@ export function StepVoteSettings({ onNext, onBack }: StepVoteSettingsProps) {
                   {juryWeight}%
                 </div>
               </div>
-              <p className='text-xs text-(--text-tertiary)'>
+              <p className='text-xs text-content-subtle'>
                 Public: {100 - (juryWeight as number)}% · Jury: {juryWeight}%
               </p>
             </div>
@@ -214,12 +213,12 @@ export function StepVoteSettings({ onNext, onBack }: StepVoteSettingsProps) {
         </div>
 
         {/* Public results */}
-        <div className='flex items-center justify-between py-3 border-t border-(--border-primary)'>
+        <div className='flex items-center justify-between py-3 border-t border-divider'>
           <div>
             <div className='text-sm font-semibold mb-0.5'>
               Résultats publics
             </div>
-            <div className='text-xs text-(--text-tertiary)'>
+            <div className='text-xs text-content-subtle'>
               Afficher le classement en temps réel
             </div>
           </div>

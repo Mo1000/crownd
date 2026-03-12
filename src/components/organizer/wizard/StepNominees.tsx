@@ -114,16 +114,16 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 		return (
 			<div className="space-y-6">
 				<div>
-					<h2 className="text-xl font-bold text-(--text-primary) mb-1">
+					<h2 className="text-xl font-bold text-content mb-1">
 						Nominés
 					</h2>
-					<p className="text-sm text-(--text-secondary)">
+					<p className="text-sm text-content-secondary">
 						Ajoutez les nominés pour chaque catégorie
 					</p>
 				</div>
 
-				<div className="rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-12 shadow-sm text-center">
-					<p className="text-(--text-secondary)">
+				<div className="rounded-[10px] border border-divider bg-surface p-12 shadow-sm text-center">
+					<p className="text-content-secondary">
 						Aucune catégorie créée. Retournez à l'étape précédente pour ajouter
 						des catégories.
 					</p>
@@ -147,10 +147,10 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 		<form onSubmit={handleSubmit} className="space-y-6">
 			{/* Title */}
 			<div>
-				<h2 className="text-xl font-bold text-(--text-primary) mb-1">
+				<h2 className="text-xl font-bold text-content mb-1">
 					Nominés
 				</h2>
-				<p className="text-sm text-(--text-secondary)">
+				<p className="text-sm text-content-secondary">
 					Ajoutez les nominés pour chaque catégorie (optionnel - vous pourrez le
 					faire plus tard)
 				</p>
@@ -168,7 +168,7 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 							className={`px-4 py-2 rounded-lg border-2 whitespace-nowrap text-sm font-medium transition-all flex items-center gap-2 ${
 								selectedCategory === category.id
 									? "border-crownd-blue bg-crownd-blue-dim text-crownd-blue"
-									: "border-(--border-primary) text-(--text-secondary) hover:border-(--border-secondary)"
+									: "border-divider text-content-secondary hover:border-divider-alt"
 							}`}
 						>
 							<span>{category.emoji}</span>
@@ -178,7 +178,7 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 									className={`px-1.5 py-0.5 rounded text-xs font-bold ${
 										selectedCategory === category.id
 											? "bg-crownd-blue text-white"
-											: "bg-(--bg-tertiary) text-(--text-tertiary)"
+											: "bg-surface-elevated text-content-subtle"
 									}`}
 								>
 									{nomineesCount}
@@ -192,12 +192,12 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 			{/* Nominees list for selected category */}
 			<div className="space-y-4">
 				{getNomineesByCategory(selectedCategory).length === 0 ? (
-					<div className="rounded-[10px] border border-dashed border-(--border-secondary) bg-(--bg-secondary) p-8 text-center">
-						<User className="w-12 h-12 text-(--text-tertiary) mx-auto mb-3" />
-						<p className="text-sm text-(--text-secondary) mb-1">
+					<div className="rounded-[10px] border border-dashed border-divider-alt bg-surface-alt p-8 text-center">
+						<User className="w-12 h-12 text-content-subtle mx-auto mb-3" />
+						<p className="text-sm text-content-secondary mb-1">
 							Aucun nominé pour cette catégorie
 						</p>
-						<p className="text-xs text-(--text-tertiary)">
+						<p className="text-xs text-content-subtle">
 							Cliquez sur "Ajouter un nominé" pour commencer
 						</p>
 					</div>
@@ -208,12 +208,12 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 						return (
 							<div
 								key={index}
-								className="rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-5 shadow-sm"
+								className="rounded-[10px] border border-divider bg-surface p-5 shadow-sm"
 							>
 								<div className="flex items-start gap-4">
 									{/* Photo preview */}
-									<div className="flex-shrink-0">
-										<div className="w-20 h-20 rounded-lg border-2 border-dashed border-(--border-primary) bg-(--bg-secondary) flex items-center justify-center overflow-hidden">
+									<div className="shrink-0">
+										<div className="w-20 h-20 rounded-lg border-2 border-dashed border-divider bg-surface-alt flex items-center justify-center overflow-hidden">
 											{displayUrl ? (
 												<img
 													src={displayUrl}
@@ -221,7 +221,7 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 													className="w-full h-full object-cover"
 												/>
 											) : (
-												<User className="w-8 h-8 text-(--text-tertiary)" />
+												<User className="w-8 h-8 text-content-subtle" />
 											)}
 										</div>
 										<input
@@ -244,7 +244,7 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 											{hasPending ? "Changer" : "Upload"}
 										</button>
 										{hasPending && (
-											<p className="mt-1 text-center text-xs text-(--text-tertiary)">
+											<p className="mt-1 text-center text-xs text-content-subtle">
 												En attente…
 											</p>
 										)}
@@ -253,13 +253,13 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 									{/* Form fields */}
 									<div className="flex-1 space-y-4">
 										<div className="flex items-center justify-between">
-											<span className="text-xs font-bold text-(--text-tertiary)">
+											<span className="text-xs font-bold text-content-subtle">
 												Nominé {getNomineesByCategory(selectedCategory).findIndex((n) => n.index === index) + 1}
 											</span>
 											<button
 												type="button"
 												onClick={() => handleRemoveNominee(index)}
-												className="p-1.5 rounded-md hover:bg-(--hover-bg) text-(--text-tertiary) hover:text-crownd-red transition-colors"
+												className="p-1.5 rounded-md hover:bg-hover text-content-subtle hover:text-crownd-red transition-colors"
 											>
 												<Trash2 className="w-4 h-4" />
 											</button>
@@ -298,15 +298,15 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 			<button
 				type="button"
 				onClick={() => handleAddNominee(selectedCategory)}
-				className="w-full rounded-[10px] border-2 border-dashed border-(--border-secondary) bg-transparent p-4 flex items-center justify-center gap-2 text-sm font-semibold text-(--text-tertiary) hover:border-crownd-blue-border hover:bg-crownd-blue-dim hover:text-crownd-blue transition-all"
+				className="w-full rounded-[10px] border-2 border-dashed border-divider-alt bg-transparent p-4 flex items-center justify-center gap-2 text-sm font-semibold text-content-subtle hover:border-crownd-blue-border hover:bg-crownd-blue-dim hover:text-crownd-blue transition-all"
 			>
 				<Plus className="w-4 h-4" />
 				Ajouter un nominé à cette catégorie
 			</button>
 
 			{/* Info message */}
-			<div className="rounded-lg border border-(--border-primary) bg-(--bg-secondary) p-4">
-				<p className="text-xs text-(--text-tertiary)">
+			<div className="rounded-lg border border-divider bg-surface-alt p-4">
+				<p className="text-xs text-content-subtle">
 					💡 <strong>Astuce :</strong> Cette étape est optionnelle. Vous pouvez
 					ajouter les nominés maintenant ou plus tard depuis la page de gestion
 					de l'événement.

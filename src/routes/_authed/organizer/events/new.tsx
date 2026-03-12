@@ -1,41 +1,41 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Check } from "lucide-react";
-import { StepGeneralInfo } from "#/components/organizer/wizard/StepGeneralInfo";
-import { StepCategories } from "#/components/organizer/wizard/StepCategories";
-import { StepNominees } from "#/components/organizer/wizard/StepNominees";
-import { StepVoteSettings } from "#/components/organizer/wizard/StepVoteSettings";
-import { StepReview } from "#/components/organizer/wizard/StepReview";
-import { newEventValidator } from "#/utils/form/validator/event.validator";
-import type { EventFormData } from "#/types/organizer";
-import { IdentificationMethodEnum, VoteTypeEnum } from "#/enums/user.enum";
-import { useCreateEvent, useOrganizerCreditBalance } from "#/services/hook/queries/organizer.service";
-import { notify } from "#/utils/toast/toast";
+import {createFileRoute, useNavigate} from "@tanstack/react-router";
+import {useState} from "react";
+import {FormProvider, useForm} from "react-hook-form";
+import {zodResolver} from "@hookform/resolvers/zod";
+import {Check} from "lucide-react";
+import {StepGeneralInfo} from "#/components/organizer/wizard/StepGeneralInfo";
+import {StepCategories} from "#/components/organizer/wizard/StepCategories";
+import {StepNominees} from "#/components/organizer/wizard/StepNominees";
+import {StepVoteSettings} from "#/components/organizer/wizard/StepVoteSettings";
+import {StepReview} from "#/components/organizer/wizard/StepReview";
+import {newEventValidator} from "#/utils/form/validator/event.validator";
+import type {EventFormData} from "#/types/organizer";
+import {IdentificationMethodEnum, VoteTypeEnum} from "#/enums/user.enum";
+import {useCreateEvent, useOrganizerCreditBalance} from "#/services/hook/queries/organizer.service";
+import {notify} from "#/utils/toast/toast";
+import moment from "moment";
 
 export const Route = createFileRoute("/_authed/organizer/events/new")({
   component: RouteComponent,
 });
 
 const steps = [
-  { id: 1, name: "Infos générales", component: StepGeneralInfo },
-  { id: 2, name: "Catégories", component: StepCategories },
-  { id: 3, name: "Nominés", component: StepNominees },
-  { id: 4, name: "Paramètres", component: StepVoteSettings },
-  { id: 5, name: "Récapitulatif", component: StepReview },
+  {id: 1, name: "Infos générales", component: StepGeneralInfo},
+  {id: 2, name: "Catégories", component: StepCategories},
+  {id: 3, name: "Nominés", component: StepNominees},
+  {id: 4, name: "Paramètres", component: StepVoteSettings},
+  {id: 5, name: "Récapitulatif", component: StepReview},
 ];
 
 function RouteComponent() {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const createEvent = useCreateEvent();
-  const { data: creditData } = useOrganizerCreditBalance();
+  const {data: creditData} = useOrganizerCreditBalance();
 
   const formMethods = useForm<EventFormData>({
     // Use the complete validator - individual steps handle their own validation via trigger()
     resolver: zodResolver(newEventValidator),
-    mode: "onChange",
     defaultValues: {
       // Step 1: General info
       step1: {
@@ -43,8 +43,8 @@ function RouteComponent() {
         description: "",
         slug: "",
         emoji: "🎵",
-        votingOpenAt: "",
-        votingCloseAt: "",
+        votingOpenAt: moment().format("YYYY-MM-DD"),
+        votingCloseAt: moment().format("YYYY-MM-DD"),
         ceremonyAt: "",
         location: "",
       },
@@ -94,12 +94,12 @@ function RouteComponent() {
         step4: values.step4,
       },
       {
-        onSuccess: ({ eventId }) => {
+        onSuccess: ({eventId}) => {
           notify("Événement créé avec succès !");
-          navigate({ to: "/organizer/events/details/$eventId", params: { eventId } });
+          void navigate({to: "/organizer/events/details/$eventId", params: {eventId}});
         },
         onError: (err: any) => {
-          notify(err?.message ?? "Une erreur est survenue.", { type: "error" });
+          notify(err?.message ?? "Une erreur est survenue.", {type: "error"});
         },
       },
     );
@@ -134,7 +134,7 @@ function RouteComponent() {
                   }`}
                 >
                   {currentStep > step.id ? (
-                    <Check className='w-5 h-5' />
+                    <Check className='w-5 h-5'/>
                   ) : (
                     step.id
                   )}
