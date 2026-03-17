@@ -120,7 +120,7 @@ export function StepVoteSettings({onNext, onBack}: StepVoteSettingsProps) {
             label='Prix par vote (FCFA)'
             min={100}
             isRequired
-
+            valueAsNumber
           />
         )}
 
@@ -194,7 +194,7 @@ export function StepVoteSettings({onNext, onBack}: StepVoteSettingsProps) {
                   type='range'
                   min='0'
                   max='100'
-                  step='10'
+                  // step='10'
                   value={juryWeight as number}
                   onChange={(e) =>
                     setValue(getName("juryWeight"), Number(e.target.value))

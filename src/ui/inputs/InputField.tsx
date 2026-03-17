@@ -4,8 +4,9 @@ import InputFieldDumb, { type InputFieldProps } from "./dumb/InputField";
 
 const InputField = ({
   name,
+  valueAsNumber,
   ...inputProps
-}: Omit<InputFieldProps, "error">) => {
+}: Omit<InputFieldProps, "error"> & { valueAsNumber?: boolean }) => {
   const {
     formState: { errors },
     register,
@@ -13,7 +14,7 @@ const InputField = ({
 
   return (
     <InputFieldDumb
-      {...register(name)}
+      {...register(name, { valueAsNumber })}
       {...inputProps}
       // biome-ignore lint/suspicious/noExplicitAny: es-toolkit get can return any type
       error={get(errors, name) as any}
