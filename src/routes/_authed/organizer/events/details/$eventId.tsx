@@ -25,34 +25,34 @@ function RouteComponent() {
 	return (
 		<div className="h-full flex flex-col">
 			{/* Topbar */}
-			<div className="flex items-center justify-between px-6 py-3.5 border-b border-divider bg-surface shrink-0">
-				<div className="flex flex-col gap-0.5">
-					<h1 className="text-[15px] font-bold text-content">{event.name}</h1>
+			<div className="flex items-center justify-between px-4 md:px-6 py-3.5 border-b border-divider bg-surface shrink-0 gap-3">
+				<div className="flex flex-col gap-0.5 min-w-0">
+					<h1 className="text-[15px] font-bold text-content truncate">{event.name}</h1>
 					<p className="text-[11px] text-content-secondary">
 						{event.status === "live" ? "Live" : event.status === "draft" ? "Brouillon" : "Clôturé"}
 						{event.status === "live" && ` · ${event.daysRemaining} jours restants`}
 					</p>
 				</div>
-				<div className="flex items-center gap-2">
+				<div className="flex items-center gap-2 shrink-0">
 					<Link
 						to="/organizer/events/"
-						className="px-3.5 py-2 rounded border border-divider text-content text-xs font-semibold hover:bg-surface-alt transition-colors"
+						className="px-3 py-2 rounded border border-divider text-content text-xs font-semibold hover:bg-surface-alt transition-colors"
 					>
-						← Retour
+						← <span className="hidden sm:inline">Retour</span>
 					</Link>
 					<a
 						href={`//${event.slug}.crownd.io`}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="px-4 py-2 rounded bg-crownd-blue text-white text-xs font-bold tracking-wide hover:bg-crownd-blue-light transition-colors"
+						className="px-3 md:px-4 py-2 rounded bg-crownd-blue text-white text-xs font-bold tracking-wide hover:bg-crownd-blue-light transition-colors"
 					>
-						Voir la page publique →
+						<span className="hidden sm:inline">Voir la page publique </span>→
 					</a>
 				</div>
 			</div>
 
 			{/* Content */}
-			<div className="flex-1 overflow-y-auto px-6 py-5 bg-app">
+			<div className="flex-1 overflow-y-auto px-4 md:px-6 py-5 bg-app">
 				<EventBreadcrumb eventName={event.name} status={event.status} />
 				<EventHero event={event} />
 				<EventKpiStrip

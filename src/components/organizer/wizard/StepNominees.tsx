@@ -24,24 +24,19 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 		categories[0]?.id || "",
 	);
 
-	// Pending files: stored locally, uploaded only on "Suivant"
 	const [pendingFiles, setPendingFiles] = useState<Record<number, File>>({});
-	// Local preview URLs (object URLs, not Cloudinary)
 	const [previews, setPreviews] = useState<Record<number, string>>({});
 	const [uploading, setUploading] = useState(false);
 
 	const fileInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
 
 	const handleFileSelect = (index: number, file: File) => {
-		// Store file for later upload
 		setPendingFiles((prev) => ({ ...prev, [index]: file }));
-		// Show local preview immediately (no network request)
 		const previewUrl = URL.createObjectURL(file);
 		setPreviews((prev) => ({ ...prev, [index]: previewUrl }));
 	};
 
 	const handleRemoveNominee = (index: number) => {
-		// Clean up preview URL to avoid memory leak
 		if (previews[index]) {
 			URL.revokeObjectURL(previews[index]);
 			setPreviews((prev) => { const n = { ...prev }; delete n[index]; return n; });
@@ -80,7 +75,6 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 			return;
 		}
 
-		// Upload all pending files now, right before moving to the next step
 		setUploading(true);
 		try {
 			await Promise.all(
@@ -88,7 +82,6 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 					const index = Number(idxStr);
 					const url = await uploadFileToCloudinary(file);
 					setValue(`step3.nominees.${index}.photoUrl` as const, url);
-					// Clean up the object URL
 					if (previews[index]) URL.revokeObjectURL(previews[index]);
 				}),
 			);
@@ -106,7 +99,6 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 		return `step3.nominees.${index}.${field}` as const;
 	};
 
-	// Resolve display URL: prefer local preview, then already-uploaded URL
 	const getDisplayUrl = (index: number) =>
 		previews[index] || nominees[index]?.photoUrl || null;
 
@@ -114,28 +106,19 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 		return (
 			<div className="space-y-6">
 				<div>
-					<h2 className="text-xl font-bold text-content mb-1">
-						Nominés
-					</h2>
+					<h2 className="text-xl font-bold text-content mb-1">Nominés</h2>
 					<p className="text-sm text-content-secondary">
 						Ajoutez les nominés pour chaque catégorie
 					</p>
 				</div>
-
 				<div className="rounded-[10px] border border-divider bg-surface p-12 shadow-sm text-center">
 					<p className="text-content-secondary">
 						Aucune catégorie créée. Retournez à l'étape précédente pour ajouter
 						des catégories.
 					</p>
 				</div>
-
 				<div className="flex items-center justify-between pt-4">
-					<Button
-						type="button"
-						onClick={onBack}
-						variant="outline"
-						className="font-semibold"
-					>
+					<Button type="button" onClick={onBack} variant="outline" className="font-semibold">
 						← Retour
 					</Button>
 				</div>
@@ -147,17 +130,15 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 		<form onSubmit={handleSubmit} className="space-y-6">
 			{/* Title */}
 			<div>
-				<h2 className="text-xl font-bold text-content mb-1">
-					Nominés
-				</h2>
+				<h2 className="text-xl font-bold text-content mb-1">Nominés</h2>
 				<p className="text-sm text-content-secondary">
-					Ajoutez les nominés pour chaque catégorie (optionnel - vous pourrez le
+					Ajoutez les nominés pour chaque catégorie (optionnel — vous pourrez le
 					faire plus tard)
 				</p>
 			</div>
 
 			{/* Category tabs */}
-			<div className="flex gap-2 overflow-x-auto pb-2">
+			<div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
 				{categories.map((category) => {
 					const nomineesCount = getNomineesByCategory(category.id).length;
 					return (
@@ -165,14 +146,14 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 							key={category.id}
 							type="button"
 							onClick={() => setSelectedCategory(category.id)}
-							className={`px-4 py-2 rounded-lg border-2 whitespace-nowrap text-sm font-medium transition-all flex items-center gap-2 ${
+							className={`px-3 py-2 rounded-lg border-2 whitespace-nowrap text-sm font-medium transition-all flex items-center gap-1.5 ${
 								selectedCategory === category.id
 									? "border-crownd-blue bg-crownd-blue-dim text-crownd-blue"
 									: "border-divider text-content-secondary hover:border-divider-alt"
 							}`}
 						>
 							<span>{category.emoji}</span>
-							<span>{category.name}</span>
+							<span className="max-w-[100px] truncate">{category.name}</span>
 							{nomineesCount > 0 && (
 								<span
 									className={`px-1.5 py-0.5 rounded text-xs font-bold ${
@@ -189,7 +170,7 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 				})}
 			</div>
 
-			{/* Nominees list for selected category */}
+			{/* Nominees list */}
 			<div className="space-y-4">
 				{getNomineesByCategory(selectedCategory).length === 0 ? (
 					<div className="rounded-[10px] border border-dashed border-divider-alt bg-surface-alt p-8 text-center">
@@ -208,12 +189,27 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 						return (
 							<div
 								key={index}
-								className="rounded-[10px] border border-divider bg-surface p-5 shadow-sm"
+								className="rounded-[10px] border border-divider bg-surface p-4 md:p-5 shadow-sm"
 							>
-								<div className="flex items-start gap-4">
-									{/* Photo preview */}
-									<div className="shrink-0">
-										<div className="w-20 h-20 rounded-lg border-2 border-dashed border-divider bg-surface-alt flex items-center justify-center overflow-hidden">
+								{/* Header row */}
+								<div className="flex items-center justify-between mb-4">
+									<span className="text-xs font-bold text-content-subtle">
+										Nominé {getNomineesByCategory(selectedCategory).findIndex((n) => n.index === index) + 1}
+									</span>
+									<button
+										type="button"
+										onClick={() => handleRemoveNominee(index)}
+										className="p-1.5 rounded-md hover:bg-hover text-content-subtle hover:text-crownd-red transition-colors"
+									>
+										<Trash2 className="w-4 h-4" />
+									</button>
+								</div>
+
+								{/* Photo + fields — stacks on mobile, side-by-side on sm+ */}
+								<div className="flex flex-col sm:flex-row gap-4">
+									{/* Photo upload */}
+									<div className="flex flex-col items-center sm:items-start shrink-0">
+										<div className="w-24 h-24 rounded-lg border-2 border-dashed border-divider bg-surface-alt flex items-center justify-center overflow-hidden">
 											{displayUrl ? (
 												<img
 													src={displayUrl}
@@ -238,13 +234,13 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 										<button
 											type="button"
 											onClick={() => fileInputRefs.current[index]?.click()}
-											className="mt-2 w-full text-xs font-semibold text-crownd-blue hover:underline flex items-center justify-center gap-1"
+											className="mt-2 text-xs font-semibold text-crownd-blue hover:underline flex items-center gap-1"
 										>
 											<Upload className="w-3 h-3" />
-											{hasPending ? "Changer" : "Upload"}
+											{hasPending ? "Changer" : "Photo"}
 										</button>
 										{hasPending && (
-											<p className="mt-1 text-center text-xs text-content-subtle">
+											<p className="mt-0.5 text-center text-[10px] text-content-subtle">
 												En attente…
 											</p>
 										)}
@@ -252,20 +248,6 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 
 									{/* Form fields */}
 									<div className="flex-1 space-y-4">
-										<div className="flex items-center justify-between">
-											<span className="text-xs font-bold text-content-subtle">
-												Nominé {getNomineesByCategory(selectedCategory).findIndex((n) => n.index === index) + 1}
-											</span>
-											<button
-												type="button"
-												onClick={() => handleRemoveNominee(index)}
-												className="p-1.5 rounded-md hover:bg-hover text-content-subtle hover:text-crownd-red transition-colors"
-											>
-												<Trash2 className="w-4 h-4" />
-											</button>
-										</div>
-
-										{/* Name */}
 										<InputField
 											name={getName(index, "name")}
 											type="text"
@@ -273,8 +255,6 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 											placeholder="Ex: King Zaza"
 											isRequired
 										/>
-
-										{/* Bio */}
 										<div className="space-y-2">
 											<Label className="text-sm font-semibold">
 												Biographie (optionnel)
@@ -304,7 +284,7 @@ export function StepNominees({ onNext, onBack }: StepNomineesProps) {
 				Ajouter un nominé à cette catégorie
 			</button>
 
-			{/* Info message */}
+			{/* Info */}
 			<div className="rounded-lg border border-divider bg-surface-alt p-4">
 				<p className="text-xs text-content-subtle">
 					💡 <strong>Astuce :</strong> Cette étape est optionnelle. Vous pouvez

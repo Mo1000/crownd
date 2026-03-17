@@ -12,7 +12,7 @@ const statusConfig = {
 	},
 	draft: {
 		label: "Brouillon",
-		className: "bg-white/5 text-(--text-tertiary)",
+		className: "bg-surface-elevated text-content-subtle",
 	},
 	closed: {
 		label: "Clôturé",
@@ -24,12 +24,12 @@ export function EventBreadcrumb({ eventName, status }: EventBreadcrumbProps) {
 	const statusStyle = statusConfig[status];
 
 	return (
-		<div className="flex items-center gap-2 text-xs mb-5">
-			<span className="text-(--text-tertiary)">Événements</span>
-			<span className="text-(--text-tertiary) opacity-30">›</span>
-			<span className="font-semibold text-(--text-primary)">{eventName}</span>
+		<div className="flex items-center gap-2 text-xs mb-5 min-w-0">
+			<span className="text-content-subtle shrink-0">Événements</span>
+			<span className="text-content-subtle opacity-30 shrink-0">›</span>
+			<span className="font-semibold text-content truncate">{eventName}</span>
 			<span
-				className={`flex items-center gap-1.5 text-[9px] font-bold tracking-wider uppercase px-2 py-1 rounded-md border ${statusStyle.className} ml-1.5`}
+				className={`flex items-center gap-1.5 text-[9px] font-bold tracking-wider uppercase px-2 py-1 rounded-md border shrink-0 ${statusStyle.className} ml-1.5`}
 			>
 				<span className="w-1.5 h-1.5 rounded-full bg-current" />
 				{statusStyle.label}

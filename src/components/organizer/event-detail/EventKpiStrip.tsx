@@ -28,14 +28,14 @@ export function EventKpiStrip({
 	closingDate,
 }: EventKpiStripProps) {
 	return (
-		<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+		<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
 			{/* Votes totaux */}
-			<div className="rounded-[9px] border border-(--border-primary) bg-(--bg-primary) p-4 shadow-sm">
+			<div className="rounded-[9px] border border-divider bg-surface p-4 shadow-sm">
 				<div className="flex items-center justify-between mb-2.5">
-					<span className="text-[11px] font-medium text-(--text-secondary)">
+					<span className="text-[11px] font-medium text-content-secondary">
 						Votes totaux
 					</span>
-					<div className="w-[27px] h-[27px] rounded-lg bg-(--crownd-blue-dim) flex items-center justify-center">
+					<div className="w-[27px] h-[27px] rounded-lg bg-crownd-blue-dim flex items-center justify-center">
 						<TrendingUp className="w-3 h-3 text-crownd-blue" />
 					</div>
 				</div>
@@ -48,12 +48,12 @@ export function EventKpiStrip({
 			</div>
 
 			{/* Revenus nets */}
-			<div className="rounded-[9px] border border-(--border-primary) bg-(--bg-primary) p-4 shadow-sm">
+			<div className="rounded-[9px] border border-divider bg-surface p-4 shadow-sm">
 				<div className="flex items-center justify-between mb-2.5">
-					<span className="text-[11px] font-medium text-(--text-secondary)">
+					<span className="text-[11px] font-medium text-content-secondary">
 						Revenus nets
 					</span>
-					<div className="w-[27px] h-[27px] rounded-lg bg-(--crownd-green-dim) flex items-center justify-center">
+					<div className="w-[27px] h-[27px] rounded-lg bg-crownd-green-dim flex items-center justify-center">
 						<DollarSign className="w-3 h-3 text-crownd-green" />
 					</div>
 				</div>
@@ -66,37 +66,37 @@ export function EventKpiStrip({
 			</div>
 
 			{/* Catégories actives */}
-			<div className="rounded-[9px] border border-(--border-primary) bg-(--bg-primary) p-4 shadow-sm">
+			<div className="rounded-[9px] border border-divider bg-surface p-4 shadow-sm">
 				<div className="flex items-center justify-between mb-2.5">
-					<span className="text-[11px] font-medium text-(--text-secondary)">
+					<span className="text-[11px] font-medium text-content-secondary">
 						Catégories actives
 					</span>
-					<div className="w-[27px] h-[27px] rounded-lg bg-(--crownd-amber-dim) flex items-center justify-center">
+					<div className="w-[27px] h-[27px] rounded-lg bg-crownd-amber-dim flex items-center justify-center">
 						<Grid3x3 className="w-3 h-3 text-crownd-amber" />
 					</div>
 				</div>
 				<div className="text-2xl font-extrabold leading-none mb-1 text-crownd-amber">
 					{categoriesActive}
 				</div>
-				<div className="text-[11px] font-semibold text-(--text-tertiary)">
+				<div className="text-[11px] font-semibold text-content-subtle">
 					sur {categoriesTotal} configurées
 				</div>
 			</div>
 
 			{/* Jours restants */}
-			<div className="rounded-[9px] border border-(--border-primary) bg-(--bg-primary) p-4 shadow-sm">
+			<div className="rounded-[9px] border border-divider bg-surface p-4 shadow-sm">
 				<div className="flex items-center justify-between mb-2.5">
-					<span className="text-[11px] font-medium text-(--text-secondary)">
+					<span className="text-[11px] font-medium text-content-secondary">
 						Jours restants
 					</span>
-					<div className="w-[27px] h-[27px] rounded-lg bg-white/5 flex items-center justify-center">
-						<Clock className="w-3 h-3 text-(--text-secondary)" />
+					<div className="w-[27px] h-[27px] rounded-lg bg-surface-elevated flex items-center justify-center">
+						<Clock className="w-3 h-3 text-content-secondary" />
 					</div>
 				</div>
-				<div className="text-2xl font-extrabold leading-none mb-1 text-(--text-primary)">
+				<div className="text-2xl font-extrabold leading-none mb-1 text-content">
 					{daysRemaining}
 				</div>
-				<div className="text-[11px] font-semibold text-(--text-tertiary)">
+				<div className="text-[11px] font-semibold text-content-subtle">
 					Clôture {closingDate}
 				</div>
 			</div>

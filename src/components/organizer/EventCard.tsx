@@ -36,7 +36,7 @@ const statusConfig = {
   },
   draft: {
     label: "Brouillon",
-    className: "bg-white/5 text-(--text-tertiary)",
+    className: "bg-white/5 text-content-subtle",
   },
   closed: {
     label: "Clôturé",
@@ -72,7 +72,7 @@ export function EventCard({ event }: EventCardProps) {
     <Link
       to='/organizer/events/details/$eventId'
       params={{ eventId: event.id.toString() }}
-      className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) overflow-hidden cursor-pointer transition-all hover:border-(--border-secondary) hover:-translate-y-0.5 shadow-sm hover:shadow-md flex flex-col'
+      className='rounded-[10px] border border-divider bg-surface overflow-hidden cursor-pointer transition-all hover:border-divider-alt hover:-translate-y-0.5 shadow-sm hover:shadow-md flex flex-col'
     >
       {/* Banner */}
       <div className='h-[90px] relative overflow-hidden flex items-end p-3.5'>
@@ -106,49 +106,49 @@ export function EventCard({ event }: EventCardProps) {
       {/* Body */}
       <div className='p-3.5 flex-1 flex flex-col'>
         {/* Title & meta */}
-        <h3 className='font-display text-[17px] font-semibold tracking-tight mb-0.5 leading-tight text-(--text-primary)'>
+        <h3 className='font-display text-[17px] font-semibold tracking-tight mb-0.5 leading-tight text-content'>
           {event.name}
         </h3>
-        <p className='text-[11px] text-(--text-secondary) mb-3'>
+        <p className='text-[11px] text-content-secondary mb-3'>
           {event.categories} catégories · {event.nominees} nominés ·{" "}
           {event.location}
         </p>
 
         {/* Stats */}
         <div className='grid grid-cols-3 gap-1.5 mb-3.5'>
-          <div className='p-2 rounded-md bg-(--bg-secondary) text-center'>
+          <div className='p-2 rounded-md bg-surface-alt text-center'>
             <span
               className={`text-[15px] font-extrabold block leading-none mb-0.5 ${
                 event.status === "draft"
-                  ? "text-(--text-primary)"
+                  ? "text-content"
                   : "text-crownd-blue"
               }`}
             >
               {event.status === "draft" ? "—" : formatNumber(event.votes)}
             </span>
-            <span className='text-[9px] uppercase tracking-wider font-semibold text-(--text-tertiary)'>
+            <span className='text-[9px] uppercase tracking-wider font-semibold text-content-subtle'>
               Votes
             </span>
           </div>
-          <div className='p-2 rounded-md bg-(--bg-secondary) text-center'>
+          <div className='p-2 rounded-md bg-surface-alt text-center'>
             <span
               className={`text-[15px] font-extrabold block leading-none mb-0.5 ${
                 event.status === "draft"
-                  ? "text-(--text-primary)"
+                  ? "text-content"
                   : "text-crownd-green"
               }`}
             >
               {event.status === "draft" ? "—" : formatFCFA(event.revenue)}
             </span>
-            <span className='text-[9px] uppercase tracking-wider font-semibold text-(--text-tertiary)'>
+            <span className='text-[9px] uppercase tracking-wider font-semibold text-content-subtle'>
               FCFA
             </span>
           </div>
-          <div className='p-2 rounded-md bg-(--bg-secondary) text-center'>
-            <span className='text-[15px] font-extrabold block leading-none mb-0.5 text-(--text-primary)'>
+          <div className='p-2 rounded-md bg-surface-alt text-center'>
+            <span className='text-[15px] font-extrabold block leading-none mb-0.5 text-content'>
               {event.status === "draft" ? "—" : `${event.daysRemaining}j`}
             </span>
-            <span className='text-[9px] uppercase tracking-wider font-semibold text-(--text-tertiary)'>
+            <span className='text-[9px] uppercase tracking-wider font-semibold text-content-subtle'>
               Restants
             </span>
           </div>
@@ -157,18 +157,18 @@ export function EventCard({ event }: EventCardProps) {
         {/* Progress */}
         <div className='mb-3.5'>
           <div className='flex justify-between text-[11px] mb-1.5'>
-            <span className='text-(--text-secondary)'>Progression</span>
+            <span className='text-content-secondary'>Progression</span>
             <span
               className={`font-semibold ${
                 event.status === "draft"
-                  ? "text-(--text-tertiary)"
+                  ? "text-content-subtle"
                   : "text-crownd-blue"
               }`}
             >
               {event.status === "draft" ? "—" : `${event.progress}%`}
             </span>
           </div>
-          <div className='h-[3px] rounded-sm overflow-hidden bg-(--bg-tertiary)'>
+          <div className='h-[3px] rounded-sm overflow-hidden bg-surface-elevated'>
             <div
               className={`h-full rounded-sm ${
                 event.status === "closed" ? "bg-crownd-amber" : "bg-crownd-blue"
@@ -180,8 +180,8 @@ export function EventCard({ event }: EventCardProps) {
       </div>
 
       {/* Footer */}
-      <div className='flex items-center justify-between px-3.5 py-2.5 border-t border-(--border-primary)'>
-        <span className='text-[11px] text-(--text-secondary)'>
+      <div className='flex items-center justify-between px-3.5 py-2.5 border-t border-divider'>
+        <span className='text-[11px] text-content-secondary'>
           {event.closingDate
             ? event.status === "closed"
               ? `Clôturé le ${event.closingDate}`

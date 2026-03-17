@@ -86,7 +86,7 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
         {/* Emoji picker */}
         <div className='space-y-2'>
           <Label className='text-sm font-semibold'>Icône de l'événement</Label>
-          <div className='flex gap-2'>
+          <div className='flex flex-wrap gap-2'>
             {emojiOptions.map((option) => (
               <button
                 key={option}

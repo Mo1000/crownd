@@ -19,10 +19,10 @@ const formatNumber = (num: number): string => {
 
 export function LeaderboardPanel({ leaderboard }: LeaderboardPanelProps) {
 	return (
-		<div className="rounded-[9px] border border-(--border-primary) bg-(--bg-primary) overflow-hidden shadow-sm">
+		<div className="rounded-[9px] border border-divider bg-surface overflow-hidden shadow-sm">
 			{/* Header */}
-			<div className="flex items-center justify-between px-4 py-3.5 border-b border-(--border-primary)">
-				<h3 className="text-sm font-bold text-(--text-primary)">
+			<div className="flex items-center justify-between px-4 py-3.5 border-b border-divider">
+				<h3 className="text-sm font-bold text-content">
 					Classement en direct
 				</h3>
 				<button
@@ -39,14 +39,14 @@ export function LeaderboardPanel({ leaderboard }: LeaderboardPanelProps) {
 				{leaderboard.map((item, index) => (
 					<div
 						key={index}
-						className="flex items-center gap-2.5 px-4 py-3 border-b border-(--border-primary) last:border-0 hover:bg-(--hover-bg) transition-colors cursor-pointer"
+						className="flex items-center gap-2.5 px-4 py-3 border-b border-divider last:border-0 hover:bg-hover transition-colors cursor-pointer"
 					>
 						{/* Rank */}
 						<div
 							className={`w-[22px] h-[22px] rounded-md flex items-center justify-center text-[10px] font-bold flex-shrink-0 ${
 								item.rank === 1
-									? "bg-(--crownd-blue-dim) text-crownd-blue border border-crownd-blue-border"
-									: "bg-white/5 text-(--text-tertiary)"
+									? "bg-crownd-blue-dim text-crownd-blue border border-crownd-blue-border"
+									: "bg-surface-elevated text-content-subtle"
 							}`}
 						>
 							#{item.rank}
@@ -57,16 +57,16 @@ export function LeaderboardPanel({ leaderboard }: LeaderboardPanelProps) {
 
 						{/* Info */}
 						<div className="flex-1 min-w-0">
-							<div className="text-sm font-semibold text-(--text-primary) truncate mb-0.5">
+							<div className="text-sm font-semibold text-content truncate mb-0.5">
 								{item.name}
 							</div>
-							<div className="text-[10px] text-(--text-secondary)">
+							<div className="text-[10px] text-content-secondary">
 								{item.category}
 							</div>
 						</div>
 
 						{/* Progress bar */}
-						<div className="w-14 h-1 rounded-sm overflow-hidden bg-(--bg-tertiary) flex-shrink-0">
+						<div className="hidden sm:block w-14 h-1 rounded-sm overflow-hidden bg-surface-elevated flex-shrink-0">
 							<div
 								className="h-full bg-crownd-blue rounded-sm"
 								style={{ width: `${item.percentage}%` }}
@@ -78,7 +78,7 @@ export function LeaderboardPanel({ leaderboard }: LeaderboardPanelProps) {
 							<div className="text-sm font-extrabold text-crownd-blue">
 								{formatNumber(item.votes)}
 							</div>
-							<div className="text-[10px] text-(--text-secondary)">
+							<div className="text-[10px] text-content-secondary">
 								{item.percentage}%
 							</div>
 						</div>

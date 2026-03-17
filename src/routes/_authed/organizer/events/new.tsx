@@ -118,14 +118,14 @@ function RouteComponent() {
       </div>
 
       {/* Stepper */}
-      <div className='shrink-0 px-6 py-6 bg-surface border-b border-divider'>
-        <div className='flex items-center justify-between max-w-4xl mx-auto'>
+      <div className='shrink-0 px-4 md:px-6 py-4 bg-surface border-b border-divider overflow-x-auto scrollbar-none'>
+        <div className='flex items-center min-w-max max-w-4xl mx-auto'>
           {steps.map((step, index) => (
-            <div key={step.id} className='flex items-center flex-1'>
+            <div key={step.id} className='flex items-center'>
               {/* Step circle */}
               <div className='flex flex-col items-center'>
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all ${
+                  className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all ${
                     currentStep > step.id
                       ? "bg-crownd-blue text-white"
                       : currentStep === step.id
@@ -134,13 +134,13 @@ function RouteComponent() {
                   }`}
                 >
                   {currentStep > step.id ? (
-                    <Check className='w-5 h-5'/>
+                    <Check className='w-4 h-4 md:w-5 md:h-5'/>
                   ) : (
                     step.id
                   )}
                 </div>
                 <span
-                  className={`mt-2 text-xs font-semibold whitespace-nowrap ${
+                  className={`mt-1.5 text-[10px] md:text-xs font-semibold whitespace-nowrap ${
                     currentStep === step.id
                       ? "text-content"
                       : "text-content-subtle"
@@ -153,7 +153,7 @@ function RouteComponent() {
               {/* Connector line */}
               {index < steps.length - 1 && (
                 <div
-                  className={`flex-1 h-0.5 mx-4 transition-all ${
+                  className={`w-8 md:w-16 h-0.5 mx-2 md:mx-3 transition-all ${
                     currentStep > step.id
                       ? "bg-crownd-blue"
                       : "bg-divider"

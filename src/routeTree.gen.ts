@@ -26,7 +26,10 @@ import { Route as AuthedOrganizerRouteImport } from './routes/_authed/organizer'
 import { Route as AuthedAdminRouteImport } from './routes/_authed/admin'
 import { Route as AuthedOrganizerIndexRouteImport } from './routes/_authed/organizer/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as AuthedOrganizerSettingsRouteImport } from './routes/_authed/organizer/settings'
+import { Route as AuthedOrganizerRevenueRouteImport } from './routes/_authed/organizer/revenue'
 import { Route as AuthedOrganizerDashboardRouteImport } from './routes/_authed/organizer/dashboard'
+import { Route as AuthedOrganizerCreditsRouteImport } from './routes/_authed/organizer/credits'
 import { Route as AuthedAdminVotesRouteImport } from './routes/_authed/admin/votes'
 import { Route as AuthedAdminSettingsRouteImport } from './routes/_authed/admin/settings'
 import { Route as AuthedAdminRevenueRouteImport } from './routes/_authed/admin/revenue'
@@ -129,12 +132,27 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedOrganizerSettingsRoute = AuthedOrganizerSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthedOrganizerRoute,
+} as any)
+const AuthedOrganizerRevenueRoute = AuthedOrganizerRevenueRouteImport.update({
+  id: '/revenue',
+  path: '/revenue',
+  getParentRoute: () => AuthedOrganizerRoute,
+} as any)
 const AuthedOrganizerDashboardRoute =
   AuthedOrganizerDashboardRouteImport.update({
     id: '/dashboard',
     path: '/dashboard',
     getParentRoute: () => AuthedOrganizerRoute,
   } as any)
+const AuthedOrganizerCreditsRoute = AuthedOrganizerCreditsRouteImport.update({
+  id: '/credits',
+  path: '/credits',
+  getParentRoute: () => AuthedOrganizerRoute,
+} as any)
 const AuthedAdminVotesRoute = AuthedAdminVotesRouteImport.update({
   id: '/votes',
   path: '/votes',
@@ -252,7 +270,10 @@ export interface FileRoutesByFullPath {
   '/admin/revenue': typeof AuthedAdminRevenueRoute
   '/admin/settings': typeof AuthedAdminSettingsRoute
   '/admin/votes': typeof AuthedAdminVotesRoute
+  '/organizer/credits': typeof AuthedOrganizerCreditsRoute
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
+  '/organizer/revenue': typeof AuthedOrganizerRevenueRoute
+  '/organizer/settings': typeof AuthedOrganizerSettingsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/organizer/': typeof AuthedOrganizerIndexRoute
   '/admin/organizers/$organizerId': typeof AuthedAdminOrganizersOrganizerIdRoute
@@ -287,7 +308,10 @@ export interface FileRoutesByTo {
   '/admin/revenue': typeof AuthedAdminRevenueRoute
   '/admin/settings': typeof AuthedAdminSettingsRoute
   '/admin/votes': typeof AuthedAdminVotesRoute
+  '/organizer/credits': typeof AuthedOrganizerCreditsRoute
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
+  '/organizer/revenue': typeof AuthedOrganizerRevenueRoute
+  '/organizer/settings': typeof AuthedOrganizerSettingsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/organizer': typeof AuthedOrganizerIndexRoute
   '/admin/organizers/$organizerId': typeof AuthedAdminOrganizersOrganizerIdRoute
@@ -325,7 +349,10 @@ export interface FileRoutesById {
   '/_authed/admin/revenue': typeof AuthedAdminRevenueRoute
   '/_authed/admin/settings': typeof AuthedAdminSettingsRoute
   '/_authed/admin/votes': typeof AuthedAdminVotesRoute
+  '/_authed/organizer/credits': typeof AuthedOrganizerCreditsRoute
   '/_authed/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
+  '/_authed/organizer/revenue': typeof AuthedOrganizerRevenueRoute
+  '/_authed/organizer/settings': typeof AuthedOrganizerSettingsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_authed/organizer/': typeof AuthedOrganizerIndexRoute
   '/_authed/admin/organizers/$organizerId': typeof AuthedAdminOrganizersOrganizerIdRoute
@@ -363,7 +390,10 @@ export interface FileRouteTypes {
     | '/admin/revenue'
     | '/admin/settings'
     | '/admin/votes'
+    | '/organizer/credits'
     | '/organizer/dashboard'
+    | '/organizer/revenue'
+    | '/organizer/settings'
     | '/api/auth/$'
     | '/organizer/'
     | '/admin/organizers/$organizerId'
@@ -398,7 +428,10 @@ export interface FileRouteTypes {
     | '/admin/revenue'
     | '/admin/settings'
     | '/admin/votes'
+    | '/organizer/credits'
     | '/organizer/dashboard'
+    | '/organizer/revenue'
+    | '/organizer/settings'
     | '/api/auth/$'
     | '/organizer'
     | '/admin/organizers/$organizerId'
@@ -435,7 +468,10 @@ export interface FileRouteTypes {
     | '/_authed/admin/revenue'
     | '/_authed/admin/settings'
     | '/_authed/admin/votes'
+    | '/_authed/organizer/credits'
     | '/_authed/organizer/dashboard'
+    | '/_authed/organizer/revenue'
+    | '/_authed/organizer/settings'
     | '/api/auth/$'
     | '/_authed/organizer/'
     | '/_authed/admin/organizers/$organizerId'
@@ -584,11 +620,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/organizer/settings': {
+      id: '/_authed/organizer/settings'
+      path: '/settings'
+      fullPath: '/organizer/settings'
+      preLoaderRoute: typeof AuthedOrganizerSettingsRouteImport
+      parentRoute: typeof AuthedOrganizerRoute
+    }
+    '/_authed/organizer/revenue': {
+      id: '/_authed/organizer/revenue'
+      path: '/revenue'
+      fullPath: '/organizer/revenue'
+      preLoaderRoute: typeof AuthedOrganizerRevenueRouteImport
+      parentRoute: typeof AuthedOrganizerRoute
+    }
     '/_authed/organizer/dashboard': {
       id: '/_authed/organizer/dashboard'
       path: '/dashboard'
       fullPath: '/organizer/dashboard'
       preLoaderRoute: typeof AuthedOrganizerDashboardRouteImport
+      parentRoute: typeof AuthedOrganizerRoute
+    }
+    '/_authed/organizer/credits': {
+      id: '/_authed/organizer/credits'
+      path: '/credits'
+      fullPath: '/organizer/credits'
+      preLoaderRoute: typeof AuthedOrganizerCreditsRouteImport
       parentRoute: typeof AuthedOrganizerRoute
     }
     '/_authed/admin/votes': {
@@ -752,7 +809,10 @@ const AuthedAdminRouteWithChildren = AuthedAdminRoute._addFileChildren(
 )
 
 interface AuthedOrganizerRouteChildren {
+  AuthedOrganizerCreditsRoute: typeof AuthedOrganizerCreditsRoute
   AuthedOrganizerDashboardRoute: typeof AuthedOrganizerDashboardRoute
+  AuthedOrganizerRevenueRoute: typeof AuthedOrganizerRevenueRoute
+  AuthedOrganizerSettingsRoute: typeof AuthedOrganizerSettingsRoute
   AuthedOrganizerIndexRoute: typeof AuthedOrganizerIndexRoute
   AuthedOrganizerEventsNewRoute: typeof AuthedOrganizerEventsNewRoute
   AuthedOrganizerEventsIndexRoute: typeof AuthedOrganizerEventsIndexRoute
@@ -760,7 +820,10 @@ interface AuthedOrganizerRouteChildren {
 }
 
 const AuthedOrganizerRouteChildren: AuthedOrganizerRouteChildren = {
+  AuthedOrganizerCreditsRoute: AuthedOrganizerCreditsRoute,
   AuthedOrganizerDashboardRoute: AuthedOrganizerDashboardRoute,
+  AuthedOrganizerRevenueRoute: AuthedOrganizerRevenueRoute,
+  AuthedOrganizerSettingsRoute: AuthedOrganizerSettingsRoute,
   AuthedOrganizerIndexRoute: AuthedOrganizerIndexRoute,
   AuthedOrganizerEventsNewRoute: AuthedOrganizerEventsNewRoute,
   AuthedOrganizerEventsIndexRoute: AuthedOrganizerEventsIndexRoute,

@@ -7,6 +7,7 @@ import Textarea from "#/ui/inputs/Textarea";
 import type { WizardStepProps, EventFormData } from "#/types/organizer";
 import { get } from "es-toolkit/compat";
 import ErrorMessageField from "#/components/ErrorMessageField";
+import { useEffect, useRef } from "react";
 
 type StepCategoriesProps = WizardStepProps;
 
@@ -36,17 +37,22 @@ export function StepCategories({ onNext, onBack }: StepCategoriesProps) {
     name: "step2.categories",
   });
   const categories = watch("step2.categories");
+  const initialized = useRef(false);
 
-  // Initialize with empty category if none exist
-  if (fields.length === 0 && categories.length === 0) {
-    append({
-      id: crypto.randomUUID(),
-      name: "",
-      description: "",
-      emoji: "🎤",
-      active: true,
-    });
-  }
+  useEffect(() => {
+    if (!initialized.current) {
+      initialized.current = true;
+      if (fields.length === 0) {
+        append({
+          id: crypto.randomUUID(),
+          name: "",
+          description: "",
+          emoji: "🎤",
+          active: true,
+        });
+      }
+    }
+  }, []);
 
   const getName = (index: number, field: string) => {
     return `step2.categories.${index}.${field}` as `step2.categories.${number}.${keyof EventFormData["step2"]["categories"][number]}`;
@@ -64,7 +70,6 @@ export function StepCategories({ onNext, onBack }: StepCategoriesProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Validate step 2 (categories) before proceeding
     const isValid = await trigger("step2.categories");
     if (isValid) {
       onNext();
@@ -75,10 +80,10 @@ export function StepCategories({ onNext, onBack }: StepCategoriesProps) {
     <form onSubmit={handleSubmit} className='space-y-6'>
       {/* Title */}
       <div>
-        <h2 className='text-xl font-bold text-(--text-primary) mb-1'>
+        <h2 className='text-xl font-bold text-content mb-1'>
           Catégories de vote
         </h2>
-        <p className='text-sm text-(--text-secondary)'>
+        <p className='text-sm text-content-secondary'>
           Créez les catégories dans lesquelles les nominés concourront
         </p>
       </div>
@@ -90,25 +95,25 @@ export function StepCategories({ onNext, onBack }: StepCategoriesProps) {
           return (
             <div
               key={field.id}
-              className='rounded-[10px] border border-(--border-primary) bg-(--bg-primary) p-5 shadow-sm'
+              className='rounded-[10px] border border-divider bg-surface p-4 md:p-5 shadow-sm'
             >
-              <div className='flex items-start gap-4'>
-                {/* Drag handle */}
-                <div className='pt-8 cursor-grab active:cursor-grabbing'>
-                  <GripVertical className='w-5 h-5 text-(--text-tertiary)' />
+              <div className='flex items-start gap-3'>
+                {/* Drag handle — hidden on mobile to save space */}
+                <div className='hidden sm:block pt-8 cursor-grab active:cursor-grabbing shrink-0'>
+                  <GripVertical className='w-5 h-5 text-content-subtle' />
                 </div>
 
                 {/* Content */}
                 <div className='flex-1 space-y-4'>
                   <div className='flex items-center justify-between'>
-                    <span className='text-sm font-bold text-(--text-tertiary)'>
+                    <span className='text-sm font-bold text-content-subtle'>
                       Catégorie {index + 1}
                     </span>
                     {fields.length > 1 && (
                       <button
                         type='button'
                         onClick={() => remove(index)}
-                        className='p-1.5 rounded-md hover:bg-(--hover-bg) text-(--text-tertiary) hover:text-crownd-red transition-colors'
+                        className='p-1.5 rounded-md hover:bg-hover text-content-subtle hover:text-crownd-red transition-colors'
                       >
                         <Trash2 className='w-4 h-4' />
                       </button>
@@ -118,7 +123,7 @@ export function StepCategories({ onNext, onBack }: StepCategoriesProps) {
                   {/* Emoji picker */}
                   <div className='space-y-2'>
                     <Label className='text-xs font-semibold'>Icône</Label>
-                    <div className='flex gap-2'>
+                    <div className='flex flex-wrap gap-2'>
                       {emojiOptions.map((emoji) => (
                         <button
                           key={emoji}
@@ -129,7 +134,7 @@ export function StepCategories({ onNext, onBack }: StepCategoriesProps) {
                           className={`w-10 h-10 rounded-lg text-xl flex items-center justify-center transition-all ${
                             categoryEmoji === emoji
                               ? "bg-crownd-blue-dim ring-2 ring-crownd-blue"
-                              : "bg-(--bg-secondary) hover:bg-(--bg-tertiary)"
+                              : "bg-surface-alt hover:bg-surface-elevated"
                           }`}
                         >
                           {emoji}
@@ -168,7 +173,7 @@ export function StepCategories({ onNext, onBack }: StepCategoriesProps) {
       <button
         type='button'
         onClick={handleAddCategory}
-        className='w-full rounded-[10px] border-2 border-dashed border-(--border-secondary) bg-transparent p-4 flex items-center justify-center gap-2 text-sm font-semibold text-(--text-tertiary) hover:border-crownd-blue-border hover:bg-crownd-blue-dim hover:text-crownd-blue transition-all'
+        className='w-full rounded-[10px] border-2 border-dashed border-divider-alt bg-transparent p-4 flex items-center justify-center gap-2 text-sm font-semibold text-content-subtle hover:border-crownd-blue-border hover:bg-crownd-blue-dim hover:text-crownd-blue transition-all'
       >
         <Plus className='w-4 h-4' />
         Ajouter une catégorie

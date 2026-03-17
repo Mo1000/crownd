@@ -49,10 +49,10 @@ function OrganizerDashboard() {
 	}));
 
 	return (
-		<div className="max-w-7xl mx-auto px-6 py-8">
+		<div className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-8">
 			{/* Credit balance banner */}
-			<div className="mb-8 p-6 bg-surface-alt border border-divider rounded-lg">
-				<div className="flex items-center justify-between">
+			<div className="mb-6 md:mb-8 p-4 md:p-6 bg-surface-alt border border-divider rounded-lg">
+				<div className="flex items-center justify-between gap-4">
 					<div>
 						<p className="text-sm text-content-secondary mb-1">Solde de crédits</p>
 						<p className="text-3xl font-semibold text-content">

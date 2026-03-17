@@ -10,7 +10,6 @@ export const Route = createFileRoute("/_authed/organizer/events/")({
 	component: RouteComponent,
 });
 
-
 enum FilterTabEnum {
 	All = "all",
 	Live = "live",
@@ -45,49 +44,47 @@ function RouteComponent() {
 	return (
 		<div className="h-full flex flex-col">
 			{/* Topbar */}
-			<div className="flex items-center justify-between px-6 py-3.5 border-b border-divider bg-surface flex-shrink-0">
-				<div className="flex flex-col gap-0.5">
+			<div className="flex items-center justify-between px-4 md:px-6 py-3.5 border-b border-divider bg-surface flex-shrink-0 gap-3">
+				<div className="flex flex-col gap-0.5 min-w-0">
 					<h1 className="text-[15px] font-bold text-content">Mes événements</h1>
 					<p className="text-[11px] text-content-secondary">
 						{total} événements · {liveCount} live
 					</p>
 				</div>
-				<div className="flex items-center gap-2">
-					<button
-						type="button"
-						className="px-4 py-2 rounded bg-crownd-blue text-white text-xs font-bold tracking-wide hover:bg-crownd-blue-light transition-colors flex items-center gap-2"
-						onClick={() => navigate({ to: "/organizer/events/new" })}
-					>
-						<Plus className="w-3.5 h-3.5" />
-						Nouvel événement
-					</button>
-				</div>
+				<button
+					type="button"
+					className="shrink-0 px-3 md:px-4 py-2 rounded bg-crownd-blue text-white text-xs font-bold tracking-wide hover:bg-crownd-blue-light transition-colors flex items-center gap-1.5"
+					onClick={() => navigate({ to: "/organizer/events/new" })}
+				>
+					<Plus className="w-3.5 h-3.5" />
+					<span className="hidden sm:inline">Nouvel événement</span>
+				</button>
 			</div>
 
 			{/* Content */}
-			<div className="flex-1 overflow-y-auto px-6 py-5 bg-app">
+			<div className="flex-1 overflow-y-auto px-4 md:px-6 py-5 bg-app">
 				{/* Filter bar */}
-				<div className="flex items-center gap-2.5 mb-5">
+				<div className="flex flex-col sm:flex-row gap-2.5 mb-5">
 					{/* Search */}
-					<div className="flex-1 flex items-center gap-2 px-3.5 py-2 rounded-lg border border-divider bg-surface">
-						<Search className="w-3.5 h-3.5 opacity-40" />
+					<div className="flex items-center gap-2 px-3.5 py-2 rounded-lg border border-divider bg-surface sm:flex-1">
+						<Search className="w-3.5 h-3.5 text-content-subtle shrink-0" />
 						<input
 							type="text"
 							placeholder="Rechercher un événement..."
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
-							className="flex-1 bg-transparent border-none outline-none text-sm font-medium text-content placeholder:text-content-subtle"
+							className="flex-1 bg-transparent border-none outline-none text-sm font-medium text-content placeholder:text-content-subtle min-w-0"
 						/>
 					</div>
 
 					{/* Filter tabs */}
-					<div className="flex gap-0.5">
+					<div className="flex gap-0.5 overflow-x-auto shrink-0">
 						{filterTabs.map((tab) => (
 							<button
 								key={tab.key}
 								type="button"
 								onClick={() => setActiveFilter(tab.key)}
-								className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all border ${
+								className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all border whitespace-nowrap ${
 									activeFilter === tab.key
 										? "bg-crownd-blue-dim text-crownd-blue border-crownd-blue-border"
 										: "border-transparent text-content-secondary hover:bg-surface-alt hover:text-content"
@@ -103,7 +100,7 @@ function RouteComponent() {
 				{error && <ErrorState />}
 
 				{!isLoading && !error && (
-					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
 						{filteredEvents.map((event) => (
 							<EventCard key={event.id} event={event as any} />
 						))}

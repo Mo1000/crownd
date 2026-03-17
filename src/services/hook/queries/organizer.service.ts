@@ -1,5 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "#/lib/query-keys";
+import { getOrganizerCreditsPage } from "#/services/api/organizer/credits.organizer.api";
+import { getOrganizerRevenue } from "#/services/api/organizer/revenue.organizer.api";
+import { getOrganizerProfile, updateOrganizerProfile } from "#/services/api/organizer/settings.organizer.api";
 import {
 	getOrganizerDashboard,
 	toggleOrganizerCategory,
@@ -37,6 +40,41 @@ export const useOrganizerEventDetail = (eventId: string) => {
 	});
 };
 
+export const useOrganizerProfile = () => {
+	return useQuery({
+		queryKey: queryKeys.organizer.profile(),
+		queryFn: () => getOrganizerProfile(),
+		staleTime: 60_000,
+	});
+};
+
+export const useUpdateOrganizerProfile = () => {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (data: { name: string }) => updateOrganizerProfile({ data }),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.profile() });
+			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.dashboard() });
+		},
+	});
+};
+
+export const useOrganizerRevenue = () => {
+	return useQuery({
+		queryKey: queryKeys.organizer.revenue(),
+		queryFn: () => getOrganizerRevenue(),
+		staleTime: 30_000,
+	});
+};
+
+export const useOrganizerCredits = () => {
+	return useQuery({
+		queryKey: queryKeys.organizer.credits(),
+		queryFn: () => getOrganizerCreditsPage(),
+		staleTime: 0,
+	});
+};
+
 export const useEventCosts = () => {
 	return useQuery({
 		queryKey: queryKeys.organizer.eventCosts(),
@@ -63,6 +101,7 @@ export const useCreateEvent = () => {
 			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.events() });
 			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.dashboard() });
 			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.creditBalance() });
+			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.credits() });
 		},
 	});
 };

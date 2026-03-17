@@ -11,7 +11,7 @@ interface EventHeroProps {
 
 export function EventHero({ event }: EventHeroProps) {
 	return (
-		<div className="rounded-[10px] border border-(--border-primary) overflow-hidden mb-4 shadow-sm">
+		<div className="rounded-[10px] border border-divider overflow-hidden mb-4 shadow-sm">
 			{/* Hero banner */}
 			<div
 				className="h-[120px] relative flex items-end p-4 gap-3.5"
@@ -35,21 +35,21 @@ export function EventHero({ event }: EventHeroProps) {
 				</div>
 
 				{/* Info */}
-				<div className="relative z-10 flex-1">
-					<h2 className="font-display text-[22px] font-semibold text-white tracking-tight mb-1 leading-tight">
+				<div className="relative z-10 flex-1 min-w-0">
+					<h2 className="font-display text-[18px] md:text-[22px] font-semibold text-white tracking-tight mb-1 leading-tight truncate">
 						{event.name}
 					</h2>
-					<p className="text-[11px] text-white/50">
+					<p className="text-[11px] text-white/50 truncate">
 						crownd.io/{event.slug} · {event.location} · {event.nominees}{" "}
 						nominés · Clôture {event.closingDate}
 					</p>
 				</div>
 
 				{/* Actions */}
-				<div className="relative z-10 flex items-center gap-2">
+				<div className="relative z-10 flex items-center gap-2 flex-shrink-0">
 					<button
 						type="button"
-						className="px-3.5 py-1.5 rounded-md bg-white/8 border border-white/10 text-white/70 text-[11px] font-bold hover:bg-white/14 transition-all"
+						className="hidden sm:block px-3.5 py-1.5 rounded-md bg-white/8 border border-white/10 text-white/70 text-[11px] font-bold hover:bg-white/14 transition-all"
 					>
 						Partager
 					</button>
@@ -63,34 +63,34 @@ export function EventHero({ event }: EventHeroProps) {
 			</div>
 
 			{/* Tabs */}
-			<div className="flex gap-0 border-b border-(--border-primary) px-5 bg-(--bg-primary)">
+			<div className="flex gap-0 border-b border-divider px-2 sm:px-5 bg-surface overflow-x-auto scrollbar-none">
 				<button
 					type="button"
-					className="px-4 py-3 text-xs font-semibold text-crownd-blue border-b-2 border-crownd-blue -mb-px"
+					className="px-3 sm:px-4 py-3 text-xs font-semibold text-crownd-blue border-b-2 border-crownd-blue -mb-px whitespace-nowrap"
 				>
 					Vue d'ensemble
 				</button>
 				<button
 					type="button"
-					className="px-4 py-3 text-xs font-semibold text-(--text-secondary) hover:text-(--text-primary) border-b-2 border-transparent transition-colors"
+					className="px-3 sm:px-4 py-3 text-xs font-semibold text-content-secondary hover:text-content border-b-2 border-transparent transition-colors whitespace-nowrap"
 				>
 					Catégories
 				</button>
 				<button
 					type="button"
-					className="px-4 py-3 text-xs font-semibold text-(--text-secondary) hover:text-(--text-primary) border-b-2 border-transparent transition-colors"
+					className="px-3 sm:px-4 py-3 text-xs font-semibold text-content-secondary hover:text-content border-b-2 border-transparent transition-colors whitespace-nowrap"
 				>
 					Nominés
 				</button>
 				<button
 					type="button"
-					className="px-4 py-3 text-xs font-semibold text-(--text-secondary) hover:text-(--text-primary) border-b-2 border-transparent transition-colors"
+					className="px-3 sm:px-4 py-3 text-xs font-semibold text-content-secondary hover:text-content border-b-2 border-transparent transition-colors whitespace-nowrap"
 				>
 					Votes
 				</button>
 				<button
 					type="button"
-					className="px-4 py-3 text-xs font-semibold text-(--text-secondary) hover:text-(--text-primary) border-b-2 border-transparent transition-colors"
+					className="px-3 sm:px-4 py-3 text-xs font-semibold text-content-secondary hover:text-content border-b-2 border-transparent transition-colors whitespace-nowrap"
 				>
 					Paramètres
 				</button>
