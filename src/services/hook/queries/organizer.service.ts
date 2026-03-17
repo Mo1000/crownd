@@ -13,6 +13,7 @@ import {
 	getOrganizerCreditBalance,
 	getEventCosts,
 	createEvent,
+	updateEvent,
 } from "#/services/api/organizer/events.organizer.api";
 
 export const useOrganizerDashboard = () => {
@@ -102,6 +103,18 @@ export const useCreateEvent = () => {
 			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.dashboard() });
 			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.creditBalance() });
 			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.credits() });
+		},
+	});
+};
+
+export const useUpdateEvent = (eventId: string) => {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (data: Parameters<typeof updateEvent>[0]["data"]) =>
+			updateEvent({ data }),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.eventDetail(eventId) });
+			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.events() });
 		},
 	});
 };

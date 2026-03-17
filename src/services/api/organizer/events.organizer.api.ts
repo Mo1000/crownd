@@ -272,6 +272,41 @@ export const getOrganizerEventDetail = createServerFn({method: "POST"})
 
 
 /**
+ * Update basic info of an existing event (organizer must own it)
+ */
+export const updateEvent = createServerFn({method: "POST"})
+  .inputValidator(
+    z.object({
+      eventId: z.string(),
+      name: z.string().min(2),
+      description: z.string().optional(),
+      slug: z.string().min(2).regex(/^[a-z0-9-]+$/),
+      votingOpenAt: z.string(),
+      votingCloseAt: z.string(),
+      ceremonyAt: z.string().optional(),
+      allowPublicResults: z.boolean(),
+    }),
+  )
+  .handler(async ({data}) => {
+    const {user} = await ensureSession();
+    const em = await getEm();
+
+    const event = await em.findOneOrFail(Event, data.eventId);
+    if ((event.organizer as any).id !== user.id) throw new Error("Accès refusé.");
+
+    event.name = data.name.trim();
+    if (data.description !== undefined) event.description = data.description;
+    event.slug = data.slug;
+    event.votingOpenAt = new Date(data.votingOpenAt);
+    event.votingCloseAt = new Date(data.votingCloseAt);
+    event.ceremonyAt = data.ceremonyAt ? new Date(data.ceremonyAt) : undefined;
+    event.allowPublicResults = data.allowPublicResults;
+
+    await em.flush();
+    return {success: true};
+  });
+
+/**
  * Create a new event with categories and nominees, deduct credits from organizer
  */
 export const createEvent = createServerFn({method: "POST"})
