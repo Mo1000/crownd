@@ -1,3 +1,5 @@
+import type { EventTab } from "#/routes/_authed/organizer/events/details/$eventId";
+
 interface EventHeroProps {
 	event: {
 		emoji: string;
@@ -7,9 +9,19 @@ interface EventHeroProps {
 		nominees: number;
 		closingDate: string;
 	};
+	activeTab: EventTab;
+	onTabChange: (tab: EventTab) => void;
 }
 
-export function EventHero({ event }: EventHeroProps) {
+const tabs: { key: EventTab; label: string }[] = [
+	{ key: "overview", label: "Vue d'ensemble" },
+	{ key: "categories", label: "Catégories" },
+	{ key: "nominees", label: "Nominés" },
+	{ key: "votes", label: "Votes" },
+	{ key: "settings", label: "Paramètres" },
+];
+
+export function EventHero({ event, activeTab, onTabChange }: EventHeroProps) {
 	return (
 		<div className="rounded-[10px] border border-divider overflow-hidden mb-4 shadow-sm">
 			{/* Hero banner */}
@@ -64,36 +76,20 @@ export function EventHero({ event }: EventHeroProps) {
 
 			{/* Tabs */}
 			<div className="flex gap-0 border-b border-divider px-2 sm:px-5 bg-surface overflow-x-auto scrollbar-none">
-				<button
-					type="button"
-					className="px-3 sm:px-4 py-3 text-xs font-semibold text-crownd-blue border-b-2 border-crownd-blue -mb-px whitespace-nowrap"
-				>
-					Vue d'ensemble
-				</button>
-				<button
-					type="button"
-					className="px-3 sm:px-4 py-3 text-xs font-semibold text-content-secondary hover:text-content border-b-2 border-transparent transition-colors whitespace-nowrap"
-				>
-					Catégories
-				</button>
-				<button
-					type="button"
-					className="px-3 sm:px-4 py-3 text-xs font-semibold text-content-secondary hover:text-content border-b-2 border-transparent transition-colors whitespace-nowrap"
-				>
-					Nominés
-				</button>
-				<button
-					type="button"
-					className="px-3 sm:px-4 py-3 text-xs font-semibold text-content-secondary hover:text-content border-b-2 border-transparent transition-colors whitespace-nowrap"
-				>
-					Votes
-				</button>
-				<button
-					type="button"
-					className="px-3 sm:px-4 py-3 text-xs font-semibold text-content-secondary hover:text-content border-b-2 border-transparent transition-colors whitespace-nowrap"
-				>
-					Paramètres
-				</button>
+				{tabs.map((tab) => (
+					<button
+						key={tab.key}
+						type="button"
+						onClick={() => onTabChange(tab.key)}
+						className={`px-3 sm:px-4 py-3 text-xs font-semibold border-b-2 -mb-px whitespace-nowrap transition-colors ${
+							activeTab === tab.key
+								? "text-crownd-blue border-crownd-blue"
+								: "text-content-secondary border-transparent hover:text-content"
+						}`}
+					>
+						{tab.label}
+					</button>
+				))}
 			</div>
 		</div>
 	);

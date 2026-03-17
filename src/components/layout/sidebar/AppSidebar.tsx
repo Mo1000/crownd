@@ -28,7 +28,7 @@ export function AppSidebar({
   return (
     <Sidebar className={className}>
       {/* Header with Logo */}
-      <SidebarHeader className='px-6 py-5 border-b border-(--border-primary)'>
+      <SidebarHeader className='px-6 py-5 border-b border-divider'>
         <SidebarBranding to={brandingTo} />
       </SidebarHeader>
 
@@ -38,7 +38,7 @@ export function AppSidebar({
       </SidebarContent>
 
       {/* Footer with User Info */}
-      <SidebarFooter className='px-3 py-4 border-t border-(--border-primary)'>
+      <SidebarFooter className='px-3 py-4 border-t border-divider'>
         <SidebarUserSection
           userName={userName}
           userEmail={userEmail}

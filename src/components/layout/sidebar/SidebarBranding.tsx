@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import Logo from "#/components/ui/Logo";
 
 interface SidebarBrandingProps {
 	to: string;
@@ -7,14 +7,6 @@ interface SidebarBrandingProps {
 
 export function SidebarBranding({ to, className }: SidebarBrandingProps) {
 	return (
-		<div className={className}>
-			<Link
-				to={to}
-				className="text-2xl font-light tracking-tight font-['Cormorant_Garamond'] text-(--text-primary) hover:opacity-80 transition-opacity"
-			>
-				Crow
-				<em className="not-italic font-semibold text-(--crownd-blue)">nd</em>
-			</Link>
-		</div>
+		<Logo to={to} size="md" showIcon={false} className={className} />
 	);
 }

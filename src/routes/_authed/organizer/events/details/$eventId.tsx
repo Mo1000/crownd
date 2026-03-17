@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { EventBreadcrumb } from "#/components/organizer/event-detail/EventBreadcrumb";
 import { EventHero } from "#/components/organizer/event-detail/EventHero";
 import { EventKpiStrip } from "#/components/organizer/event-detail/EventKpiStrip";
@@ -13,9 +14,12 @@ export const Route = createFileRoute("/_authed/organizer/events/details/$eventId
 	component: RouteComponent,
 });
 
+export type EventTab = "overview" | "categories" | "nominees" | "votes" | "settings";
+
 function RouteComponent() {
 	const { eventId } = Route.useParams();
 	const { data, isLoading, error } = useOrganizerEventDetail(eventId);
+	const [activeTab, setActiveTab] = useState<EventTab>("overview");
 
 	if (isLoading) return <LoadingState />;
 	if (error || !data) return <ErrorState />;
@@ -54,7 +58,7 @@ function RouteComponent() {
 			{/* Content */}
 			<div className="flex-1 overflow-y-auto px-4 md:px-6 py-5 bg-app">
 				<EventBreadcrumb eventName={event.name} status={event.status} />
-				<EventHero event={event} />
+				<EventHero event={event} activeTab={activeTab} onTabChange={setActiveTab} />
 				<EventKpiStrip
 					votes={event.votes}
 					revenue={event.revenue}
@@ -64,17 +68,42 @@ function RouteComponent() {
 					closingDate={event.closingDate}
 				/>
 
-				<div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 mb-3.5">
-					<div className="lg:col-span-2">
-						<LeaderboardPanel leaderboard={leaderboard} />
+				{activeTab === "overview" && (
+					<>
+						<div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 mb-3.5">
+							<div className="lg:col-span-2">
+								<LeaderboardPanel leaderboard={leaderboard} />
+							</div>
+							<div className="flex flex-col gap-3.5">
+								<SharePanel slug={event.slug} />
+								<SettingsSummaryPanel settings={event.settings} />
+							</div>
+						</div>
+						<CategoriesPanel categories={categories} />
+					</>
+				)}
+
+				{activeTab === "categories" && (
+					<CategoriesPanel categories={categories} />
+				)}
+
+				{activeTab === "nominees" && (
+					<div className="rounded-[9px] border border-divider bg-surface p-10 text-center shadow-sm">
+						<p className="text-sm text-content-secondary">
+							Gestion des nominés à venir.
+						</p>
 					</div>
-					<div className="flex flex-col gap-3.5">
-						<SharePanel slug={event.slug} />
+				)}
+
+				{activeTab === "votes" && (
+					<LeaderboardPanel leaderboard={leaderboard} />
+				)}
+
+				{activeTab === "settings" && (
+					<div className="max-w-md">
 						<SettingsSummaryPanel settings={event.settings} />
 					</div>
-				</div>
-
-				<CategoriesPanel categories={categories} />
+				)}
 			</div>
 		</div>
 	);

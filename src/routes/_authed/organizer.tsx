@@ -6,6 +6,7 @@ import {
   SidebarTrigger,
 } from "#/components/ui/sidebar";
 import { UserRoleEnum } from "#/enums/user.enum";
+import Logo from "#/components/ui/Logo";
 
 export const Route = createFileRoute("/_authed/organizer")({
   component: RouteComponent,
@@ -26,11 +27,9 @@ function RouteComponent() {
       <OrganizerSidebar />
       <SidebarInset>
         {/* Mobile menu trigger */}
-        <header className='flex h-14 items-center gap-2 border-b border-(--border-primary) px-4 md:hidden'>
+        <header className='flex h-14 items-center gap-2 border-b border-divider px-4 md:hidden'>
           <SidebarTrigger />
-          <span className='font-display text-lg font-light'>
-            Crow<span className='font-semibold text-crownd-blue'>nd</span>
-          </span>
+          <Logo to="/organizer/dashboard" size="sm" showIcon={false} />
         </header>
 
         {/* Main content area */}
