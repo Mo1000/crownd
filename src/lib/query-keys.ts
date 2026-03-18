@@ -108,6 +108,13 @@ export const queryKeys = {
     profile: () => [...queryKeys.organizer.all, "profile"] as const,
   },
 
+  // Public domain
+  public: {
+    all: ["public"] as const,
+    events: (filters?: { search?: string; status?: string }) =>
+      [...queryKeys.public.all, "events", filters] as const,
+  },
+
   // Admin domain
   admin: {
     all: ["admin"] as const,
