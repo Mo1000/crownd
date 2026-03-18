@@ -290,6 +290,24 @@ export const getOrganizerEventDetail = createServerFn({method: "POST"})
 
 
 /**
+ * Publish a draft event (draft → active)
+ */
+export const publishEvent = createServerFn({method: "POST"})
+  .inputValidator(z.object({eventId: z.string()}))
+  .handler(async ({data}) => {
+    const {user} = await ensureSession();
+    const em = await getEm();
+
+    const event = await em.findOneOrFail(Event, data.eventId);
+    if ((event.organizer as any).id !== user.id) throw new Error("Accès refusé.");
+    if (event.status !== EventStatusEnum.DRAFT) throw new Error("Seuls les événements en brouillon peuvent être publiés.");
+
+    event.status = EventStatusEnum.ACTIVE;
+    await em.flush();
+    return {success: true};
+  });
+
+/**
  * Update basic info of an existing event (organizer must own it)
  */
 export const updateEvent = createServerFn({method: "POST"})

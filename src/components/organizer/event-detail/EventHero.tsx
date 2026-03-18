@@ -1,9 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
+import { usePublishEvent } from "#/services/hook/queries/organizer.service";
+import { notify } from "#/utils/toast/toast";
 import type { EventTab } from "#/routes/_authed/organizer/events/details/$eventId";
 
 interface EventHeroProps {
 	event: {
 		id: string;
+		status: "live" | "draft" | "closed";
 		emoji: string;
 		name: string;
 		slug: string;
@@ -25,6 +28,15 @@ const tabs: { key: EventTab; label: string }[] = [
 
 export function EventHero({ event, activeTab, onTabChange }: EventHeroProps) {
 	const navigate = useNavigate();
+	const publish = usePublishEvent(event.id);
+
+	const handlePublish = () => {
+		publish.mutate(undefined, {
+			onSuccess: () => notify("Événement publié ! Il est maintenant en ligne."),
+			onError: (err: any) => notify(err?.message ?? "Une erreur est survenue.", { type: "error" }),
+		});
+	};
+
 	return (
 		<div className="rounded-[10px] border border-divider overflow-hidden mb-4 shadow-sm">
 			{/* Hero banner */}
@@ -68,6 +80,16 @@ export function EventHero({ event, activeTab, onTabChange }: EventHeroProps) {
 					>
 						Partager
 					</button>
+					{event.status === "draft" && (
+						<button
+							type="button"
+							onClick={handlePublish}
+							disabled={publish.isPending}
+							className="px-3.5 py-1.5 rounded-md bg-crownd-green text-white text-[11px] font-bold hover:opacity-90 transition-all disabled:opacity-50"
+						>
+							{publish.isPending ? "..." : "Publier"}
+						</button>
+					)}
 					<button
 						type="button"
 						onClick={() => navigate({ to: "/organizer/events/edit/$eventId", params: { eventId: event.id } })}
