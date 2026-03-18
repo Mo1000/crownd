@@ -27,6 +27,12 @@ export class Event extends AppBaseEntity {
   @Unique()
   slug!: string;
 
+  @Property({ type: "string", default: "🎉" })
+  emoji: string = "🎉";
+
+  @Property({ type: "string", nullable: true })
+  location?: string;
+
   @Property({ nullable: true, type: "string" })
   logoUrl?: string;
 

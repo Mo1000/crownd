@@ -124,10 +124,10 @@ export const getOrganizerEvents = createServerFn({method: "GET"}).handler(async 
       return {
         id: e.id,
         name: e.name,
-        emoji: "🎉",
+        emoji: e.emoji,
         status: statusToUI(e.status),
         slug: e.slug,
-        location: "—",
+        location: e.location ?? "",
         categories: e.categories.count(),
         nominees: e.nominees.count(),
         votes,
@@ -258,10 +258,10 @@ export const getOrganizerEventDetail = createServerFn({method: "POST"})
         id: event.id,
         name: event.name,
         description: event.description ?? "",
-        emoji: "🎉",
+        emoji: event.emoji,
         status: statusToUI(event.status),
         slug: event.slug,
-        location: "—",
+        location: event.location ?? "",
         nominees: nominees.length,
         closingDate: closeAt.format("D MMM"),
         votingOpenAt: moment(event.votingOpenAt).format("YYYY-MM-DD"),
@@ -351,6 +351,8 @@ export const createEvent = createServerFn({method: "POST"})
       name: data.step1.name,
       description: data.step1.description,
       slug: data.step1.slug,
+      emoji: data.step1.emoji,
+      location: data.step1.location,
       votingOpenAt: new Date(data.step1.votingOpenAt),
       votingCloseAt: new Date(data.step1.votingCloseAt),
       ceremonyAt: data.step1.ceremonyAt ? new Date(data.step1.ceremonyAt) : undefined,
@@ -475,6 +477,8 @@ export const updateEventFull = createServerFn({method: "POST"})
     event.name = data.step1.name.trim();
     if (data.step1.description !== undefined) event.description = data.step1.description;
     event.slug = data.step1.slug;
+    if (data.step1.emoji) event.emoji = data.step1.emoji;
+    if (data.step1.location !== undefined) event.location = data.step1.location;
     event.votingOpenAt = new Date(data.step1.votingOpenAt);
     event.votingCloseAt = new Date(data.step1.votingCloseAt);
     event.ceremonyAt = data.step1.ceremonyAt ? new Date(data.step1.ceremonyAt) : undefined;
@@ -486,28 +490,28 @@ export const updateEventFull = createServerFn({method: "POST"})
     const existingCategories = await em.find(Category, {event});
     const existingNominees = await em.find(Nominee, {event});
 
-    const keepCategoryIds = new Set<number>();
+    const existingCategoryIds = new Set(existingCategories.map((c) => c.id));
+    const keepCategoryIds = new Set<string>();
     const categoryIdMap = new Map<string, Category>(); // formId -> entity
 
     for (let i = 0; i < data.step2.categories.length; i++) {
       const catData = data.step2.categories[i];
-      const parsedId = parseInt(catData.id, 10);
       const isPaid = data.step4.voteType === VoteTypeEnum.PAID;
 
-      if (!isNaN(parsedId) && parsedId > 0) {
-        const existing = existingCategories.find((c) => c.id === parsedId);
-        if (existing) {
-          existing.name = catData.name;
-          existing.description = catData.description;
-          existing.emoji = catData.emoji;
-          existing.isActive = catData.active;
-          existing.order = catData.order ?? i;
-          existing.voteType = isPaid ? VoteTypeEnum.PAID : VoteTypeEnum.FREE;
-          existing.pricePerVote = isPaid ? data.step4.pricePerVote : undefined;
-          keepCategoryIds.add(parsedId);
-          categoryIdMap.set(catData.id, existing);
-        }
+      if (existingCategoryIds.has(catData.id)) {
+        // Existing category — update it
+        const existing = existingCategories.find((c) => c.id === catData.id)!;
+        existing.name = catData.name;
+        existing.description = catData.description;
+        existing.emoji = catData.emoji;
+        existing.isActive = catData.active;
+        existing.order = catData.order ?? i;
+        existing.voteType = isPaid ? VoteTypeEnum.PAID : VoteTypeEnum.FREE;
+        existing.pricePerVote = isPaid ? data.step4.pricePerVote : undefined;
+        keepCategoryIds.add(catData.id);
+        categoryIdMap.set(catData.id, existing);
       } else {
+        // New category — create it
         const newCat = em.create(Category, {
           event,
           name: catData.name,
@@ -523,7 +527,7 @@ export const updateEventFull = createServerFn({method: "POST"})
     }
 
     // Track which category IDs are being deleted
-    const deletedCategoryIds = new Set<number>(
+    const deletedCategoryIds = new Set<string>(
       existingCategories.filter((c) => !keepCategoryIds.has(c.id)).map((c) => c.id),
     );
 
@@ -542,23 +546,25 @@ export const updateEventFull = createServerFn({method: "POST"})
     }
 
     // Upsert nominees
-    const keepNomineeIds = new Set<number>();
+    const existingNomineeIds = new Set(existingNominees.map((n) => n.id));
+    const keepNomineeIds = new Set<string>();
     for (const nomData of data.step3?.nominees ?? []) {
-      const parsedId = parseInt(nomData.id, 10);
       const targetCategory = categoryIdMap.get(nomData.categoryId);
       if (!targetCategory) continue;
 
-      if (!isNaN(parsedId) && parsedId > 0) {
-        const existing = existingNominees.find((n) => n.id === parsedId);
-        if (existing && !deletedCategoryIds.has((existing.category as any).id)) {
+      if (existingNomineeIds.has(nomData.id)) {
+        // Existing nominee — update it
+        const existing = existingNominees.find((n) => n.id === nomData.id)!;
+        if (!deletedCategoryIds.has((existing.category as any).id)) {
           existing.name = nomData.name;
           existing.bio = nomData.bio;
           existing.photoUrl = nomData.photoUrl;
           existing.isActive = nomData.active;
           existing.category = targetCategory;
-          keepNomineeIds.add(parsedId);
+          keepNomineeIds.add(nomData.id);
         }
       } else {
+        // New nominee — create it
         em.create(Nominee, {
           event,
           category: targetCategory,
