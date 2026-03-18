@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crownd — Public Voter Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300;1,600&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --black:     #0A0A0A;
+  --white:     #FAFAFA;
+  --bg:        #F4F4F2;
+  --s1:        #FFFFFF;
+  --s2:        #F7F7F5;
+  --s3:        #EEEEEC;
+  --border:    rgba(0,0,0,.07);
+  --border2:   rgba(0,0,0,.04);
+  --t1:        #0A0A0A;
+  --t2:        #555555;
+  --t3:        #999999;
+  --blue:      #1A6BFF;
+  --blue-h:    #4D8FFF;
+  --blue-dim:  rgba(26,107,255,.08);
+  --blue-brd:  rgba(26,107,255,.20);
+  --green:     #22C55E;
+  --green-dim: rgba(34,197,94,.08);
+  --green-brd: rgba(34,197,94,.18);
+  --amber:     #F59E0B;
+  --amber-dim: rgba(245,158,11,.08);
+  --red:       #EF4444;
+  --fd: 'Cormorant Garamond', serif;
+  --fs: 'Syne', sans-serif;
+  --tr: 150ms ease;
+}
+
+body { font-family:var(--fs); background:#E8E8E6; }
+
+/* ─── DEMO PAGE ─── */
+.demo { padding:56px 36px; }
+.section-tag {
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:9px; letter-spacing:5px; text-transform:uppercase;
+  color:#999; font-weight:600; margin-bottom:10px;
+}
+.section-tag::before, .section-tag::after {
+  content:''; flex:1; height:1px; background:rgba(0,0,0,.08);
+  display:block; width:40px;
+}
+.section-title {
+  font-family:var(--fd); font-size:44px; font-weight:300;
+  letter-spacing:-2px; color:var(--black);
+  text-align:center; margin-bottom:6px;
+}
+.section-title em { font-style:italic; font-weight:600; color:var(--blue); }
+.section-sub { text-align:center; font-size:13px; color:var(--t3); margin-bottom:52px; }
+
+/* ─── LAYOUT WRAPPERS ─── */
+.step-label {
+  font-size:9px; letter-spacing:4px; text-transform:uppercase;
+  color:#aaa; font-weight:600; margin-bottom:14px; padding-left:2px;
+}
+
+.screens-row {
+  display:flex; gap:48px; align-items:flex-start;
+  justify-content:center; margin-bottom:72px; flex-wrap:wrap;
+}
+
+.screen-col {
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+}
+
+.screen-label {
+  font-size:10px; letter-spacing:3px; text-transform:uppercase;
+  color:#bbb; font-weight:600;
+}
+
+/* ─── PHONE FRAME ─── */
+.phone {
+  width:375px; background:var(--bg);
+  border-radius:40px; overflow:hidden;
+  box-shadow:0 40px 80px rgba(0,0,0,.16), 0 0 0 1px rgba(0,0,0,.06),
+             inset 0 0 0 1px rgba(255,255,255,.6);
+  position:relative;
+}
+
+.phone-bar {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:14px 24px 0; font-size:12px; font-weight:700; color:var(--t1);
+}
+
+.phone-scroll { overflow:hidden; }
+
+/* ─── BROWSER FRAME ─── */
+.browser {
+  width:960px; border-radius:12px; overflow:hidden;
+  box-shadow:0 32px 72px rgba(0,0,0,.14), 0 0 0 1px rgba(0,0,0,.06);
+}
+.bbar {
+  display:flex; align-items:center; gap:12px;
+  padding:11px 16px; background:#E4E4E2; border-bottom:1px solid rgba(0,0,0,.07);
+}
+.dots { display:flex; gap:5px; }
+.dot { width:11px; height:11px; border-radius:50%; }
+.dr{background:#FF5F57;} .dy{background:#FFBD2E;} .dg{background:#28C840;}
+.burl {
+  flex:1; padding:5px 14px; border-radius:5px;
+  background:rgba(0,0,0,.06); color:#888;
+  font-size:11px; font-weight:500;
+}
+
+/* ─── SHARED NAV ─── */
+.pub-nav {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 20px; background:var(--s1);
+  border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:10;
+}
+.nav-logo {
+  font-family:var(--fd); font-size:18px; font-weight:300; letter-spacing:-.5px;
+  color:var(--t1);
+}
+.nav-logo em { font-style:italic; font-weight:600; color:var(--blue); }
+.nav-share {
+  display:flex; align-items:center; gap:6px;
+  font-size:11px; font-weight:700; color:var(--blue);
+  padding:6px 12px; border-radius:5px;
+  border:1px solid var(--blue-brd); cursor:pointer;
+  background:var(--blue-dim);
+}
+
+/* ════════════════════════════
+   STEP 1 — EVENT PAGE (MOBILE)
+   ════════════════════════════ */
+
+/* Hero */
+.ev-hero {
+  height:200px; position:relative; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  padding:20px;
+}
+.hero-bg {
+  position:absolute; inset:0;
+  background:linear-gradient(145deg, #0c1220 0%, #1a2448 50%, #0e1830 100%);
+}
+.hero-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,.7) 0%, transparent 60%);
+}
+.hero-noise {
+  position:absolute; inset:0; opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.hero-dots {
+  position:absolute; inset:0; opacity:.06;
+  background-image:radial-gradient(circle, rgba(255,255,255,.8) 1px, transparent 1px);
+  background-size:18px 18px;
+}
+.hero-content { position:relative; z-index:1; }
+.hero-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:9px; font-weight:700; letter-spacing:.8px; text-transform:uppercase;
+  background:var(--green-dim); color:var(--green);
+  border:1px solid var(--green-brd);
+  padding:4px 9px; border-radius:4px; margin-bottom:8px;
+  backdrop-filter:blur(8px);
+}
+.hero-dot { width:5px; height:5px; border-radius:50%; background:var(--green); animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.hero-title {
+  font-family:var(--fd); font-size:28px; font-weight:600;
+  color:#fff; letter-spacing:-.8px; line-height:1.1; margin-bottom:6px;
+}
+.hero-meta { font-size:11px; color:rgba(255,255,255,.55); }
+
+/* Stats strip */
+.stats-strip {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  background:var(--s1); border-bottom:1px solid var(--border);
+}
+.stat-item {
+  padding:14px 10px; text-align:center;
+  border-right:1px solid var(--border);
+}
+.stat-item:last-child { border:none; }
+.stat-val { font-size:18px; font-weight:800; display:block; line-height:1; margin-bottom:3px; }
+.stat-val.blue { color:var(--blue); }
+.stat-val.green { color:var(--green); }
+.stat-val.normal { color:var(--t1); }
+.stat-lbl { font-size:9px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--t3); }
+
+/* Section header */
+.section-hdr {
+  padding:16px 20px 10px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.section-hdr-title { font-size:11px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--t3); }
+.section-hdr-count {
+  font-size:10px; font-weight:700; color:var(--blue);
+  background:var(--blue-dim); border:1px solid var(--blue-brd);
+  padding:2px 8px; border-radius:10px;
+}
+
+/* Category cards */
+.cat-list { padding:0 16px 16px; display:flex; flex-direction:column; gap:10px; }
+
+.cat-card {
+  background:var(--s1); border-radius:12px; border:1px solid var(--border);
+  overflow:hidden; cursor:pointer;
+  box-shadow:0 1px 3px rgba(0,0,0,.04);
+  transition:all var(--tr);
+}
+.cat-card:hover { border-color:var(--blue-brd); box-shadow:0 4px 12px rgba(0,0,0,.08); transform:translateY(-1px); }
+.cat-card:active { transform:scale(.99); }
+
+.cat-card-inner { display:flex; align-items:center; gap:14px; padding:14px; }
+
+.cat-emoji-wrap {
+  width:44px; height:44px; border-radius:10px; flex-shrink:0;
+  background:var(--s2); display:flex; align-items:center;
+  justify-content:center; font-size:20px;
+  border:1px solid var(--border);
+}
+
+.cat-info { flex:1; }
+.cat-name { font-size:14px; font-weight:700; color:var(--t1); margin-bottom:3px; }
+.cat-meta { font-size:11px; color:var(--t3); }
+
+.cat-right { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+.cat-votes { font-size:16px; font-weight:800; color:var(--blue); line-height:1; }
+.cat-votes-lbl { font-size:9px; color:var(--t3); font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
+
+.cat-progress { height:3px; background:var(--s3); border-radius:2px; margin:0 14px 14px; overflow:hidden; }
+.cat-progress-fill { height:100%; background:var(--blue); border-radius:2px; }
+
+/* Vote type tag */
+.vtag {
+  font-size:9px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;
+  padding:3px 7px; border-radius:4px;
+}
+.vtag-paid { background:var(--blue-dim); color:var(--blue); border:1px solid var(--blue-brd); }
+.vtag-free { background:var(--s3); color:var(--t3); }
+
+/* Voted indicator */
+.voted-badge {
+  display:flex; align-items:center; gap:4px;
+  font-size:9px; font-weight:700; color:var(--green); letter-spacing:.5px;
+  text-transform:uppercase;
+}
+
+/* Bottom CTA bar (mobile) */
+.bottom-bar {
+  position:sticky; bottom:0;
+  background:rgba(255,255,255,.95); backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);
+  padding:12px 16px;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.bottom-bar-info { display:flex; flex-direction:column; }
+.bottom-bar-date { font-size:10px; color:var(--t3); font-weight:500; }
+.bottom-bar-label { font-size:13px; font-weight:700; color:var(--t1); }
+.bottom-cta {
+  flex-shrink:0; padding:12px 20px; border-radius:6px; border:none;
+  background:var(--blue); color:white; font-family:var(--fs);
+  font-size:13px; font-weight:700; cursor:pointer;
+  transition:background var(--tr);
+}
+.bottom-cta:hover { background:var(--blue-h); }
+
+/* ════════════════════════════
+   STEP 2 — NOMINEES (MOBILE)
+   ════════════════════════════ */
+
+/* Back nav */
+.back-nav {
+  display:flex; align-items:center; gap:10px;
+  padding:12px 16px; background:var(--s1);
+  border-bottom:1px solid var(--border);
+}
+.back-btn {
+  width:30px; height:30px; border-radius:7px;
+  background:var(--s2); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; cursor:pointer; flex-shrink:0;
+}
+.back-title { font-size:13px; font-weight:700; color:var(--t1); flex:1; }
+.back-count { font-size:11px; color:var(--t3); }
+
+/* Category hero */
+.cat-hero {
+  padding:20px 16px 14px; background:var(--s1);
+  border-bottom:1px solid var(--border);
+}
+.cat-hero-tag {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+  color:var(--blue); margin-bottom:8px;
+}
+.cat-hero-title {
+  font-family:var(--fd); font-size:26px; font-weight:600;
+  color:var(--t1); letter-spacing:-.5px; margin-bottom:6px;
+}
+.cat-hero-meta { font-size:12px; color:var(--t3); }
+.cat-hero-strip { display:flex; gap:12px; margin-top:12px; }
+.cat-hero-stat { display:flex; flex-direction:column; gap:1px; }
+.chs-val { font-size:16px; font-weight:800; color:var(--blue); }
+.chs-lbl { font-size:9px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--t3); }
+
+/* Nominees grid */
+.nom-grid {
+  padding:16px; display:grid;
+  grid-template-columns:1fr 1fr; gap:10px;
+}
+
+.nom-card {
+  background:var(--s1); border-radius:12px; border:2px solid var(--border);
+  overflow:hidden; cursor:pointer; position:relative;
+  transition:all var(--tr);
+  box-shadow:0 1px 3px rgba(0,0,0,.04);
+}
+.nom-card:hover { border-color:var(--blue-brd); box-shadow:0 4px 14px rgba(0,0,0,.1); }
+.nom-card.selected {
+  border-color:var(--blue) !important;
+  box-shadow:0 0 0 3px var(--blue-dim), 0 4px 14px rgba(0,0,0,.1);
+}
+
+.nom-rank {
+  position:absolute; top:8px; left:8px; z-index:2;
+  width:22px; height:22px; border-radius:6px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:800;
+}
+.rank-1 { background:var(--blue); color:white; }
+.rank-other { background:rgba(0,0,0,.45); color:rgba(255,255,255,.8); }
+
+.nom-check {
+  position:absolute; top:8px; right:8px; z-index:2;
+  width:22px; height:22px; border-radius:6px;
+  background:var(--blue); color:white;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:800;
+}
+
+.nom-photo {
+  height:100px; overflow:hidden; position:relative;
+  background:linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  display:flex; align-items:center; justify-content:center;
+  font-size:44px;
+}
+.nom-photo-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,.5) 0%, transparent 50%);
+}
+
+.nom-body { padding:10px; }
+.nom-name { font-size:13px; font-weight:700; color:var(--t1); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nom-prog-wrap { display:flex; align-items:center; gap:6px; margin-bottom:5px; }
+.nom-prog { flex:1; height:3px; background:var(--s3); border-radius:2px; overflow:hidden; }
+.nom-prog-fill { height:100%; background:var(--blue); border-radius:2px; }
+.nom-votes { font-size:12px; font-weight:800; color:var(--blue); }
+.nom-pct { font-size:10px; color:var(--t3); }
+
+/* Vote CTA sticky */
+.vote-cta-bar {
+  position:sticky; bottom:0;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(12px);
+  border-top:1px solid var(--border); padding:12px 16px;
+}
+.vote-cta-nominee {
+  display:flex; align-items:center; gap:10px; margin-bottom:10px;
+  padding:8px 12px; background:var(--blue-dim);
+  border:1px solid var(--blue-brd); border-radius:8px;
+}
+.vcn-emoji { font-size:18px; }
+.vcn-info { flex:1; }
+.vcn-label { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--blue); }
+.vcn-name { font-size:13px; font-weight:700; color:var(--t1); }
+.vcn-votes { font-size:14px; font-weight:800; color:var(--blue); }
+.vote-cta-btn {
+  width:100%; padding:14px; border-radius:7px; border:none;
+  background:var(--blue); color:white;
+  font-family:var(--fs); font-size:14px; font-weight:700;
+  cursor:pointer; transition:background var(--tr);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.vote-cta-btn:hover { background:var(--blue-h); }
+
+/* ════════════════════════════
+   DESKTOP — Event page
+   ════════════════════════════ */
+
+.desk-body { background:var(--bg); min-height:700px; }
+
+/* Desktop hero */
+.desk-hero {
+  height:280px; position:relative; overflow:hidden;
+  display:flex; align-items:flex-end;
+}
+.desk-hero-bg {
+  position:absolute; inset:0;
+  background:linear-gradient(145deg, #080e1c 0%, #111d38 50%, #091424 100%);
+}
+.desk-hero-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(to right, rgba(0,0,0,.7) 0%, transparent 60%),
+             linear-gradient(to top, rgba(0,0,0,.5) 0%, transparent 50%);
+}
+.desk-hero-noise {
+  position:absolute; inset:0; opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.desk-hero-dots {
+  position:absolute; inset:0; opacity:.04;
+  background-image:radial-gradient(circle, rgba(255,255,255,.8) 1px, transparent 1px);
+  background-size:22px 22px;
+}
+.desk-hero-content {
+  position:relative; z-index:1; padding:32px 40px; max-width:640px;
+}
+.desk-hero-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+  background:rgba(34,197,94,.12); color:var(--green);
+  border:1px solid rgba(34,197,94,.25);
+  padding:4px 10px; border-radius:4px; margin-bottom:12px;
+  backdrop-filter:blur(8px);
+}
+.desk-hero-title {
+  font-family:var(--fd); font-size:42px; font-weight:600;
+  color:#fff; letter-spacing:-1.5px; line-height:1.0; margin-bottom:10px;
+}
+.desk-hero-meta { font-size:12px; color:rgba(255,255,255,.5); }
+
+/* Desktop stats bar */
+.desk-stats {
+  background:var(--s1); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; padding:0 40px;
+}
+.desk-stat {
+  padding:16px 28px 16px 0; margin-right:28px;
+  border-right:1px solid var(--border);
+  display:flex; align-items:center; gap:12px;
+}
+.desk-stat:last-child { border:none; }
+.desk-stat-icon {
+  width:36px; height:36px; border-radius:8px;
+  display:flex; align-items:center; justify-content:center; font-size:16px;
+}
+.dsi-b { background:var(--blue-dim); }
+.dsi-g { background:var(--green-dim); }
+.dsi-a { background:var(--amber-dim); }
+.dsi-n { background:var(--s2); }
+.desk-stat-val { font-size:22px; font-weight:800; line-height:1; }
+.desk-stat-val.b { color:var(--blue); }
+.desk-stat-val.g { color:var(--green); }
+.desk-stat-val.a { color:var(--amber); }
+.desk-stat-val.n { color:var(--t1); }
+.desk-stat-lbl { font-size:10px; color:var(--t3); font-weight:500; margin-top:1px; }
+
+/* Desktop layout */
+.desk-layout {
+  display:grid; grid-template-columns:1fr 320px; gap:0;
+  min-height:420px;
+}
+
+.desk-main { padding:28px 40px; border-right:1px solid var(--border); }
+.desk-sidebar { padding:24px; background:var(--s1); }
+
+.desk-section-title {
+  font-size:10px; letter-spacing:3px; text-transform:uppercase;
+  font-weight:600; color:var(--t3); margin-bottom:16px;
+}
+
+/* Desktop category cards */
+.desk-cat-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:12px;
+}
+
+.desk-cat-card {
+  background:var(--s1); border-radius:10px; border:1px solid var(--border);
+  padding:16px; cursor:pointer; transition:all var(--tr);
+  box-shadow:0 1px 3px rgba(0,0,0,.04);
+}
+.desk-cat-card:hover { border-color:var(--blue-brd); transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,.07); }
+
+.dcc-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:12px; }
+.dcc-icon {
+  width:40px; height:40px; border-radius:9px;
+  background:var(--s2); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center; font-size:18px;
+}
+.dcc-vtag {
+  font-size:9px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;
+  padding:3px 7px; border-radius:4px;
+}
+.dcc-vtag.paid { background:var(--blue-dim); color:var(--blue); border:1px solid var(--blue-brd); }
+.dcc-vtag.free { background:var(--s3); color:var(--t3); }
+
+.dcc-name { font-size:15px; font-weight:700; color:var(--t1); margin-bottom:3px; }
+.dcc-meta { font-size:11px; color:var(--t3); margin-bottom:12px; }
+
+.dcc-bottom { display:flex; align-items:center; justify-content:space-between; }
+.dcc-votes { font-size:18px; font-weight:800; color:var(--blue); }
+.dcc-votes-lbl { font-size:9px; color:var(--t3); font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-top:1px; }
+.dcc-arrow { font-size:14px; color:var(--blue); opacity:.5; }
+.dcc-prog { height:3px; background:var(--s3); border-radius:2px; overflow:hidden; margin-top:10px; }
+.dcc-prog-fill { height:100%; background:var(--blue); border-radius:2px; }
+
+/* Desktop sidebar */
+.desk-about { margin-bottom:24px; }
+.desk-about-title { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--t3); margin-bottom:12px; }
+.desk-about-item {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 0; border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+.desk-about-item:last-child { border:none; }
+.dai-icon { font-size:14px; width:20px; text-align:center; color:var(--t3); }
+.dai-label { flex:1; color:var(--t3); font-size:12px; }
+.dai-val { font-weight:600; color:var(--t1); }
+
+.desk-share-title { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--t3); margin-bottom:12px; }
+.desk-share-url {
+  display:flex; align-items:center; gap:8px;
+  padding:9px 12px; background:var(--s2); border:1px solid var(--border);
+  border-radius:7px; margin-bottom:10px;
+}
+.dsu-text { flex:1; font-size:11px; color:var(--t3); }
+.dsu-text em { color:var(--blue); font-style:normal; font-weight:600; }
+.copy-btn {
+  font-size:10px; font-weight:700; color:var(--blue);
+  background:var(--blue-dim); border:1px solid var(--blue-brd);
+  padding:3px 9px; border-radius:4px; cursor:pointer; white-space:nowrap;
+}
+.desk-share-btns { display:flex; gap:8px; }
+.dsb {
+  flex:1; padding:8px; border-radius:6px; border:1px solid var(--border);
+  background:transparent; font-family:var(--fs); font-size:11px;
+  font-weight:600; color:var(--t2); cursor:pointer; text-align:center;
+  transition:all var(--tr);
+}
+.dsb:hover { background:var(--s2); }
+
+/* ════════════════════════════
+   DESKTOP — Nominees page
+   ════════════════════════════ */
+
+.desk-nom-hero {
+  background:var(--s1); border-bottom:1px solid var(--border);
+  padding:28px 40px;
+  display:flex; align-items:flex-start; justify-content:space-between; gap:24px;
+}
+.desk-nom-back {
+  display:flex; align-items:center; gap:8px;
+  font-size:12px; font-weight:600; color:var(--blue);
+  cursor:pointer; margin-bottom:14px;
+}
+.desk-nom-tag { font-size:9px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--blue); margin-bottom:8px; }
+.desk-nom-title {
+  font-family:var(--fd); font-size:36px; font-weight:600;
+  color:var(--t1); letter-spacing:-1px; margin-bottom:6px;
+}
+.desk-nom-meta { font-size:12px; color:var(--t3); margin-bottom:16px; }
+.desk-nom-stats { display:flex; gap:24px; }
+.dns { display:flex; flex-direction:column; gap:1px; }
+.dns-val { font-size:18px; font-weight:800; color:var(--blue); }
+.dns-lbl { font-size:9px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--t3); }
+
+.desk-nom-side { flex-shrink:0; text-align:right; }
+.desk-nom-vtag {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:10px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;
+  padding:6px 12px; border-radius:5px; margin-bottom:10px;
+}
+.desk-nom-vtag.paid { background:var(--blue-dim); color:var(--blue); border:1px solid var(--blue-brd); }
+
+/* Desktop nominees grid */
+.desk-nom-layout { display:grid; grid-template-columns:1fr 300px; min-height:400px; }
+.desk-nom-main { padding:28px 40px; border-right:1px solid var(--border); }
+
+.desk-nom-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+}
+
+.desk-nom-card {
+  background:var(--s1); border-radius:12px; border:2px solid var(--border);
+  overflow:hidden; cursor:pointer; position:relative;
+  transition:all var(--tr); box-shadow:0 1px 3px rgba(0,0,0,.04);
+}
+.desk-nom-card:hover { border-color:var(--blue-brd); box-shadow:0 6px 18px rgba(0,0,0,.09); }
+.desk-nom-card.selected {
+  border-color:var(--blue) !important;
+  box-shadow:0 0 0 3px var(--blue-dim), 0 6px 18px rgba(0,0,0,.1) !important;
+}
+.dnc-rank {
+  position:absolute; top:10px; left:10px; z-index:2;
+  width:24px; height:24px; border-radius:6px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:800;
+}
+.dnc-rank.r1 { background:var(--blue); color:white; }
+.dnc-rank.rn { background:rgba(0,0,0,.5); color:rgba(255,255,255,.85); }
+.dnc-check {
+  position:absolute; top:10px; right:10px; z-index:2;
+  width:24px; height:24px; border-radius:6px;
+  background:var(--blue); color:white;
+  display:flex; align-items:center; justify-content:center; font-size:13px;
+}
+.dnc-photo {
+  height:120px; overflow:hidden; position:relative;
+  background:linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  display:flex; align-items:center; justify-content:center; font-size:52px;
+}
+.dnc-photo-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,.45) 0%, transparent 55%);
+}
+.dnc-body { padding:12px; }
+.dnc-name { font-size:14px; font-weight:700; color:var(--t1); margin-bottom:6px; }
+.dnc-prog-row { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+.dnc-prog { flex:1; height:3px; background:var(--s3); border-radius:2px; overflow:hidden; }
+.dnc-prog-fill { height:100%; background:var(--blue); border-radius:2px; }
+.dnc-votes { font-size:13px; font-weight:800; color:var(--blue); }
+.dnc-pct { font-size:10px; color:var(--t3); }
+
+/* Desktop vote panel */
+.desk-vote-panel {
+  padding:24px; background:var(--s1); border-left:1px solid var(--border);
+}
+.dvp-title { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--t3); margin-bottom:16px; }
+
+.dvp-selected {
+  padding:12px; background:var(--blue-dim); border:1px solid var(--blue-brd);
+  border-radius:9px; margin-bottom:16px; display:flex; align-items:center; gap:10px;
+}
+.dvp-sel-emoji { font-size:22px; }
+.dvp-sel-info { flex:1; }
+.dvp-sel-label { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--blue); }
+.dvp-sel-name { font-size:14px; font-weight:700; color:var(--t1); }
+.dvp-sel-votes { font-size:15px; font-weight:800; color:var(--blue); }
+
+.dvp-packs-title { font-size:11px; font-weight:600; color:var(--t3); margin-bottom:8px; }
+.dvp-packs { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:14px; }
+.dvp-pack {
+  padding:10px 8px; border-radius:8px; border:1px solid var(--border);
+  text-align:center; cursor:pointer; transition:all var(--tr);
+  background:var(--s2);
+}
+.dvp-pack:hover { border-color:var(--blue-brd); background:var(--blue-dim); }
+.dvp-pack.popular {
+  border-color:var(--blue); background:var(--blue-dim);
+  position:relative;
+}
+.dvp-popular-tag {
+  position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+  font-size:8px; font-weight:700; background:var(--blue); color:white;
+  padding:2px 7px; border-radius:10px; white-space:nowrap; letter-spacing:.5px;
+}
+.dvp-pack-votes { font-size:16px; font-weight:800; color:var(--t1); line-height:1; }
+.dvp-pack.popular .dvp-pack-votes { color:var(--blue); }
+.dvp-pack-lbl { font-size:9px; color:var(--t3); margin-bottom:3px; }
+.dvp-pack-price { font-size:11px; font-weight:700; color:var(--t2); }
+.dvp-pack.popular .dvp-pack-price { color:var(--blue); }
+
+.dvp-total {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 12px; background:var(--s2); border-radius:7px; margin-bottom:12px;
+  font-size:12px;
+}
+.dvp-total-key { color:var(--t3); font-weight:500; }
+.dvp-total-val { font-size:16px; font-weight:800; color:var(--blue); }
+
+.dvp-pay-title { font-size:11px; font-weight:600; color:var(--t3); margin-bottom:8px; }
+.dvp-methods { display:flex; flex-direction:column; gap:7px; margin-bottom:14px; }
+.dvp-method {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 12px; border-radius:8px; border:1px solid var(--border);
+  cursor:pointer; transition:all var(--tr); background:var(--s2);
+}
+.dvp-method:hover { border-color:var(--blue-brd); }
+.dvp-method.active { border-color:var(--blue); background:var(--blue-dim); }
+.dvp-method-radio {
+  width:16px; height:16px; border-radius:50%; border:2px solid var(--border);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.dvp-method.active .dvp-method-radio {
+  border-color:var(--blue); background:var(--blue);
+}
+.dvp-method.active .dvp-method-radio::after {
+  content:''; width:5px; height:5px; border-radius:50%; background:white;
+}
+.dvp-method-icon { font-size:16px; }
+.dvp-method-name { font-size:12px; font-weight:600; color:var(--t1); }
+
+.dvp-btn {
+  width:100%; padding:14px; border-radius:7px; border:none;
+  background:var(--blue); color:white; font-family:var(--fs);
+  font-size:14px; font-weight:700; cursor:pointer;
+  transition:background var(--tr);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.dvp-btn:hover { background:var(--blue-h); }
+
+/* Separator */
+.sep {
+  height:1px; margin:56px 0;
+  background:linear-gradient(90deg, transparent, rgba(0,0,0,.1), transparent);
+}
+
+/* Section heading */
+.heading-block { text-align:center; margin-bottom:48px; }
+.hb-step {
+  font-size:9px; letter-spacing:5px; text-transform:uppercase;
+  color:#bbb; font-weight:600; margin-bottom:10px;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+}
+.hb-step-num {
+  width:22px; height:22px; border-radius:6px;
+  background:var(--blue); color:white;
+  font-size:11px; font-weight:800;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.hb-title {
+  font-family:var(--fd); font-size:38px; font-weight:300;
+  letter-spacing:-1.5px; color:var(--black);
+}
+.hb-title em { font-style:italic; font-weight:600; color:var(--blue); }
+.hb-sub { font-size:13px; color:var(--t3); margin-top:6px; }
+</style>
+</head>
+<body>
+<div class="demo">
+
+  <!-- Page title -->
+  <div style="text-align:center; margin-bottom:56px;">
+    <div class="section-tag">Interface Publique · Votant</div>
+    <div class="section-title">Crow<em>nd</em></div>
+    <div class="section-sub">Parcours votant complet — Mobile & Desktop · Light mode</div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       STEP 1 — EVENT PAGE
+       ══════════════════════════════════════ -->
+  <div class="heading-block">
+    <div class="hb-step"><span class="hb-step-num">1</span> Étape 1</div>
+    <div class="hb-title">Page de l'<em>événement</em></div>
+    <div class="hb-sub">L'utilisateur arrive via le lien partagé · Voit toutes les catégories · Choisit où voter</div>
+  </div>
+
+  <div class="screens-row">
+
+    <!-- MOBILE step 1 -->
+    <div class="screen-col">
+      <div class="screen-label">Mobile — 375px</div>
+      <div class="phone">
+        <div class="phone-bar"><span>9:41</span><span>🔋</span></div>
+
+        <div class="phone-scroll">
+          <!-- Nav -->
+          <div class="pub-nav">
+            <div class="nav-logo">Crow<em>nd</em></div>
+            <div class="nav-share">⤴ Partager</div>
+          </div>
+
+          <!-- Hero -->
+          <div class="ev-hero">
+            <div class="hero-bg"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-noise"></div>
+            <div class="hero-dots"></div>
+            <div class="hero-content">
+              <div class="hero-badge"><span class="hero-dot"></span> Votes ouverts</div>
+              <div class="hero-title">Bénin Music Awards 2026</div>
+              <div class="hero-meta">Cotonou · Clôture 25 mars 2026</div>
+            </div>
+          </div>
+
+          <!-- Stats strip -->
+          <div class="stats-strip">
+            <div class="stat-item">
+              <span class="stat-val blue">4 821</span>
+              <span class="stat-lbl">Votes</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-val normal">5</span>
+              <span class="stat-lbl">Catégories</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-val normal">12j</span>
+              <span class="stat-lbl">Restants</span>
+            </div>
+          </div>
+
+          <!-- Categories -->
+          <div class="section-hdr">
+            <span class="section-hdr-title">Catégories</span>
+            <span class="section-hdr-count">5 actives</span>
+          </div>
+
+          <div class="cat-list">
+            <!-- Cat 1 — voted -->
+            <div class="cat-card">
+              <div class="cat-card-inner">
+                <div class="cat-emoji-wrap">🎤</div>
+                <div class="cat-info">
+                  <div class="cat-name">Artiste Masculin</div>
+                  <div class="cat-meta">5 nominés</div>
+                </div>
+                <div class="cat-right">
+                  <div class="voted-badge">✓ Voté</div>
+                  <div class="cat-votes-lbl">déjà voté</div>
+                </div>
+              </div>
+              <div class="cat-progress"><div class="cat-progress-fill" style="width:54%;background:var(--green)"></div></div>
+            </div>
+
+            <!-- Cat 2 — paid active -->
+            <div class="cat-card">
+              <div class="cat-card-inner">
+                <div class="cat-emoji-wrap">🎵</div>
+                <div class="cat-info">
+                  <div class="cat-name">Artiste Féminin</div>
+                  <div class="cat-meta">4 nominées</div>
+                </div>
+                <div class="cat-right">
+                  <span class="cat-votes">1 248</span>
+                  <span class="cat-votes-lbl">votes</span>
+                </div>
+              </div>
+              <div class="cat-progress"><div class="cat-progress-fill" style="width:38%"></div></div>
+            </div>
+
+            <!-- Cat 3 -->
+            <div class="cat-card">
+              <div class="cat-card-inner">
+                <div class="cat-emoji-wrap">🎬</div>
+                <div class="cat-info">
+                  <div class="cat-name">Réalisateur Clip</div>
+                  <div class="cat-meta">3 nominés</div>
+                </div>
+                <div class="cat-right">
+                  <span class="cat-votes" style="color:var(--t2)">340</span>
+                  <span class="cat-votes-lbl">votes</span>
+                </div>
+              </div>
+              <div class="cat-progress"><div class="cat-progress-fill" style="width:12%"></div></div>
+            </div>
+
+            <!-- Cat 4 -->
+            <div class="cat-card">
+              <div class="cat-card-inner">
+                <div class="cat-emoji-wrap">💼</div>
+                <div class="cat-info">
+                  <div class="cat-name">Jeune Entrepreneur</div>
+                  <div class="cat-meta">4 nominés</div>
+                </div>
+                <div class="cat-right">
+                  <span class="cat-votes" style="color:var(--t2)">510</span>
+                  <span class="cat-votes-lbl">votes</span>
+                </div>
+              </div>
+              <div class="cat-progress"><div class="cat-progress-fill" style="width:18%"></div></div>
+            </div>
+
+            <!-- Cat 5 -->
+            <div class="cat-card">
+              <div class="cat-card-inner">
+                <div class="cat-emoji-wrap">🎨</div>
+                <div class="cat-info">
+                  <div class="cat-name">Créateur de Contenu</div>
+                  <div class="cat-meta">5 nominés</div>
+                </div>
+                <div class="cat-right">
+                  <span class="cat-votes" style="color:var(--t2)">122</span>
+                  <span class="cat-votes-lbl">votes</span>
+                </div>
+              </div>
+              <div class="cat-progress"><div class="cat-progress-fill" style="width:7%"></div></div>
+            </div>
+          </div>
+
+          <!-- Bottom bar -->
+          <div class="bottom-bar">
+            <div class="bottom-bar-info">
+              <span class="bottom-bar-date">Cérémonie le 5 avril 2026</span>
+              <span class="bottom-bar-label">Voter maintenant →</span>
+            </div>
+            <button class="bottom-cta">👑 Voter</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESKTOP step 1 -->
+    <div class="screen-col">
+      <div class="screen-label">Desktop — 960px</div>
+      <div class="browser">
+        <div class="bbar">
+          <div class="dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div>
+          <div class="burl">crownd.io/benin-music-awards-2026</div>
+        </div>
+        <div class="desk-body">
+          <!-- Nav -->
+          <div class="pub-nav" style="padding:12px 40px;">
+            <div class="nav-logo">Crow<em>nd</em></div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="nav-share">⤴ Partager</div>
+            </div>
+          </div>
+
+          <!-- Hero -->
+          <div class="desk-hero">
+            <div class="desk-hero-bg"></div>
+            <div class="desk-hero-overlay"></div>
+            <div class="desk-hero-noise"></div>
+            <div class="desk-hero-dots"></div>
+            <div class="desk-hero-content">
+              <div class="desk-hero-badge"><span class="hero-dot"></span> Votes ouverts</div>
+              <div class="desk-hero-title">Bénin Music Awards 2026</div>
+              <div class="desk-hero-meta">Cotonou, Bénin · Clôture le 25 mars 2026 · Cérémonie le 5 avril</div>
+            </div>
+          </div>
+
+          <!-- Stats bar -->
+          <div class="desk-stats">
+            <div class="desk-stat">
+              <div class="desk-stat-icon dsi-b">🗳</div>
+              <div>
+                <div class="desk-stat-val b">4 821</div>
+                <div class="desk-stat-lbl">Votes enregistrés</div>
+              </div>
+            </div>
+            <div class="desk-stat">
+              <div class="desk-stat-icon dsi-n">▦</div>
+              <div>
+                <div class="desk-stat-val n">5</div>
+                <div class="desk-stat-lbl">Catégories actives</div>
+              </div>
+            </div>
+            <div class="desk-stat">
+              <div class="desk-stat-icon dsi-n">◯</div>
+              <div>
+                <div class="desk-stat-val n">18</div>
+                <div class="desk-stat-lbl">Nominés au total</div>
+              </div>
+            </div>
+            <div class="desk-stat">
+              <div class="desk-stat-icon dsi-a">⏳</div>
+              <div>
+                <div class="desk-stat-val a">12j</div>
+                <div class="desk-stat-lbl">Avant clôture</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Layout -->
+          <div class="desk-layout">
+            <!-- Main: categories -->
+            <div class="desk-main">
+              <div class="desk-section-title">Catégories en compétition</div>
+              <div class="desk-cat-grid">
+
+                <div class="desk-cat-card" style="border-color:var(--green-brd);background:rgba(34,197,94,.03);">
+                  <div class="dcc-top">
+                    <div class="dcc-icon">🎤</div>
+                    <div class="dcc-vtag paid">Payant</div>
+                  </div>
+                  <div class="dcc-name">Artiste Masculin</div>
+                  <div class="dcc-meta">5 nominés · Vous avez voté</div>
+                  <div class="dcc-bottom">
+                    <div><div class="dcc-votes" style="color:var(--green)">2 601</div><div class="dcc-votes-lbl">votes</div></div>
+                    <div style="font-size:11px;font-weight:700;color:var(--green)">✓ Voté</div>
+                  </div>
+                  <div class="dcc-prog"><div class="dcc-prog-fill" style="width:54%;background:var(--green)"></div></div>
+                </div>
+
+                <div class="desk-cat-card">
+                  <div class="dcc-top">
+                    <div class="dcc-icon">🎵</div>
+                    <div class="dcc-vtag paid">Payant</div>
+                  </div>
+                  <div class="dcc-name">Artiste Féminin</div>
+                  <div class="dcc-meta">4 nominées</div>
+                  <div class="dcc-bottom">
+                    <div><div class="dcc-votes">1 248</div><div class="dcc-votes-lbl">votes</div></div>
+                    <div class="dcc-arrow">→</div>
+                  </div>
+                  <div class="dcc-prog"><div class="dcc-prog-fill" style="width:38%"></div></div>
+                </div>
+
+                <div class="desk-cat-card">
+                  <div class="dcc-top">
+                    <div class="dcc-icon">🎬</div>
+                    <div class="dcc-vtag free">Gratuit</div>
+                  </div>
+                  <div class="dcc-name">Réalisateur Clip</div>
+                  <div class="dcc-meta">3 nominés</div>
+                  <div class="dcc-bottom">
+                    <div><div class="dcc-votes" style="color:var(--t2)">340</div><div class="dcc-votes-lbl">votes</div></div>
+                    <div class="dcc-arrow">→</div>
+                  </div>
+                  <div class="dcc-prog"><div class="dcc-prog-fill" style="width:12%"></div></div>
+                </div>
+
+                <div class="desk-cat-card">
+                  <div class="dcc-top">
+                    <div class="dcc-icon">💼</div>
+                    <div class="dcc-vtag free">Gratuit</div>
+                  </div>
+                  <div class="dcc-name">Jeune Entrepreneur</div>
+                  <div class="dcc-meta">4 nominés</div>
+                  <div class="dcc-bottom">
+                    <div><div class="dcc-votes" style="color:var(--t2)">510</div><div class="dcc-votes-lbl">votes</div></div>
+                    <div class="dcc-arrow">→</div>
+                  </div>
+                  <div class="dcc-prog"><div class="dcc-prog-fill" style="width:18%"></div></div>
+                </div>
+
+                <div class="desk-cat-card" style="grid-column:span 2;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div style="display:flex;align-items:center;gap:14px;">
+                      <div class="dcc-icon">🎨</div>
+                      <div>
+                        <div class="dcc-name">Créateur de Contenu</div>
+                        <div class="dcc-meta">5 nominés · Vote gratuit</div>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:20px;">
+                      <div class="dcc-vtag free">Gratuit</div>
+                      <div><div class="dcc-votes" style="color:var(--t2)">122</div><div class="dcc-votes-lbl">votes</div></div>
+                      <div class="dcc-arrow">→</div>
+                    </div>
+                  </div>
+                  <div class="dcc-prog" style="margin-top:12px;"><div class="dcc-prog-fill" style="width:7%"></div></div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Sidebar: about + share -->
+            <div class="desk-sidebar">
+              <div class="desk-about">
+                <div class="desk-about-title">À propos</div>
+                <div class="desk-about-item">
+                  <span class="dai-icon">📍</span>
+                  <span class="dai-label">Lieu</span>
+                  <span class="dai-val">Cotonou, Bénin</span>
+                </div>
+                <div class="desk-about-item">
+                  <span class="dai-icon">🗳</span>
+                  <span class="dai-label">Clôture votes</span>
+                  <span class="dai-val">25 mars 2026</span>
+                </div>
+                <div class="desk-about-item">
+                  <span class="dai-icon">🏆</span>
+                  <span class="dai-label">Cérémonie</span>
+                  <span class="dai-val">5 avril 2026</span>
+                </div>
+                <div class="desk-about-item">
+                  <span class="dai-icon">◯</span>
+                  <span class="dai-label">Nominés</span>
+                  <span class="dai-val">18 au total</span>
+                </div>
+                <div class="desk-about-item">
+                  <span class="dai-icon">⚙</span>
+                  <span class="dai-label">Résultats</span>
+                  <span class="dai-val">En direct</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="desk-share-title">Partager l'événement</div>
+                <div class="desk-share-url">
+                  <div class="dsu-text">crownd.io/<em>benin-music-awards</em></div>
+                  <button class="copy-btn">Copier</button>
+                </div>
+                <div class="desk-share-btns">
+                  <button class="dsb">💬 WhatsApp</button>
+                  <button class="dsb">📘 Facebook</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+  <!-- ══════════════════════════════════════
+       STEP 2 — NOMINEES PAGE
+       ══════════════════════════════════════ -->
+  <div class="heading-block">
+    <div class="hb-step"><span class="hb-step-num">2</span> Étape 2</div>
+    <div class="hb-title">Catégorie & <em>Nominés</em></div>
+    <div class="hb-sub">L'utilisateur choisit un nominé · Sélectionne un pack de votes · Paie</div>
+  </div>
+
+  <div class="screens-row">
+
+    <!-- MOBILE step 2 -->
+    <div class="screen-col">
+      <div class="screen-label">Mobile — 375px</div>
+      <div class="phone">
+        <div class="phone-bar"><span>9:41</span><span>🔋</span></div>
+        <div class="phone-scroll">
+
+          <!-- Back nav -->
+          <div class="back-nav">
+            <div class="back-btn">←</div>
+            <div class="back-title">Artiste Féminin</div>
+            <div class="back-count">4 nominées</div>
+          </div>
+
+          <!-- Cat hero -->
+          <div class="cat-hero">
+            <div class="cat-hero-tag">🎵 Catégorie</div>
+            <div class="cat-hero-title">Artiste Féminin</div>
+            <div class="cat-hero-meta">Bénin Music Awards 2026</div>
+            <div class="cat-hero-strip">
+              <div class="cat-hero-stat">
+                <div class="chs-val">1 248</div>
+                <div class="chs-lbl">Votes</div>
+              </div>
+              <div class="cat-hero-stat" style="border-left:1px solid var(--border);padding-left:12px;margin-left:4px;">
+                <div class="chs-val" style="color:var(--t2)">4</div>
+                <div class="chs-lbl">Nominées</div>
+              </div>
+              <div class="cat-hero-stat" style="border-left:1px solid var(--border);padding-left:12px;margin-left:4px;">
+                <div class="chs-val" style="color:var(--amber)">12j</div>
+                <div class="chs-lbl">Restants</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nominees grid -->
+          <div class="nom-grid">
+            <!-- #1 -->
+            <div class="nom-card selected">
+              <div class="nom-rank rank-1">#1</div>
+              <div class="nom-check">✓</div>
+              <div class="nom-photo"><div class="nom-photo-overlay"></div>🎤</div>
+              <div class="nom-body">
+                <div class="nom-name">Afro Queen</div>
+                <div class="nom-prog-wrap">
+                  <div class="nom-prog"><div class="nom-prog-fill" style="width:100%"></div></div>
+                  <span class="nom-votes">620</span>
+                </div>
+                <div class="nom-pct">49.7%</div>
+              </div>
+            </div>
+            <!-- #2 -->
+            <div class="nom-card">
+              <div class="nom-rank rank-other">#2</div>
+              <div class="nom-photo"><div class="nom-photo-overlay"></div>🎵</div>
+              <div class="nom-body">
+                <div class="nom-name">Lady Groove</div>
+                <div class="nom-prog-wrap">
+                  <div class="nom-prog"><div class="nom-prog-fill" style="width:52%"></div></div>
+                  <span class="nom-votes">324</span>
+                </div>
+                <div class="nom-pct">26%</div>
+              </div>
+            </div>
+            <!-- #3 -->
+            <div class="nom-card">
+              <div class="nom-rank rank-other">#3</div>
+              <div class="nom-photo"><div class="nom-photo-overlay"></div>🎶</div>
+              <div class="nom-body">
+                <div class="nom-name">Nina Star</div>
+                <div class="nom-prog-wrap">
+                  <div class="nom-prog"><div class="nom-prog-fill" style="width:30%"></div></div>
+                  <span class="nom-votes">188</span>
+                </div>
+                <div class="nom-pct">15.1%</div>
+              </div>
+            </div>
+            <!-- #4 -->
+            <div class="nom-card">
+              <div class="nom-rank rank-other">#4</div>
+              <div class="nom-photo"><div class="nom-photo-overlay"></div>🎼</div>
+              <div class="nom-body">
+                <div class="nom-name">Zara Voice</div>
+                <div class="nom-prog-wrap">
+                  <div class="nom-prog"><div class="nom-prog-fill" style="width:14%"></div></div>
+                  <span class="nom-votes">116</span>
+                </div>
+                <div class="nom-pct">9.3%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vote CTA -->
+          <div class="vote-cta-bar">
+            <div class="vote-cta-nominee">
+              <div class="vcn-emoji">🎤</div>
+              <div class="vcn-info">
+                <div class="vcn-label">Sélectionnée</div>
+                <div class="vcn-name">Afro Queen</div>
+              </div>
+              <div class="vcn-votes">620</div>
+            </div>
+            <button class="vote-cta-btn">👑 Voter pour Afro Queen →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESKTOP step 2 -->
+    <div class="screen-col">
+      <div class="screen-label">Desktop — 960px</div>
+      <div class="browser">
+        <div class="bbar">
+          <div class="dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div>
+          <div class="burl">crownd.io/benin-music-awards-2026/artiste-feminin</div>
+        </div>
+        <div class="desk-body">
+
+          <!-- Nav -->
+          <div class="pub-nav" style="padding:12px 40px;">
+            <div class="nav-logo">Crow<em>nd</em></div>
+            <div class="nav-share">⤴ Partager</div>
+          </div>
+
+          <!-- Category hero -->
+          <div class="desk-nom-hero">
+            <div>
+              <div class="desk-nom-back">← Bénin Music Awards 2026</div>
+              <div class="desk-nom-tag">🎵 Catégorie</div>
+              <div class="desk-nom-title">Artiste Féminin</div>
+              <div class="desk-nom-meta">Bénin Music Awards 2026 · Votes payants</div>
+              <div class="desk-nom-stats">
+                <div class="dns"><div class="dns-val">1 248</div><div class="dns-lbl">Votes</div></div>
+                <div class="dns"><div class="dns-val" style="color:var(--t1)">4</div><div class="dns-lbl">Nominées</div></div>
+                <div class="dns"><div class="dns-val" style="color:var(--amber)">12j</div><div class="dns-lbl">Restants</div></div>
+              </div>
+            </div>
+            <div class="desk-nom-side">
+              <div class="desk-nom-vtag paid">💳 100 FCFA / vote</div>
+            </div>
+          </div>
+
+          <!-- Layout -->
+          <div class="desk-nom-layout">
+            <!-- Nominees grid -->
+            <div class="desk-nom-main">
+              <div class="desk-section-title" style="margin-bottom:16px;">Choisissez votre nominée</div>
+              <div class="desk-nom-grid">
+
+                <div class="desk-nom-card selected">
+                  <div class="dnc-rank r1">#1</div>
+                  <div class="dnc-check">✓</div>
+                  <div class="dnc-photo"><div class="dnc-photo-overlay"></div>🎤</div>
+                  <div class="dnc-body">
+                    <div class="dnc-name">Afro Queen</div>
+                    <div class="dnc-prog-row">
+                      <div class="dnc-prog"><div class="dnc-prog-fill" style="width:100%"></div></div>
+                      <span class="dnc-votes">620</span>
+                    </div>
+                    <div class="dnc-pct">49.7%</div>
+                  </div>
+                </div>
+
+                <div class="desk-nom-card">
+                  <div class="dnc-rank rn">#2</div>
+                  <div class="dnc-photo"><div class="dnc-photo-overlay"></div>🎵</div>
+                  <div class="dnc-body">
+                    <div class="dnc-name">Lady Groove</div>
+                    <div class="dnc-prog-row">
+                      <div class="dnc-prog"><div class="dnc-prog-fill" style="width:52%"></div></div>
+                      <span class="dnc-votes">324</span>
+                    </div>
+                    <div class="dnc-pct">26%</div>
+                  </div>
+                </div>
+
+                <div class="desk-nom-card">
+                  <div class="dnc-rank rn">#3</div>
+                  <div class="dnc-photo"><div class="dnc-photo-overlay"></div>🎶</div>
+                  <div class="dnc-body">
+                    <div class="dnc-name">Nina Star</div>
+                    <div class="dnc-prog-row">
+                      <div class="dnc-prog"><div class="dnc-prog-fill" style="width:30%"></div></div>
+                      <span class="dnc-votes">188</span>
+                    </div>
+                    <div class="dnc-pct">15.1%</div>
+                  </div>
+                </div>
+
+                <div class="desk-nom-card" style="opacity:.7">
+                  <div class="dnc-rank rn">#4</div>
+                  <div class="dnc-photo"><div class="dnc-photo-overlay"></div>🎼</div>
+                  <div class="dnc-body">
+                    <div class="dnc-name">Zara Voice</div>
+                    <div class="dnc-prog-row">
+                      <div class="dnc-prog"><div class="dnc-prog-fill" style="width:14%"></div></div>
+                      <span class="dnc-votes">116</span>
+                    </div>
+                    <div class="dnc-pct">9.3%</div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Vote panel -->
+            <div class="desk-vote-panel">
+              <div class="dvp-title">Votre vote</div>
+
+              <div class="dvp-selected">
+                <div class="dvp-sel-emoji">🎤</div>
+                <div class="dvp-sel-info">
+                  <div class="dvp-sel-label">Sélectionnée</div>
+                  <div class="dvp-sel-name">Afro Queen</div>
+                </div>
+                <div class="dvp-sel-votes">620</div>
+              </div>
+
+              <div class="dvp-packs-title">Choisissez un pack</div>
+              <div class="dvp-packs">
+                <div class="dvp-pack">
+                  <div class="dvp-pack-lbl">Pack</div>
+                  <div class="dvp-pack-votes">5</div>
+                  <div class="dvp-pack-price" style="margin-top:3px;">500 FCFA</div>
+                </div>
+                <div class="dvp-pack popular">
+                  <div class="dvp-popular-tag">Populaire</div>
+                  <div class="dvp-pack-lbl">Pack</div>
+                  <div class="dvp-pack-votes">10</div>
+                  <div class="dvp-pack-price" style="margin-top:3px;">1 000 FCFA</div>
+                </div>
+                <div class="dvp-pack">
+                  <div class="dvp-pack-lbl">Pack</div>
+                  <div class="dvp-pack-votes">20</div>
+                  <div class="dvp-pack-price" style="margin-top:3px;">2 000 FCFA</div>
+                </div>
+                <div class="dvp-pack">
+                  <div class="dvp-pack-lbl">Pack</div>
+                  <div class="dvp-pack-votes">50</div>
+                  <div class="dvp-pack-price" style="margin-top:3px;">5 000 FCFA</div>
+                </div>
+              </div>
+
+              <div class="dvp-total">
+                <span class="dvp-total-key">Total à payer</span>
+                <span class="dvp-total-val">1 000 FCFA</span>
+              </div>
+
+              <div class="dvp-pay-title">Mode de paiement</div>
+              <div class="dvp-methods">
+                <div class="dvp-method active">
+                  <div class="dvp-method-radio"></div>
+                  <div class="dvp-method-icon">📱</div>
+                  <div class="dvp-method-name">MTN Mobile Money</div>
+                </div>
+                <div class="dvp-method">
+                  <div class="dvp-method-radio"></div>
+                  <div class="dvp-method-icon">💳</div>
+                  <div class="dvp-method-name">Moov Money</div>
+                </div>
+              </div>
+
+              <button class="dvp-btn">👑 Payer 1 000 FCFA</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>
