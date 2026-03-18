@@ -492,6 +492,19 @@ function NomineesView({
 		null,
 	);
 	const [selectedPack, setSelectedPack] = React.useState<number>(10);
+	const [customPackInput, setCustomPackInput] = React.useState<string>("");
+
+	const activePack = customPackInput !== "" ? (Number(customPackInput) || 0) : selectedPack;
+
+	const handlePresetClick = (votes: number) => {
+		setSelectedPack(votes);
+		setCustomPackInput("");
+	};
+
+	const handleCustomChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const val = e.target.value.replace(/\D/g, "");
+		setCustomPackInput(val);
+	};
 
 	// Sort nominees by vote count descending
 	const sorted = [...category.nominees].sort((a, b) => b.voteCount - a.voteCount);
@@ -727,56 +740,73 @@ function NomineesView({
 										>
 											Choisissez un pack
 										</p>
-										<div className="grid grid-cols-2 gap-1.5 mb-3.5">
-											{VOTE_PACKS.map((votes) => (
-												<button
-													key={votes}
-													type="button"
-													onClick={() => setSelectedPack(votes)}
-													className="relative py-2.5 px-2 rounded-lg text-center cursor-pointer transition-all"
-													style={{
-														border:
-															selectedPack === votes
-																? "1px solid #1A6BFF"
-																: "1px solid rgba(0,0,0,.07)",
-														background:
-															selectedPack === votes
-																? "rgba(26,107,255,.08)"
-																: "#F7F7F5",
-													}}
-												>
-													{votes === 10 && (
-														<span
-															className="absolute -top-2 left-1/2 -translate-x-1/2 text-[8px] font-bold px-2 py-0.5 rounded-full text-white whitespace-nowrap"
-															style={{ background: "#1A6BFF" }}
+										<div className="grid grid-cols-2 gap-1.5 mb-2">
+											{VOTE_PACKS.map((votes) => {
+												const isActive = customPackInput === "" && selectedPack === votes;
+												return (
+													<button
+														key={votes}
+														type="button"
+														onClick={() => handlePresetClick(votes)}
+														className="relative py-2.5 px-2 rounded-lg text-center cursor-pointer transition-all"
+														style={{
+															border: isActive ? "1px solid #1A6BFF" : "1px solid rgba(0,0,0,.07)",
+															background: isActive ? "rgba(26,107,255,.08)" : "#F7F7F5",
+														}}
+													>
+														{votes === 10 && (
+															<span
+																className="absolute -top-2 left-1/2 -translate-x-1/2 text-[8px] font-bold px-2 py-0.5 rounded-full text-white whitespace-nowrap"
+																style={{ background: "#1A6BFF" }}
+															>
+																Populaire
+															</span>
+														)}
+														<div className="text-[9px] font-semibold mb-0.5" style={{ color: "#999" }}>
+															Pack
+														</div>
+														<div
+															className="text-[16px] font-extrabold leading-none"
+															style={{ color: isActive ? "#1A6BFF" : "#0A0A0A" }}
 														>
-															Populaire
-														</span>
-													)}
-													<div
-														className="text-[9px] font-semibold mb-0.5"
-														style={{ color: "#999" }}
-													>
-														Pack
-													</div>
-													<div
-														className="text-[16px] font-extrabold leading-none"
-														style={{
-															color: selectedPack === votes ? "#1A6BFF" : "#0A0A0A",
-														}}
-													>
-														{votes}
-													</div>
-													<div
-														className="text-[11px] font-bold mt-1"
-														style={{
-															color: selectedPack === votes ? "#1A6BFF" : "#555",
-														}}
-													>
-														{(votes * price).toLocaleString("fr-FR")} FCFA
-													</div>
-												</button>
-											))}
+															{votes}
+														</div>
+														<div
+															className="text-[11px] font-bold mt-1"
+															style={{ color: isActive ? "#1A6BFF" : "#555" }}
+														>
+															{(votes * price).toLocaleString("fr-FR")} FCFA
+														</div>
+													</button>
+												);
+											})}
+										</div>
+
+										{/* Custom quantity input */}
+										<div
+											className="flex items-center gap-2 px-3 py-2 rounded-lg mb-3"
+											style={{
+												border: customPackInput !== "" ? "1px solid #1A6BFF" : "1px solid rgba(0,0,0,.07)",
+												background: customPackInput !== "" ? "rgba(26,107,255,.05)" : "#F7F7F5",
+											}}
+										>
+											<span className="text-[11px] font-semibold shrink-0" style={{ color: "#999" }}>
+												Quantité sur mesure
+											</span>
+											<input
+												type="text"
+												inputMode="numeric"
+												placeholder="Ex: 35"
+												value={customPackInput}
+												onChange={handleCustomChange}
+												className="flex-1 min-w-0 bg-transparent text-right text-[14px] font-bold outline-none placeholder:font-normal"
+												style={{
+													color: customPackInput !== "" ? "#1A6BFF" : "#999",
+												}}
+											/>
+											<span className="text-[11px] font-semibold shrink-0" style={{ color: customPackInput !== "" ? "#1A6BFF" : "#999" }}>
+												votes
+											</span>
 										</div>
 
 										<div
@@ -785,7 +815,7 @@ function NomineesView({
 										>
 											<span style={{ color: "#999" }}>Total à payer</span>
 											<span className="text-[16px] font-extrabold text-[#1A6BFF]">
-												{(selectedPack * price).toLocaleString("fr-FR")} FCFA
+												{activePack > 0 ? (activePack * price).toLocaleString("fr-FR") : "—"} FCFA
 											</span>
 										</div>
 
@@ -830,12 +860,15 @@ function NomineesView({
 
 								<button
 									type="button"
-									className="w-full py-3.5 rounded-lg text-[14px] font-bold text-white mt-3 cursor-pointer flex items-center justify-center gap-2 transition-colors hover:opacity-90"
+									disabled={isPaid && activePack <= 0}
+								className="w-full py-3.5 rounded-lg text-[14px] font-bold text-white mt-3 cursor-pointer flex items-center justify-center gap-2 transition-colors hover:opacity-90 disabled:opacity-40"
 									style={{ background: "#1A6BFF" }}
 								>
 									👑{" "}
 									{isPaid
-										? `Payer ${(selectedPack * price).toLocaleString("fr-FR")} FCFA`
+										? activePack > 0
+											? `Payer ${(activePack * price).toLocaleString("fr-FR")} FCFA`
+											: "Entrez une quantité"
 										: `Voter pour ${selectedNominee.name}`}
 								</button>
 							</>
