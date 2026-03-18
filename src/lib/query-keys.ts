@@ -113,6 +113,8 @@ export const queryKeys = {
     all: ["public"] as const,
     events: (filters?: { search?: string; status?: string }) =>
       [...queryKeys.public.all, "events", filters] as const,
+    eventBySlug: (slug: string) =>
+      [...queryKeys.public.all, "event", slug] as const,
   },
 
   // Admin domain

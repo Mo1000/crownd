@@ -61,3 +61,78 @@ export const searchPublicEvents = createServerFn({method: "POST"})
       total,
     };
   });
+
+export const getPublicEventBySlug = createServerFn({method: "GET"})
+  .inputValidator(z.object({slug: z.string()}))
+  .handler(async ({data}) => {
+    const {getEm, Event, Category, Nominee} = await import("#/lib/db");
+    const em = await getEm();
+
+    const event = await em.findOne(
+      Event,
+      {
+        slug: data.slug,
+        status: {$in: [EventStatusEnum.ACTIVE, EventStatusEnum.CLOSED]},
+      },
+    );
+
+    if (!event) throw new Error("EVENT_NOT_FOUND");
+
+    const categories = await em.find(
+      Category,
+      {event, isActive: true},
+      {orderBy: {order: "ASC"}},
+    );
+
+    const nominees = await em.find(
+      Nominee,
+      {event, isActive: true},
+      {populate: ["category"]},
+    );
+
+    const conn = em.getConnection();
+    const voteCounts = await conn.execute<{nominee_id: string; total: string}[]>(
+      "SELECT nominee_id, SUM(vote_count)::text as total FROM votes WHERE event_id = ? GROUP BY nominee_id",
+      [event.id],
+    );
+
+    const voteMap = new Map(voteCounts.map((r) => [r.nominee_id, Number(r.total)]));
+
+    return {
+      event: {
+        id: event.id,
+        name: event.name,
+        slug: event.slug,
+        description: event.description,
+        bannerUrl: event.bannerUrl,
+        logoUrl: event.logoUrl,
+        emoji: event.emoji,
+        location: event.location,
+        status: event.status as "active" | "closed",
+        votingOpenAt: event.votingOpenAt.toISOString(),
+        votingCloseAt: event.votingCloseAt.toISOString(),
+        ceremonyAt: event.ceremonyAt?.toISOString(),
+        allowPublicResults: event.allowPublicResults,
+        requireAccount: event.requireAccount,
+        juryEnabled: event.juryEnabled,
+        juryWeight: event.juryWeight,
+      },
+      categories: categories.map((cat) => ({
+        id: cat.id,
+        name: cat.name,
+        description: cat.description,
+        emoji: cat.emoji,
+        voteType: cat.voteType as "free" | "paid",
+        pricePerVote: cat.pricePerVote,
+        nominees: nominees
+          .filter((n) => n.category.id === cat.id)
+          .map((n) => ({
+            id: n.id,
+            name: n.name,
+            bio: n.bio,
+            photoUrl: n.photoUrl,
+            voteCount: voteMap.get(n.id) ?? 0,
+          })),
+      })),
+    };
+  });

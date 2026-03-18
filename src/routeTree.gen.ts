@@ -15,6 +15,7 @@ import { Route as AccountSuspendedRouteImport } from './routes/account-suspended
 import { Route as AccountPendingRouteImport } from './routes/account-pending'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as EventSlugRouteImport } from './routes/$eventSlug'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -76,6 +77,11 @@ const AboutRoute = AboutRouteImport.update({
 } as any)
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventSlugRoute = EventSlugRouteImport.update({
+  id: '/$eventSlug',
+  path: '/$eventSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -253,6 +259,7 @@ const AuthedOrganizerEventsDetailsEventIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$eventSlug': typeof EventSlugRoute
   '/about': typeof AboutRoute
   '/account-pending': typeof AccountPendingRoute
   '/account-suspended': typeof AccountSuspendedRoute
@@ -293,6 +300,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$eventSlug': typeof EventSlugRoute
   '/about': typeof AboutRoute
   '/account-pending': typeof AccountPendingRoute
   '/account-suspended': typeof AccountSuspendedRoute
@@ -333,6 +341,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$eventSlug': typeof EventSlugRoute
   '/_authed': typeof AuthedRouteWithChildren
   '/about': typeof AboutRoute
   '/account-pending': typeof AccountPendingRoute
@@ -376,6 +385,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$eventSlug'
     | '/about'
     | '/account-pending'
     | '/account-suspended'
@@ -416,6 +426,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$eventSlug'
     | '/about'
     | '/account-pending'
     | '/account-suspended'
@@ -455,6 +466,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$eventSlug'
     | '/_authed'
     | '/about'
     | '/account-pending'
@@ -497,6 +509,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EventSlugRoute: typeof EventSlugRoute
   AuthedRoute: typeof AuthedRouteWithChildren
   AboutRoute: typeof AboutRoute
   AccountPendingRoute: typeof AccountPendingRoute
@@ -554,6 +567,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$eventSlug': {
+      id: '/$eventSlug'
+      path: '/$eventSlug'
+      fullPath: '/$eventSlug'
+      preLoaderRoute: typeof EventSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -872,6 +892,7 @@ const AuthedRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EventSlugRoute: EventSlugRoute,
   AuthedRoute: AuthedRouteWithChildren,
   AboutRoute: AboutRoute,
   AccountPendingRoute: AccountPendingRoute,
