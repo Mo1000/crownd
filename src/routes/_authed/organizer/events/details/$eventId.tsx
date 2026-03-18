@@ -7,7 +7,6 @@ import { LeaderboardPanel } from "#/components/organizer/event-detail/Leaderboar
 import { SharePanel } from "#/components/organizer/event-detail/SharePanel";
 import { SettingsSummaryPanel } from "#/components/organizer/event-detail/SettingsSummaryPanel";
 import { CategoriesPanel } from "#/components/organizer/event-detail/CategoriesPanel";
-import { EditEventSheet } from "#/components/organizer/event-detail/EditEventSheet";
 import { useOrganizerEventDetail } from "#/services/hook/queries/organizer.service";
 import { LoadingState, ErrorState } from "#/components/states";
 
@@ -21,7 +20,6 @@ function RouteComponent() {
 	const { eventId } = Route.useParams();
 	const { data, isLoading, error } = useOrganizerEventDetail(eventId);
 	const [activeTab, setActiveTab] = useState<EventTab>("overview");
-	const [editOpen, setEditOpen] = useState(false);
 
 	if (isLoading) return <LoadingState />;
 	if (error || !data) return <ErrorState />;
@@ -61,10 +59,9 @@ function RouteComponent() {
 			<div className="flex-1 overflow-y-auto px-4 md:px-6 py-5 bg-app">
 				<EventBreadcrumb eventName={event.name} status={event.status} />
 				<EventHero
-					event={event}
+					event={{ ...event, id: eventId }}
 					activeTab={activeTab}
 					onTabChange={setActiveTab}
-					onEdit={() => setEditOpen(true)}
 				/>
 				<EventKpiStrip
 					votes={event.votes}
@@ -113,17 +110,6 @@ function RouteComponent() {
 				)}
 			</div>
 
-			{/* Edit sheet */}
-			<EditEventSheet
-				open={editOpen}
-				onClose={() => setEditOpen(false)}
-				event={{
-					id: event.id,
-					name: event.name,
-					slug: event.slug,
-					allowPublicResults: event.settings.publicResults,
-				}}
-			/>
 		</div>
 	);
 }

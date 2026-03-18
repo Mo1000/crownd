@@ -196,6 +196,7 @@ export const getOrganizerEventDetail = createServerFn({method: "POST"})
           id: cat.id,
           icon: cat.emoji ?? "📂",
           name: cat.name,
+          description: cat.description ?? "",
           nominees: nomineeCount,
           type: cat.voteType as "paid" | "free",
           votes: catVotes,
@@ -242,16 +243,30 @@ export const getOrganizerEventDetail = createServerFn({method: "POST"})
     const hasPaidVotes = categories.some((c) => c.voteType === VoteTypeEnum.PAID);
     const pricePerVote = categories.find((c) => c.voteType === VoteTypeEnum.PAID)?.pricePerVote;
 
+    // --- Full nominees for edit form ---
+    const nomineesForEdit = nominees.map((n) => ({
+      id: String(n.id),
+      categoryId: String((n.category as any).id),
+      name: n.name,
+      bio: n.bio ?? "",
+      photoUrl: n.photoUrl ?? "",
+      active: n.isActive,
+    }));
+
     return {
       event: {
         id: event.id,
         name: event.name,
+        description: event.description ?? "",
         emoji: "🎉",
         status: statusToUI(event.status),
         slug: event.slug,
         location: "—",
         nominees: nominees.length,
         closingDate: closeAt.format("D MMM"),
+        votingOpenAt: moment(event.votingOpenAt).format("YYYY-MM-DD"),
+        votingCloseAt: moment(event.votingCloseAt).format("YYYY-MM-DD"),
+        ceremonyAt: event.ceremonyAt ? moment(event.ceremonyAt).format("YYYY-MM-DD") : "",
         categories: categories.length,
         daysRemaining,
         votes: {total: totalVotes, todayIncrease: votesToday},
@@ -263,10 +278,13 @@ export const getOrganizerEventDetail = createServerFn({method: "POST"})
           pricePerVote,
           publicResults: event.allowPublicResults,
           jury: event.juryEnabled,
+          requireAccount: event.requireAccount,
+          juryWeight: event.juryWeight,
         },
       },
       categories: categoriesData,
       leaderboard,
+      nomineesForEdit,
     };
   });
 
@@ -390,4 +408,175 @@ export const createEvent = createServerFn({method: "POST"})
     await em.flush();
 
     return {success: true, eventId: event.id, slug: event.slug};
+  });
+
+/**
+ * Full update of an existing event: base info + categories upsert + nominees upsert (no credit deduction)
+ */
+export const updateEventFull = createServerFn({method: "POST"})
+  .inputValidator(
+    z.object({
+      eventId: z.string(),
+      step1: z.object({
+        name: z.string().min(2),
+        description: z.string().optional(),
+        slug: z.string().min(2).regex(/^[a-z0-9-]+$/),
+        emoji: z.string().optional(),
+        location: z.string().optional(),
+        votingOpenAt: z.string(),
+        votingCloseAt: z.string(),
+        ceremonyAt: z.string().optional(),
+      }),
+      step2: z.object({
+        categories: z.array(
+          z.object({
+            id: z.string(),
+            name: z.string().min(1),
+            description: z.string().optional(),
+            emoji: z.string(),
+            active: z.boolean(),
+            order: z.number().optional(),
+          }),
+        ),
+      }),
+      step3: z.object({
+        nominees: z
+          .array(
+            z.object({
+              id: z.string(),
+              categoryId: z.string(),
+              name: z.string().min(1),
+              bio: z.string().optional(),
+              photoUrl: z.string().optional(),
+              active: z.boolean(),
+            }),
+          )
+          .optional(),
+      }),
+      step4: z.object({
+        voteType: z.string(),
+        pricePerVote: z.number().optional(),
+        requireAccount: z.boolean(),
+        identificationMethod: z.string().optional(),
+        juryEnabled: z.boolean(),
+        juryWeight: z.number(),
+        publicResults: z.boolean(),
+      }),
+    }),
+  )
+  .handler(async ({data}) => {
+    const {user} = await ensureSession();
+    const em = await getEm();
+
+    const event = await em.findOneOrFail(Event, data.eventId);
+    if ((event.organizer as any).id !== user.id) throw new Error("Accès refusé.");
+
+    // Update event base fields
+    event.name = data.step1.name.trim();
+    if (data.step1.description !== undefined) event.description = data.step1.description;
+    event.slug = data.step1.slug;
+    event.votingOpenAt = new Date(data.step1.votingOpenAt);
+    event.votingCloseAt = new Date(data.step1.votingCloseAt);
+    event.ceremonyAt = data.step1.ceremonyAt ? new Date(data.step1.ceremonyAt) : undefined;
+    event.allowPublicResults = data.step4.publicResults;
+    event.requireAccount = data.step4.requireAccount;
+    event.juryEnabled = data.step4.juryEnabled;
+    event.juryWeight = data.step4.juryWeight;
+
+    const existingCategories = await em.find(Category, {event});
+    const existingNominees = await em.find(Nominee, {event});
+
+    const keepCategoryIds = new Set<number>();
+    const categoryIdMap = new Map<string, Category>(); // formId -> entity
+
+    for (let i = 0; i < data.step2.categories.length; i++) {
+      const catData = data.step2.categories[i];
+      const parsedId = parseInt(catData.id, 10);
+      const isPaid = data.step4.voteType === VoteTypeEnum.PAID;
+
+      if (!isNaN(parsedId) && parsedId > 0) {
+        const existing = existingCategories.find((c) => c.id === parsedId);
+        if (existing) {
+          existing.name = catData.name;
+          existing.description = catData.description;
+          existing.emoji = catData.emoji;
+          existing.isActive = catData.active;
+          existing.order = catData.order ?? i;
+          existing.voteType = isPaid ? VoteTypeEnum.PAID : VoteTypeEnum.FREE;
+          existing.pricePerVote = isPaid ? data.step4.pricePerVote : undefined;
+          keepCategoryIds.add(parsedId);
+          categoryIdMap.set(catData.id, existing);
+        }
+      } else {
+        const newCat = em.create(Category, {
+          event,
+          name: catData.name,
+          description: catData.description,
+          emoji: catData.emoji,
+          isActive: catData.active,
+          order: catData.order ?? i,
+          voteType: isPaid ? VoteTypeEnum.PAID : VoteTypeEnum.FREE,
+          pricePerVote: isPaid ? data.step4.pricePerVote : undefined,
+        });
+        categoryIdMap.set(catData.id, newCat);
+      }
+    }
+
+    // Track which category IDs are being deleted
+    const deletedCategoryIds = new Set<number>(
+      existingCategories.filter((c) => !keepCategoryIds.has(c.id)).map((c) => c.id),
+    );
+
+    // Remove nominees belonging to deleted categories
+    for (const nom of existingNominees) {
+      if (deletedCategoryIds.has((nom.category as any).id)) {
+        em.remove(nom);
+      }
+    }
+
+    // Remove deleted categories
+    for (const cat of existingCategories) {
+      if (deletedCategoryIds.has(cat.id)) {
+        em.remove(cat);
+      }
+    }
+
+    // Upsert nominees
+    const keepNomineeIds = new Set<number>();
+    for (const nomData of data.step3?.nominees ?? []) {
+      const parsedId = parseInt(nomData.id, 10);
+      const targetCategory = categoryIdMap.get(nomData.categoryId);
+      if (!targetCategory) continue;
+
+      if (!isNaN(parsedId) && parsedId > 0) {
+        const existing = existingNominees.find((n) => n.id === parsedId);
+        if (existing && !deletedCategoryIds.has((existing.category as any).id)) {
+          existing.name = nomData.name;
+          existing.bio = nomData.bio;
+          existing.photoUrl = nomData.photoUrl;
+          existing.isActive = nomData.active;
+          existing.category = targetCategory;
+          keepNomineeIds.add(parsedId);
+        }
+      } else {
+        em.create(Nominee, {
+          event,
+          category: targetCategory,
+          name: nomData.name,
+          bio: nomData.bio,
+          photoUrl: nomData.photoUrl,
+          isActive: nomData.active,
+        });
+      }
+    }
+
+    // Remove nominees not in submitted list (and not already removed via category deletion)
+    for (const nom of existingNominees) {
+      if (!deletedCategoryIds.has((nom.category as any).id) && !keepNomineeIds.has(nom.id)) {
+        em.remove(nom);
+      }
+    }
+
+    await em.flush();
+    return {success: true};
   });

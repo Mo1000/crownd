@@ -1,7 +1,9 @@
+import { useNavigate } from "@tanstack/react-router";
 import type { EventTab } from "#/routes/_authed/organizer/events/details/$eventId";
 
 interface EventHeroProps {
 	event: {
+		id: string;
 		emoji: string;
 		name: string;
 		slug: string;
@@ -11,7 +13,6 @@ interface EventHeroProps {
 	};
 	activeTab: EventTab;
 	onTabChange: (tab: EventTab) => void;
-	onEdit: () => void;
 }
 
 const tabs: { key: EventTab; label: string }[] = [
@@ -22,7 +23,8 @@ const tabs: { key: EventTab; label: string }[] = [
 	{ key: "settings", label: "Paramètres" },
 ];
 
-export function EventHero({ event, activeTab, onTabChange, onEdit }: EventHeroProps) {
+export function EventHero({ event, activeTab, onTabChange }: EventHeroProps) {
+	const navigate = useNavigate();
 	return (
 		<div className="rounded-[10px] border border-divider overflow-hidden mb-4 shadow-sm">
 			{/* Hero banner */}
@@ -68,7 +70,7 @@ export function EventHero({ event, activeTab, onTabChange, onEdit }: EventHeroPr
 					</button>
 					<button
 						type="button"
-						onClick={onEdit}
+						onClick={() => navigate({ to: "/organizer/events/edit/$eventId", params: { eventId: event.id } })}
 						className="px-3.5 py-1.5 rounded-md bg-crownd-blue text-white text-[11px] font-bold hover:bg-crownd-blue-light transition-all"
 					>
 						Modifier

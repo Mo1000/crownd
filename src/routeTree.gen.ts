@@ -46,6 +46,7 @@ import { Route as AuthedAdminOrganizersIndexRouteImport } from './routes/_authed
 import { Route as AuthedAdminEventsIndexRouteImport } from './routes/_authed/admin/events/index'
 import { Route as AuthedOrganizerEventsNewRouteImport } from './routes/_authed/organizer/events/new'
 import { Route as AuthedAdminOrganizersOrganizerIdRouteImport } from './routes/_authed/admin/organizers/$organizerId'
+import { Route as AuthedOrganizerEventsEditEventIdRouteImport } from './routes/_authed/organizer/events/edit/$eventId'
 import { Route as AuthedOrganizerEventsDetailsEventIdRouteImport } from './routes/_authed/organizer/events/details/$eventId'
 
 const UnauthorizedRoute = UnauthorizedRouteImport.update({
@@ -237,6 +238,12 @@ const AuthedAdminOrganizersOrganizerIdRoute =
     path: '/organizers/$organizerId',
     getParentRoute: () => AuthedAdminRoute,
   } as any)
+const AuthedOrganizerEventsEditEventIdRoute =
+  AuthedOrganizerEventsEditEventIdRouteImport.update({
+    id: '/events/edit/$eventId',
+    path: '/events/edit/$eventId',
+    getParentRoute: () => AuthedOrganizerRoute,
+  } as any)
 const AuthedOrganizerEventsDetailsEventIdRoute =
   AuthedOrganizerEventsDetailsEventIdRouteImport.update({
     id: '/events/details/$eventId',
@@ -282,6 +289,7 @@ export interface FileRoutesByFullPath {
   '/admin/organizers/': typeof AuthedAdminOrganizersIndexRoute
   '/organizer/events/': typeof AuthedOrganizerEventsIndexRoute
   '/organizer/events/details/$eventId': typeof AuthedOrganizerEventsDetailsEventIdRoute
+  '/organizer/events/edit/$eventId': typeof AuthedOrganizerEventsEditEventIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -320,6 +328,7 @@ export interface FileRoutesByTo {
   '/admin/organizers': typeof AuthedAdminOrganizersIndexRoute
   '/organizer/events': typeof AuthedOrganizerEventsIndexRoute
   '/organizer/events/details/$eventId': typeof AuthedOrganizerEventsDetailsEventIdRoute
+  '/organizer/events/edit/$eventId': typeof AuthedOrganizerEventsEditEventIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -361,6 +370,7 @@ export interface FileRoutesById {
   '/_authed/admin/organizers/': typeof AuthedAdminOrganizersIndexRoute
   '/_authed/organizer/events/': typeof AuthedOrganizerEventsIndexRoute
   '/_authed/organizer/events/details/$eventId': typeof AuthedOrganizerEventsDetailsEventIdRoute
+  '/_authed/organizer/events/edit/$eventId': typeof AuthedOrganizerEventsEditEventIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -402,6 +412,7 @@ export interface FileRouteTypes {
     | '/admin/organizers/'
     | '/organizer/events/'
     | '/organizer/events/details/$eventId'
+    | '/organizer/events/edit/$eventId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -440,6 +451,7 @@ export interface FileRouteTypes {
     | '/admin/organizers'
     | '/organizer/events'
     | '/organizer/events/details/$eventId'
+    | '/organizer/events/edit/$eventId'
   id:
     | '__root__'
     | '/'
@@ -480,6 +492,7 @@ export interface FileRouteTypes {
     | '/_authed/admin/organizers/'
     | '/_authed/organizer/events/'
     | '/_authed/organizer/events/details/$eventId'
+    | '/_authed/organizer/events/edit/$eventId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -760,6 +773,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminOrganizersOrganizerIdRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
+    '/_authed/organizer/events/edit/$eventId': {
+      id: '/_authed/organizer/events/edit/$eventId'
+      path: '/events/edit/$eventId'
+      fullPath: '/organizer/events/edit/$eventId'
+      preLoaderRoute: typeof AuthedOrganizerEventsEditEventIdRouteImport
+      parentRoute: typeof AuthedOrganizerRoute
+    }
     '/_authed/organizer/events/details/$eventId': {
       id: '/_authed/organizer/events/details/$eventId'
       path: '/events/details/$eventId'
@@ -817,6 +837,7 @@ interface AuthedOrganizerRouteChildren {
   AuthedOrganizerEventsNewRoute: typeof AuthedOrganizerEventsNewRoute
   AuthedOrganizerEventsIndexRoute: typeof AuthedOrganizerEventsIndexRoute
   AuthedOrganizerEventsDetailsEventIdRoute: typeof AuthedOrganizerEventsDetailsEventIdRoute
+  AuthedOrganizerEventsEditEventIdRoute: typeof AuthedOrganizerEventsEditEventIdRoute
 }
 
 const AuthedOrganizerRouteChildren: AuthedOrganizerRouteChildren = {
@@ -829,6 +850,7 @@ const AuthedOrganizerRouteChildren: AuthedOrganizerRouteChildren = {
   AuthedOrganizerEventsIndexRoute: AuthedOrganizerEventsIndexRoute,
   AuthedOrganizerEventsDetailsEventIdRoute:
     AuthedOrganizerEventsDetailsEventIdRoute,
+  AuthedOrganizerEventsEditEventIdRoute: AuthedOrganizerEventsEditEventIdRoute,
 }
 
 const AuthedOrganizerRouteWithChildren = AuthedOrganizerRoute._addFileChildren(

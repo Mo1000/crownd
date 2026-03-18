@@ -8,9 +8,10 @@ type StepReviewProps = WizardStepProps & {
   userCredits: number;
   onSubmit: () => void;
   isSubmitting: boolean;
+  mode?: "create" | "edit";
 };
 
-export function StepReview({ onBack, userCredits, onSubmit, isSubmitting }: StepReviewProps) {
+export function StepReview({ onBack, userCredits, onSubmit, isSubmitting, mode = "create" }: StepReviewProps) {
   const { watch } = useFormContext<EventFormData>();
   const step1 = watch("step1");
   const step2 = watch("step2");
@@ -141,53 +142,55 @@ export function StepReview({ onBack, userCredits, onSubmit, isSubmitting }: Step
         </div>
       </div>
 
-      {/* Cost breakdown */}
-      <div className='rounded-[10px] border border-divider bg-surface p-4 md:p-5 space-y-3 shadow-sm'>
-        <div className='flex items-center gap-2 text-sm font-semibold text-content mb-2'>
-          <CreditCard className='w-4 h-4 text-crownd-blue' />
-          Coût en crédits
-        </div>
-
-        <div className='space-y-2 text-sm'>
-          <div className='flex items-center justify-between'>
-            <span className='text-content-secondary'>Création de l'événement</span>
-            <span className='font-semibold text-content'>{baseCost} crédits</span>
+      {/* Cost breakdown — create mode only */}
+      {mode === "create" && (
+        <div className='rounded-[10px] border border-divider bg-surface p-4 md:p-5 space-y-3 shadow-sm'>
+          <div className='flex items-center gap-2 text-sm font-semibold text-content mb-2'>
+            <CreditCard className='w-4 h-4 text-crownd-blue' />
+            Coût en crédits
           </div>
-          {step4.voteType === "paid" && (
+
+          <div className='space-y-2 text-sm'>
             <div className='flex items-center justify-between'>
-              <span className='text-content-secondary'>Votes payants</span>
-              <span className='font-semibold text-content'>+{paidVotesCost} crédits</span>
+              <span className='text-content-secondary'>Création de l'événement</span>
+              <span className='font-semibold text-content'>{baseCost} crédits</span>
             </div>
-          )}
-          {step4.juryEnabled && (
-            <div className='flex items-center justify-between'>
-              <span className='text-content-secondary'>Système jury</span>
-              <span className='font-semibold text-content'>+{juryCost} crédits</span>
+            {step4.voteType === "paid" && (
+              <div className='flex items-center justify-between'>
+                <span className='text-content-secondary'>Votes payants</span>
+                <span className='font-semibold text-content'>+{paidVotesCost} crédits</span>
+              </div>
+            )}
+            {step4.juryEnabled && (
+              <div className='flex items-center justify-between'>
+                <span className='text-content-secondary'>Système jury</span>
+                <span className='font-semibold text-content'>+{juryCost} crédits</span>
+              </div>
+            )}
+
+            <div className='pt-2 border-t border-divider flex items-center justify-between'>
+              <span className='font-bold text-content'>Total requis</span>
+              <span className='text-xl font-extrabold text-crownd-blue'>
+                {totalCost} crédits
+              </span>
             </div>
-          )}
 
-          <div className='pt-2 border-t border-divider flex items-center justify-between'>
-            <span className='font-bold text-content'>Total requis</span>
-            <span className='text-xl font-extrabold text-crownd-blue'>
-              {totalCost} crédits
-            </span>
-          </div>
-
-          <div className='flex items-center justify-between text-xs'>
-            <span className='text-content-subtle'>Votre solde</span>
-            <span
-              className={`font-semibold ${
-                hasEnoughCredits ? "text-crownd-green" : "text-crownd-red"
-              }`}
-            >
-              {userCredits} crédits
-            </span>
+            <div className='flex items-center justify-between text-xs'>
+              <span className='text-content-subtle'>Votre solde</span>
+              <span
+                className={`font-semibold ${
+                  hasEnoughCredits ? "text-crownd-green" : "text-crownd-red"
+                }`}
+              >
+                {userCredits} crédits
+              </span>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Warning if not enough credits */}
-      {!hasEnoughCredits && (
+      {/* Warning if not enough credits — create mode only */}
+      {mode === "create" && !hasEnoughCredits && (
         <div className='rounded-lg border border-crownd-red/20 bg-crownd-red-dim p-4 flex items-start gap-3'>
           <AlertCircle className='w-5 h-5 text-crownd-red shrink-0 mt-0.5' />
           <div>
@@ -212,7 +215,7 @@ export function StepReview({ onBack, userCredits, onSubmit, isSubmitting }: Step
           ← Retour
         </Button>
         <div className='flex flex-col sm:flex-row gap-3'>
-          {!hasEnoughCredits && (
+          {mode === "create" && !hasEnoughCredits && (
             <Button
               type='button'
               variant='outline'
@@ -223,15 +226,19 @@ export function StepReview({ onBack, userCredits, onSubmit, isSubmitting }: Step
           )}
           <Button
             type='button'
-            disabled={!hasEnoughCredits || isSubmitting}
+            disabled={(mode === "create" && !hasEnoughCredits) || isSubmitting}
             onClick={onSubmit}
             className='bg-crownd-blue hover:bg-crownd-blue-light text-white font-semibold px-8'
           >
             {isSubmitting
-              ? "Création en cours..."
-              : hasEnoughCredits
-                ? "Créer l'événement"
-                : "Crédits insuffisants"}
+              ? mode === "edit"
+                ? "Enregistrement..."
+                : "Création en cours..."
+              : mode === "edit"
+                ? "Mettre à jour l'événement"
+                : hasEnoughCredits
+                  ? "Créer l'événement"
+                  : "Crédits insuffisants"}
           </Button>
         </div>
       </div>
