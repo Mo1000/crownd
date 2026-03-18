@@ -290,6 +290,18 @@ export const getOrganizerEventDetail = createServerFn({method: "POST"})
 
 
 /**
+ * Check if a slug is available (not taken by another event)
+ */
+export const checkSlugAvailability = createServerFn({method: "POST"})
+  .inputValidator(z.object({slug: z.string(), excludeEventId: z.string().optional()}))
+  .handler(async ({data}) => {
+    const em = await getEm();
+    const existing = await em.findOne(Event, {slug: data.slug});
+    const available = !existing || (!!data.excludeEventId && existing.id === data.excludeEventId);
+    return {available};
+  });
+
+/**
  * Publish a draft event (draft → active)
  */
 export const publishEvent = createServerFn({method: "POST"})

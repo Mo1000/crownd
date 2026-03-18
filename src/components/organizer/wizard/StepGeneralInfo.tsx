@@ -1,4 +1,4 @@
-import { MapPin, Link as LinkIcon } from "lucide-react";
+import { MapPin, Link as LinkIcon, CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { Button } from "#/components/ui/button";
 import { Label } from "#/components/ui/label";
@@ -6,10 +6,11 @@ import InputField from "#/ui/inputs/InputField";
 import Textarea from "#/ui/inputs/Textarea";
 import type { WizardStepProps, EventFormData } from "#/types/organizer";
 import ErrorMessageField from "#/components/ErrorMessageField";
+import { checkSlugAvailability } from "#/services/api/organizer/events.organizer.api";
 import { get } from "es-toolkit/compat";
 import * as React from "react";
 
-type StepGeneralInfoProps = WizardStepProps;
+type StepGeneralInfoProps = WizardStepProps & { currentEventId?: string };
 
 const emojiOptions = [
   "🎵",
@@ -24,7 +25,9 @@ const emojiOptions = [
   "🎸",
 ];
 
-export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
+type SlugStatus = "idle" | "checking" | "available" | "taken";
+
+export function StepGeneralInfo({ onNext, currentEventId }: StepGeneralInfoProps) {
   const {
     watch,
     setValue,
@@ -38,9 +41,35 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
   const emoji = watch(getName("emoji")) as string;
   const description = watch(getName("description")) as string;
 
+  const [slugStatus, setSlugStatus] = React.useState<SlugStatus>("idle");
+  const debounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Check slug availability with debounce
+  React.useEffect(() => {
+    if (!slug || slug.length < 3) {
+      setSlugStatus("idle");
+      return;
+    }
+    setSlugStatus("checking");
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(async () => {
+      try {
+        const result = await checkSlugAvailability({
+          data: { slug, excludeEventId: currentEventId },
+        });
+        setSlugStatus(result.available ? "available" : "taken");
+      } catch {
+        setSlugStatus("idle");
+      }
+    }, 500);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [slug, currentEventId]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Validate step 1 fields before proceeding
+    if (slugStatus === "taken") return;
     const isValid = await trigger([
       getName("name"),
       getName("description"),
@@ -146,8 +175,10 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
         <div className='space-y-2'>
           <Label className='text-sm font-semibold'>URL personnalisée</Label>
           <div className='flex items-center gap-2'>
-            <div className='flex items-center flex-1 rounded-lg border border-divider bg-surface-alt overflow-hidden'>
-              <span className='px-3 text-sm text-content-subtle whitespace-nowrap'>
+            <div className={`flex items-center flex-1 rounded-lg border bg-surface-alt overflow-hidden transition-colors ${
+              slugStatus === "taken" ? "border-crownd-red" : slugStatus === "available" ? "border-crownd-green" : "border-divider"
+            }`}>
+              <span className='px-3 text-sm text-content-subtle whitespace-nowrap border-r border-divider py-2'>
                 crownd.io/
               </span>
               <input
@@ -163,9 +194,26 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
                 pattern='[a-z0-9-]+'
                 className='flex-1 px-3 py-2 bg-transparent border-none outline-none text-sm font-medium text-content placeholder:text-content-subtle'
               />
+              <div className='pr-3 flex items-center'>
+                {slugStatus === "checking" && (
+                  <Loader2 className='w-4 h-4 text-content-subtle animate-spin' />
+                )}
+                {slugStatus === "available" && (
+                  <CheckCircle2 className='w-4 h-4 text-crownd-green' />
+                )}
+                {slugStatus === "taken" && (
+                  <XCircle className='w-4 h-4 text-crownd-red' />
+                )}
+              </div>
             </div>
-            <LinkIcon className='w-4 h-4 text-content-subtle' />
+            <LinkIcon className='w-4 h-4 text-content-subtle shrink-0' />
           </div>
+          {slugStatus === "taken" && (
+            <p className='text-xs text-crownd-red'>Cette URL est déjà utilisée par un autre événement.</p>
+          )}
+          {slugStatus === "available" && (
+            <p className='text-xs text-crownd-green'>Cette URL est disponible ✓</p>
+          )}
           <ErrorMessageField error={get(errors, getName("slug"))} />
           <p className='text-xs text-content-subtle'>
             Lettres minuscules, chiffres et tirets uniquement
@@ -204,7 +252,8 @@ export function StepGeneralInfo({ onNext }: StepGeneralInfoProps) {
         <div className='flex gap-3'>
           <Button
             type='submit'
-            className='bg-crownd-blue hover:bg-crownd-blue-light text-white font-semibold px-6'
+            disabled={slugStatus === "taken" || slugStatus === "checking"}
+            className='bg-crownd-blue hover:bg-crownd-blue-light text-white font-semibold px-6 disabled:opacity-50'
           >
             Suivant →
           </Button>

@@ -84,6 +84,7 @@ function RouteComponent() {
       initialData={initialData}
       onSubmit={handleSubmit}
       isSubmitting={updateEventFull.isPending}
+      currentEventId={eventId}
     />
   );
 }

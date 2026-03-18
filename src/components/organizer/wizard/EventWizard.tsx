@@ -18,6 +18,7 @@ interface EventWizardProps {
 	onSubmit: (values: EventFormData) => void;
 	isSubmitting: boolean;
 	userCredits?: number;
+	currentEventId?: string;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -54,7 +55,7 @@ const defaultValues: EventFormData = {
 	totalCost: 10,
 };
 
-export function EventWizard({mode, initialData, onSubmit, isSubmitting, userCredits = 0}: EventWizardProps) {
+export function EventWizard({mode, initialData, onSubmit, isSubmitting, userCredits = 0, currentEventId}: EventWizardProps) {
 	const [currentStep, setCurrentStep] = useState(1);
 
 	const formMethods = useForm<EventFormData>({
@@ -153,6 +154,7 @@ export function EventWizard({mode, initialData, onSubmit, isSubmitting, userCred
 							onSubmit={handleSubmit}
 							isSubmitting={isSubmitting}
 							mode={mode}
+							currentEventId={currentEventId}
 						/>
 					</FormProvider>
 				</div>
