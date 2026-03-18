@@ -491,8 +491,10 @@ function NomineesView({
 	const [selectedNominee, setSelectedNominee] = React.useState<Nominee | null>(
 		null,
 	);
+	const [sheetOpen, setSheetOpen] = React.useState(false);
 	const [selectedPack, setSelectedPack] = React.useState<number>(10);
 	const [customPackInput, setCustomPackInput] = React.useState<string>("");
+	const [paymentMethod, setPaymentMethod] = React.useState<"mtn" | "moov">("mtn");
 
 	const activePack = customPackInput !== "" ? (Number(customPackInput) || 0) : selectedPack;
 
@@ -825,27 +827,30 @@ function NomineesView({
 										>
 											Mode de paiement
 										</p>
-										{[
-											{ icon: "📱", label: "MTN Mobile Money" },
-											{ icon: "💳", label: "Moov Money" },
-										].map(({ icon, label }, i) => (
-											<div
-												key={label}
-												className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg mb-2 cursor-pointer"
+										{(
+											[
+												{ id: "mtn", icon: "📱", label: "MTN Mobile Money" },
+												{ id: "moov", icon: "💳", label: "Moov Money" },
+											] as { id: "mtn" | "moov"; icon: string; label: string }[]
+										).map(({ id, icon, label }) => (
+											<button
+												key={id}
+												type="button"
+												onClick={() => setPaymentMethod(id)}
+												className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg mb-2 cursor-pointer w-full transition-all"
 												style={{
-													border: i === 0 ? "1px solid #1A6BFF" : "1px solid rgba(0,0,0,.07)",
-													background:
-														i === 0 ? "rgba(26,107,255,.08)" : "#F7F7F5",
+													border: paymentMethod === id ? "1px solid #1A6BFF" : "1px solid rgba(0,0,0,.07)",
+													background: paymentMethod === id ? "rgba(26,107,255,.08)" : "#F7F7F5",
 												}}
 											>
 												<div
 													className="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"
 													style={{
-														borderColor: i === 0 ? "#1A6BFF" : "rgba(0,0,0,.15)",
-														background: i === 0 ? "#1A6BFF" : "transparent",
+														borderColor: paymentMethod === id ? "#1A6BFF" : "rgba(0,0,0,.15)",
+														background: paymentMethod === id ? "#1A6BFF" : "transparent",
 													}}
 												>
-													{i === 0 && (
+													{paymentMethod === id && (
 														<div className="w-1.5 h-1.5 rounded-full bg-white" />
 													)}
 												</div>
@@ -853,7 +858,7 @@ function NomineesView({
 												<span className="text-[12px] font-semibold text-[#0A0A0A]">
 													{label}
 												</span>
-											</div>
+											</button>
 										))}
 									</>
 								) : null}
@@ -920,15 +925,10 @@ function NomineesView({
 					>
 						<span className="text-[18px]">{category.emoji ?? "🎤"}</span>
 						<div className="flex-1">
-							<div
-								className="text-[9px] font-bold uppercase tracking-[1px]"
-								style={{ color: "#1A6BFF" }}
-							>
+							<div className="text-[9px] font-bold uppercase tracking-[1px]" style={{ color: "#1A6BFF" }}>
 								Sélectionné
 							</div>
-							<div className="text-[13px] font-bold text-[#0A0A0A]">
-								{selectedNominee.name}
-							</div>
+							<div className="text-[13px] font-bold text-[#0A0A0A]">{selectedNominee.name}</div>
 						</div>
 						{event.allowPublicResults && (
 							<div className="text-[14px] font-extrabold text-[#1A6BFF]">
@@ -940,15 +940,204 @@ function NomineesView({
 				<button
 					type="button"
 					disabled={!selectedNominee}
+					onClick={() => setSheetOpen(true)}
 					className="w-full py-3.5 rounded-lg text-[14px] font-bold text-white flex items-center justify-center gap-2 transition-all disabled:opacity-40"
 					style={{ background: "#1A6BFF" }}
 				>
 					👑{" "}
-					{selectedNominee
-						? `Voter pour ${selectedNominee.name} →`
-						: "Choisissez un nominé"}
+					{selectedNominee ? `Voter pour ${selectedNominee.name} →` : "Choisissez un nominé"}
 				</button>
 			</div>
+
+			{/* ── Mobile bottom sheet ── */}
+			{sheetOpen && selectedNominee && (
+				<>
+					{/* Backdrop */}
+					<div
+						className="md:hidden fixed inset-0 z-50 bg-black/40"
+						style={{ backdropFilter: "blur(2px)" }}
+						onClick={() => setSheetOpen(false)}
+					/>
+					{/* Sheet */}
+					<div
+						className="md:hidden fixed bottom-0 inset-x-0 z-50 rounded-t-2xl overflow-y-auto"
+						style={{
+							background: "#fff",
+							maxHeight: "85dvh",
+							boxShadow: "0 -8px 40px rgba(0,0,0,.14)",
+						}}
+					>
+						{/* Handle */}
+						<div className="flex justify-center pt-3 pb-1">
+							<div className="w-10 h-1 rounded-full bg-gray-200" />
+						</div>
+
+						<div className="px-5 pb-8 pt-2">
+							{/* Nominee recap */}
+							<div
+								className="flex items-center gap-3 p-3 rounded-xl mb-5"
+								style={{
+									background: "rgba(26,107,255,.08)",
+									border: "1px solid rgba(26,107,255,.20)",
+								}}
+							>
+								<span className="text-2xl">{category.emoji ?? "🏆"}</span>
+								<div className="flex-1">
+									<div className="text-[9px] font-bold uppercase tracking-[1px]" style={{ color: "#1A6BFF" }}>
+										Sélectionné
+									</div>
+									<div className="text-[15px] font-bold text-[#0A0A0A]">{selectedNominee.name}</div>
+								</div>
+								{event.allowPublicResults && (
+									<div className="text-[15px] font-extrabold text-[#1A6BFF]">
+										{selectedNominee.voteCount.toLocaleString("fr-FR")}
+									</div>
+								)}
+							</div>
+
+							{isPaid && (
+								<>
+									{/* Pack presets */}
+									<p className="text-[11px] font-semibold mb-2" style={{ color: "#999" }}>
+										Choisissez un pack
+									</p>
+									<div className="grid grid-cols-4 gap-2 mb-2">
+										{VOTE_PACKS.map((votes) => {
+											const isActivePreset = customPackInput === "" && selectedPack === votes;
+											return (
+												<button
+													key={votes}
+													type="button"
+													onClick={() => handlePresetClick(votes)}
+													className="relative py-3 rounded-xl text-center cursor-pointer transition-all"
+													style={{
+														border: isActivePreset ? "1.5px solid #1A6BFF" : "1px solid rgba(0,0,0,.07)",
+														background: isActivePreset ? "rgba(26,107,255,.08)" : "#F7F7F5",
+													}}
+												>
+													{votes === 10 && (
+														<span
+															className="absolute -top-2 left-1/2 -translate-x-1/2 text-[7px] font-bold px-1.5 py-0.5 rounded-full text-white whitespace-nowrap"
+															style={{ background: "#1A6BFF" }}
+														>
+															Pop.
+														</span>
+													)}
+													<div className="text-[9px] font-semibold" style={{ color: "#999" }}>Pack</div>
+													<div
+														className="text-[18px] font-extrabold leading-tight"
+														style={{ color: isActivePreset ? "#1A6BFF" : "#0A0A0A" }}
+													>
+														{votes}
+													</div>
+													<div
+														className="text-[9px] font-bold"
+														style={{ color: isActivePreset ? "#1A6BFF" : "#555" }}
+													>
+														{(votes * price).toLocaleString("fr-FR")}
+													</div>
+												</button>
+											);
+										})}
+									</div>
+
+									{/* Custom quantity */}
+									<div
+										className="flex items-center gap-2 px-3 py-2.5 rounded-xl mb-4"
+										style={{
+											border: customPackInput !== "" ? "1.5px solid #1A6BFF" : "1px solid rgba(0,0,0,.07)",
+											background: customPackInput !== "" ? "rgba(26,107,255,.05)" : "#F7F7F5",
+										}}
+									>
+										<span className="text-[11px] font-semibold" style={{ color: "#999" }}>
+											Quantité sur mesure
+										</span>
+										<input
+											type="text"
+											inputMode="numeric"
+											placeholder="Ex: 35"
+											value={customPackInput}
+											onChange={handleCustomChange}
+											className="flex-1 min-w-0 bg-transparent text-right text-[15px] font-bold outline-none placeholder:font-normal"
+											style={{ color: customPackInput !== "" ? "#1A6BFF" : "#999" }}
+										/>
+										<span
+											className="text-[11px] font-semibold"
+											style={{ color: customPackInput !== "" ? "#1A6BFF" : "#999" }}
+										>
+											votes
+										</span>
+									</div>
+
+									{/* Total */}
+									<div
+										className="flex justify-between items-center px-3 py-3 rounded-xl mb-4"
+										style={{ background: "#F7F7F5" }}
+									>
+										<span className="text-[12px]" style={{ color: "#999" }}>Total à payer</span>
+										<span className="text-[18px] font-extrabold text-[#1A6BFF]">
+											{activePack > 0 ? (activePack * price).toLocaleString("fr-FR") : "—"} FCFA
+										</span>
+									</div>
+								</>
+							)}
+
+							{/* Payment method */}
+							<p className="text-[11px] font-semibold mb-2" style={{ color: "#999" }}>
+								Mode de paiement
+							</p>
+							<div className="flex flex-col gap-2 mb-5">
+								{(
+									[
+										{ id: "mtn", icon: "📱", label: "MTN Mobile Money" },
+										{ id: "moov", icon: "💳", label: "Moov Money" },
+									] as { id: "mtn" | "moov"; icon: string; label: string }[]
+								).map(({ id, icon, label }) => (
+									<button
+										key={id}
+										type="button"
+										onClick={() => setPaymentMethod(id)}
+										className="flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-all"
+										style={{
+											border: paymentMethod === id ? "1.5px solid #1A6BFF" : "1px solid rgba(0,0,0,.07)",
+											background: paymentMethod === id ? "rgba(26,107,255,.08)" : "#F7F7F5",
+										}}
+									>
+										<div
+											className="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"
+											style={{
+												borderColor: paymentMethod === id ? "#1A6BFF" : "rgba(0,0,0,.15)",
+												background: paymentMethod === id ? "#1A6BFF" : "transparent",
+											}}
+										>
+											{paymentMethod === id && (
+												<div className="w-1.5 h-1.5 rounded-full bg-white" />
+											)}
+										</div>
+										<span className="text-lg">{icon}</span>
+										<span className="text-[13px] font-semibold text-[#0A0A0A]">{label}</span>
+									</button>
+								))}
+							</div>
+
+							{/* Confirm button */}
+							<button
+								type="button"
+								disabled={isPaid && activePack <= 0}
+								className="w-full py-4 rounded-xl text-[15px] font-bold text-white flex items-center justify-center gap-2 disabled:opacity-40"
+								style={{ background: "#1A6BFF" }}
+							>
+								👑{" "}
+								{isPaid
+									? activePack > 0
+										? `Payer ${(activePack * price).toLocaleString("fr-FR")} FCFA`
+										: "Entrez une quantité"
+									: `Voter pour ${selectedNominee.name}`}
+							</button>
+						</div>
+					</div>
+				</>
+			)}
 		</>
 	);
 }
