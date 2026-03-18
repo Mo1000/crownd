@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { usePublishEvent } from "#/services/hook/queries/organizer.service";
+import { usePublishEvent, useUnpublishEvent } from "#/services/hook/queries/organizer.service";
 import { notify } from "#/utils/toast/toast";
 import type { EventTab } from "#/routes/_authed/organizer/events/details/$eventId";
 
@@ -29,10 +29,19 @@ const tabs: { key: EventTab; label: string }[] = [
 export function EventHero({ event, activeTab, onTabChange }: EventHeroProps) {
 	const navigate = useNavigate();
 	const publish = usePublishEvent(event.id);
+	const unpublish = useUnpublishEvent(event.id);
 
 	const handlePublish = () => {
 		publish.mutate(undefined, {
 			onSuccess: () => notify("Événement publié ! Il est maintenant en ligne."),
+			onError: (err: any) => notify(err?.message ?? "Une erreur est survenue.", { type: "error" }),
+		});
+	};
+
+	const handleUnpublish = () => {
+		if (!confirm("Repasser cet événement en brouillon ? Les votes en cours seront suspendus.")) return;
+		unpublish.mutate(undefined, {
+			onSuccess: () => notify("Événement repassé en brouillon."),
 			onError: (err: any) => notify(err?.message ?? "Une erreur est survenue.", { type: "error" }),
 		});
 	};
@@ -88,6 +97,16 @@ export function EventHero({ event, activeTab, onTabChange }: EventHeroProps) {
 							className="px-3.5 py-1.5 rounded-md bg-crownd-green text-white text-[11px] font-bold hover:opacity-90 transition-all disabled:opacity-50"
 						>
 							{publish.isPending ? "..." : "Publier"}
+						</button>
+					)}
+					{event.status === "live" && (
+						<button
+							type="button"
+							onClick={handleUnpublish}
+							disabled={unpublish.isPending}
+							className="hidden sm:block px-3.5 py-1.5 rounded-md bg-white/8 border border-white/10 text-white/60 text-[11px] font-bold hover:bg-white/14 transition-all disabled:opacity-50"
+						>
+							{unpublish.isPending ? "..." : "Brouillon"}
 						</button>
 					)}
 					<button

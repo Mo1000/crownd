@@ -16,6 +16,7 @@ import {
 	updateEvent,
 	updateEventFull,
 	publishEvent,
+	unpublishEvent,
 } from "#/services/api/organizer/events.organizer.api";
 
 export const useOrganizerDashboard = () => {
@@ -114,6 +115,17 @@ export const useUpdateEvent = (eventId: string) => {
 	return useMutation({
 		mutationFn: (data: Parameters<typeof updateEvent>[0]["data"]) =>
 			updateEvent({ data }),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.eventDetail(eventId) });
+			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.events() });
+		},
+	});
+};
+
+export const useUnpublishEvent = (eventId: string) => {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: () => unpublishEvent({ data: { eventId } }),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.eventDetail(eventId) });
 			queryClient.invalidateQueries({ queryKey: queryKeys.organizer.events() });

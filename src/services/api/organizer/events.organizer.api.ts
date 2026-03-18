@@ -308,6 +308,24 @@ export const publishEvent = createServerFn({method: "POST"})
   });
 
 /**
+ * Unpublish a live event (active → draft)
+ */
+export const unpublishEvent = createServerFn({method: "POST"})
+  .inputValidator(z.object({eventId: z.string()}))
+  .handler(async ({data}) => {
+    const {user} = await ensureSession();
+    const em = await getEm();
+
+    const event = await em.findOneOrFail(Event, data.eventId);
+    if ((event.organizer as any).id !== user.id) throw new Error("Accès refusé.");
+    if (event.status !== EventStatusEnum.ACTIVE) throw new Error("Seuls les événements en ligne peuvent être repassés en brouillon.");
+
+    event.status = EventStatusEnum.DRAFT;
+    await em.flush();
+    return {success: true};
+  });
+
+/**
  * Update basic info of an existing event (organizer must own it)
  */
 export const updateEvent = createServerFn({method: "POST"})
