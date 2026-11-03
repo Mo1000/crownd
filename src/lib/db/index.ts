@@ -1,47 +1,61 @@
-import { type EntityManager, MikroORM } from "@mikro-orm/core";
-import type { PostgreSqlDriver } from "@mikro-orm/postgresql";
-import config from "./mikro-orm.config";
-import { createServerOnlyFn } from "@tanstack/react-start";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import * as authSchema from "./auth.schema";
+import * as schema from "./schema";
 
-// Singleton ORM instance shared across the app
-let orm: MikroORM<PostgreSqlDriver> | null = null;
+const databaseUrl = process.env.DATABASE_URL;
 
-// Initialize ORM (async) - used by both auth and server functions
-export const initOrm = async (): Promise<MikroORM<PostgreSqlDriver>> => {
-  if (!orm) {
-    orm = await MikroORM.init<PostgreSqlDriver>(config);
+let client: postgres.Sql;
 
-    const generator = orm.schema;
-    await generator.ensureDatabase();
-    await generator.updateSchema({ wrap: true, safe: true });
-  }
-  return orm;
+if (databaseUrl) {
+	client = postgres(databaseUrl, {
+		max: 10,
+		idle_timeout: 20,
+		connect_timeout: 10,
+	});
+} else {
+	const host = process.env.DATABASE_HOST ?? "localhost";
+	const port = Number(process.env.DATABASE_PORT ?? 5432);
+	const database = process.env.DATABASE_NAME ?? "crownd";
+	const username = process.env.DATABASE_USERNAME ?? "postgres";
+	const password = process.env.DATABASE_PASSWORD ?? "";
+	const ssl =
+		process.env.DATABASE_SSL === "true"
+			? {
+					rejectUnauthorized: true,
+					...(process.env.DATABASE_SSL_CA
+						? { ca: process.env.DATABASE_SSL_CA.replaceAll("\\n", "\n") }
+						: {}),
+				}
+			: false;
+
+	client = postgres({
+		host,
+		port,
+		database,
+		username,
+		password,
+		ssl,
+		max: 10,
+		idle_timeout: 20,
+		connect_timeout: 10,
+	});
+}
+
+export { client };
+
+export const fullSchema = {
+	...authSchema,
+	...schema,
 };
 
-// Get existing ORM instance (synchronous) - for auth adapter
-export const getOrmSync = (): MikroORM<PostgreSqlDriver> | null => orm;
+export const db = drizzle(client, { schema: fullSchema });
 
-const getOrm = createServerOnlyFn(async function (): Promise<
-  MikroORM<PostgreSqlDriver>
-> {
-  return initOrm();
-});
+/** Shared query interface: a pool or the connection held by a transaction. */
+export type DatabaseExecutor =
+	| typeof db
+	| Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-export const getEm = createServerOnlyFn(
-  async function (): Promise<EntityManager> {
-    const orm = await getOrm();
-    return orm.em.fork();
-  }
-);
-
-export const closeConnection = createServerOnlyFn(
-  async function (): Promise<void> {
-    if (orm) {
-      await orm.close();
-      orm = null;
-    }
-  }
-);
-
-// Re-export all entities
-export * from "./entities";
+// Re-export all schema tables and relations
+export * from "./auth.schema";
+export * from "./schema";

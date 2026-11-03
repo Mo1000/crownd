@@ -1,25 +1,25 @@
-import {createServerFn} from "@tanstack/react-start";
-import z from "zod";
+import { DEFAULT_EVENT_SETTINGS } from "#/constants/event/event.ts";
+import { CreditTransactionTypeEnum } from "#/enums/credit.enum";
+import { EventStatusEnum } from "#/enums/event.enum";
+import { PlatformSettingsEnum } from "#/enums/settings.enum";
+import { VoteTypeEnum } from "#/enums/user.enum";
 import {
-  Category,
-  CreditTransaction,
-  Event,
-  getEm,
-  Nominee,
-  PlatformSetting,
-  User,
-  Vote,
-  VoteTransaction
+	categories,
+	creditTransactions,
+	db,
+	events,
+	nominees,
+	platformSettings,
+	users,
+	votes,
+	voteTransactions,
 } from "#/lib/db";
-import {EventStatusEnum} from "#/enums/event.enum";
-import {PlatformSettingsEnum} from "#/enums/settings.enum";
-import {VoteTypeEnum} from "#/enums/user.enum";
-import {CreditTransactionTypeEnum} from "#/enums/credit.enum";
+import { ensureSession } from "#/lib/servers/auth/auth";
+import { newEventValidator } from "#/utils/form/validator/event.validator.ts";
+import { createServerFn } from "@tanstack/react-start";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 import moment from "moment";
-import {ensureSession} from "#/lib/servers/auth/auth";
-import {QueryOrder} from "@mikro-orm/core";
-import {DEFAULT_EVENT_SETTINGS} from "#/constants/event/event.ts";
-import {newEventValidator} from "#/utils/form/validator/event.validator.ts";
+import z from "zod";
 
 type UIStatus = "live" | "draft" | "closed";
 type BannerGradient = "music" | "culture" | "fashion";
@@ -27,610 +27,764 @@ type BannerGradient = "music" | "culture" | "fashion";
 const GRADIENTS: BannerGradient[] = ["music", "culture", "fashion"];
 
 function statusToUI(status: EventStatusEnum): UIStatus {
-  if (status === EventStatusEnum.ACTIVE) return "live";
-  if (status === EventStatusEnum.CLOSED) return "closed";
-  return "draft";
+	if (status === EventStatusEnum.ACTIVE) return "live";
+	if (status === EventStatusEnum.CLOSED) return "closed";
+	return "draft";
 }
 
 function pickGradient(id: string): BannerGradient {
-  const hash = id.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
-  return GRADIENTS[hash % GRADIENTS.length];
+	const hash = id.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
+	return GRADIENTS[hash % GRADIENTS.length];
 }
 
-function computeProgress(openAt: Date, closeAt: Date, status: EventStatusEnum): number {
-  if (status === EventStatusEnum.CLOSED) return 100;
-  if (status === EventStatusEnum.DRAFT) return 0;
-  const total = new Date(closeAt).getTime() - new Date(openAt).getTime();
-  const elapsed = Date.now() - openAt.getTime();
-  return Math.min(100, Math.max(0, Math.round((elapsed / total) * 100)));
+function computeProgress(
+	openAt: Date,
+	closeAt: Date,
+	status: EventStatusEnum,
+): number {
+	if (status === EventStatusEnum.CLOSED) return 100;
+	if (status === EventStatusEnum.DRAFT) return 0;
+	const total = new Date(closeAt).getTime() - new Date(openAt).getTime();
+	const elapsed = Date.now() - openAt.getTime();
+	return Math.min(100, Math.max(0, Math.round((elapsed / total) * 100)));
 }
 
 /**
  * Get event creation costs from platform settings
  */
-export const getEventCosts = createServerFn({method: "GET"}).handler(async () => {
-  const em = await getEm();
-  const keys = [
-    PlatformSettingsEnum.event_cost_base,
-    PlatformSettingsEnum.event_cost_paid_votes,
-    PlatformSettingsEnum.event_cost_jury,
-    PlatformSettingsEnum.event_cost_custom_page,
-    PlatformSettingsEnum.event_cost_export,
-  ];
-  const settings = await em.find(PlatformSetting, {key: {$in: keys}});
+export const getEventCosts = createServerFn({ method: "GET" }).handler(
+	async () => {
+		const keys = [
+			PlatformSettingsEnum.event_cost_base,
+			PlatformSettingsEnum.event_cost_paid_votes,
+			PlatformSettingsEnum.event_cost_jury,
+			PlatformSettingsEnum.event_cost_custom_page,
+			PlatformSettingsEnum.event_cost_export,
+		];
+		const settings = await db.query.platformSettings.findMany({
+			where: inArray(platformSettings.key, keys),
+		});
 
+		const getDefaultSetting = (
+			key: PlatformSettingsEnum,
+			fallback: number = 0,
+		) => {
+			return Number(
+				DEFAULT_EVENT_SETTINGS.find((s) => s.key === key)?.value ??
+					fallback,
+			);
+		};
+		const get = (key: PlatformSettingsEnum, fallback: number = 0) => {
+			return Number(
+				settings.find((s) => s.key === key)?.value ??
+					getDefaultSetting(key, fallback),
+			);
+		};
 
-  const getDefaultSetting = (key: PlatformSettingsEnum, fallback: number = 0) => {
-    return Number(DEFAULT_EVENT_SETTINGS.find((s) => s.key === key)?.value ?? fallback);
-  }
-  const get = (key: PlatformSettingsEnum, fallback: number = 0) => {
-    return Number(settings.find((s) => s.key === key)?.value ?? getDefaultSetting(key, fallback));
-  }
-  return {
-    base: get(PlatformSettingsEnum.event_cost_base, 10),
-    paidVotes: get(PlatformSettingsEnum.event_cost_paid_votes, 5),
-    jury: get(PlatformSettingsEnum.event_cost_jury, 3),
-    customPage: get(PlatformSettingsEnum.event_cost_custom_page, 2),
-    export: get(PlatformSettingsEnum.event_cost_export, 2),
-  };
-});
+		return {
+			base: get(PlatformSettingsEnum.event_cost_base, 10),
+			paidVotes: get(PlatformSettingsEnum.event_cost_paid_votes, 5),
+			jury: get(PlatformSettingsEnum.event_cost_jury, 3),
+			customPage: get(PlatformSettingsEnum.event_cost_custom_page, 2),
+			export: get(PlatformSettingsEnum.event_cost_export, 2),
+		};
+	},
+);
 
 /**
  * Get the current organizer's live credit balance from the database
  */
-export const getOrganizerCreditBalance = createServerFn({method: "GET"}).handler(async () => {
-  const {user} = await ensureSession();
-  const em = await getEm();
-  const organizer = await em.findOneOrFail(User, {id: user.id});
-  return {creditBalance: organizer.creditBalance};
+export const getOrganizerCreditBalance = createServerFn({
+	method: "GET",
+}).handler(async () => {
+	const { user } = await ensureSession();
+	const organizer = await db.query.users.findFirst({
+		where: eq(users.id, user.id),
+	});
+	if (!organizer) throw new Error("Organizer not found");
+	return { creditBalance: organizer.creditBalance };
 });
 
 /**
  * Get the list of all events for the current organizer
  */
-export const getOrganizerEvents = createServerFn({method: "GET"}).handler(async () => {
-  try {
-    const {user} = await ensureSession();
-    const em = await getEm();
+export const getOrganizerEvents = createServerFn({ method: "GET" }).handler(
+	async () => {
+		try {
+			const { user } = await ensureSession();
 
-    const events = await em.find(
-      Event,
-      {organizer: {id: user.id}},
-      {populate: ["categories", "nominees"], orderBy: {createdAt: QueryOrder.DESC}},
-    );
+			const eventList = await db.query.events.findMany({
+				where: eq(events.organizerId, user.id),
+				with: {
+					categories: true,
+					nominees: true,
+				},
+				orderBy: [desc(events.createdAt)],
+			});
 
-    const eventIds = events.map((e) => e.id);
+			const eventIds = eventList.map((e) => e.id);
 
-    const allVotes = eventIds.length
-      ? await em.find(Vote, {event: {id: {$in: eventIds}}})
-      : [];
+			const allVotes = eventIds.length
+				? await db.query.votes.findMany({
+						where: inArray(votes.eventId, eventIds),
+					})
+				: [];
 
-    const allTransactions = eventIds.length
-      ? await em.find(VoteTransaction, {event: {id: {$in: eventIds}}})
-      : [];
+			const allTransactions = eventIds.length
+				? await db.query.voteTransactions.findMany({
+						where: inArray(voteTransactions.eventId, eventIds),
+					})
+				: [];
 
-    const list = events.map((e) => {
-      const votes = allVotes
-        .filter((v) => (v.event as any).id === e.id)
-        .reduce((sum, v) => sum + v.voteCount, 0);
+			const list = eventList.map((e) => {
+				const eventVotes = allVotes
+					.filter((v) => v.eventId === e.id)
+					.reduce((sum, v) => sum + v.voteCount, 0);
 
-      const revenue = allTransactions
-        .filter((t) => (t.event as any).id === e.id)
-        .reduce((sum, t) => sum + t.netAmount, 0);
+				const revenue = allTransactions
+					.filter((t) => t.eventId === e.id)
+					.reduce((sum, t) => sum + t.netAmount, 0);
 
-      const closeAt = moment(e.votingCloseAt);
-      const daysRemaining = Math.max(0, closeAt.diff(moment(), "days"));
+				const closeAt = moment(e.votingCloseAt);
+				const daysRemaining = Math.max(
+					0,
+					closeAt.diff(moment(), "days"),
+				);
 
-      return {
-        id: e.id,
-        name: e.name,
-        emoji: e.emoji,
-        status: statusToUI(e.status),
-        slug: e.slug,
-        location: e.location ?? "",
-        categories: e.categories.count(),
-        nominees: e.nominees.count(),
-        votes,
-        revenue,
-        daysRemaining,
-        progress: computeProgress(e.votingOpenAt, e.votingCloseAt, e.status),
-        closingDate: e.status !== EventStatusEnum.DRAFT ? closeAt.format("D MMM YYYY") : null,
-        bannerGradient: pickGradient(e.id),
-      };
-    });
+				return {
+					id: e.id,
+					name: e.name,
+					emoji: e.emoji,
+					status: statusToUI(e.status),
+					slug: e.slug,
+					location: e.location ?? "",
+					categories: e.categories.length,
+					nominees: e.nominees.length,
+					votes: eventVotes,
+					revenue,
+					daysRemaining,
+					progress: computeProgress(
+						e.votingOpenAt,
+						e.votingCloseAt,
+						e.status,
+					),
+					closingDate:
+						e.status !== EventStatusEnum.DRAFT
+							? closeAt.format("D MMM YYYY")
+							: null,
+					bannerGradient: pickGradient(e.id),
+				};
+			});
 
-    const liveCount = list.filter((e) => e.status === "live").length;
+			const liveCount = list.filter((e) => e.status === "live").length;
 
-    return {events: list, total: list.length, liveCount};
-  } catch (e) {
-    console.log(e, "amos")
-  }
-});
+			return { events: list, total: list.length, liveCount };
+		} catch (e) {
+			console.log(e, "amos");
+		}
+	},
+);
 
 /**
  * Get full detail of one event (organizer must own it)
  */
-export const getOrganizerEventDetail = createServerFn({method: "POST"})
-  .inputValidator(z.object({eventId: z.string()}))
-  .handler(async ({data}) => {
-    const {user} = await ensureSession();
-    const em = await getEm();
+export const getOrganizerEventDetail = createServerFn({ method: "POST" })
+	.validator(z.object({ eventId: z.string() }))
+	.handler(async ({ data }) => {
+		const { user } = await ensureSession();
 
-    const event = await em.findOneOrFail(Event, data.eventId, {
-      populate: ["categories", "nominees", "juryMembers"],
-    });
+		const event = await db.query.events.findFirst({
+			where: eq(events.id, data.eventId),
+			with: {
+				categories: {
+					orderBy: [asc(categories.order)],
+				},
+				nominees: {
+					with: { category: true },
+				},
+				juryMembers: true,
+			},
+		});
 
-    // Ownership check
-    if ((event.organizer as any).id !== user.id) {
-      throw new Error("Accès refusé.");
-    }
+		if (!event) throw new Error("Événement introuvable.");
 
-    // --- Votes ---
-    const votes = await em.find(Vote, {event});
-    const totalVotes = votes.reduce((sum, v) => sum + v.voteCount, 0);
-    const todayStart = moment().startOf("day").toDate();
-    const votesToday = votes
-      .filter((v) => v.createdAt >= todayStart)
-      .reduce((sum, v) => sum + v.voteCount, 0);
+		// Ownership check
+		if (event.organizerId !== user.id) {
+			throw new Error("Accès refusé.");
+		}
 
-    // --- Revenue ---
-    const transactions = await em.find(VoteTransaction, {event});
-    const totalGross = transactions.reduce((sum, t) => sum + t.totalAmount, 0);
-    const totalCommission = transactions.reduce((sum, t) => sum + t.crowndCommission, 0);
-    const revenueNet = totalGross - totalCommission;
+		// --- Votes ---
+		const voteList = await db.query.votes.findMany({
+			where: eq(votes.eventId, event.id),
+		});
+		const totalVotes = voteList.reduce((sum, v) => sum + v.voteCount, 0);
+		const todayStart = moment().startOf("day").toDate();
+		const votesToday = voteList
+			.filter((v) => v.createdAt >= todayStart)
+			.reduce((sum, v) => sum + v.voteCount, 0);
 
-    // --- Categories + stats ---
-    const categories = await em.find(
-      Category,
-      {event},
-      {orderBy: {order: "ASC"}},
-    );
+		// --- Revenue ---
+		const transactionList = await db.query.voteTransactions.findMany({
+			where: eq(voteTransactions.eventId, event.id),
+		});
+		const totalGross = transactionList.reduce(
+			(sum, t) => sum + t.totalAmount,
+			0,
+		);
+		const totalCommission = transactionList.reduce(
+			(sum, t) => sum + t.crowndCommission,
+			0,
+		);
+		const revenueNet = totalGross - totalCommission;
 
-    const categoriesData = await Promise.all(
-      categories.map(async (cat) => {
-        const catVotes = votes
-          .filter((v) => (v.category as any).id === cat.id)
-          .reduce((sum, v) => sum + v.voteCount, 0);
-        const nomineeCount = await em.count(Nominee, {category: cat});
-        return {
-          id: cat.id,
-          icon: cat.emoji ?? "📂",
-          name: cat.name,
-          description: cat.description ?? "",
-          nominees: nomineeCount,
-          type: cat.voteType as "paid" | "free",
-          votes: catVotes,
-          active: cat.isActive,
-          order: cat.order,
-        };
-      }),
-    );
+		// --- Categories + stats ---
+		const categoriesData = event.categories.map((cat) => {
+			const catVotes = voteList
+				.filter((v) => v.categoryId === cat.id)
+				.reduce((sum, v) => sum + v.voteCount, 0);
+			const nomineeCount = event.nominees.filter(
+				(n) => n.categoryId === cat.id,
+			).length;
+			return {
+				id: cat.id,
+				icon: cat.emoji ?? "📂",
+				name: cat.name,
+				description: cat.description ?? "",
+				nominees: nomineeCount,
+				type: cat.voteType as "paid" | "free",
+				votes: catVotes,
+				active: cat.isActive,
+				order: cat.order,
+			};
+		});
 
-    const activeCategories = categories.filter((c) => c.isActive).length;
+		const activeCategories = event.categories.filter(
+			(c) => c.isActive,
+		).length;
 
-    // --- Leaderboard ---
-    const nominees = await em.find(
-      Nominee,
-      {event},
-      {populate: ["category"]},
-    );
+		// --- Leaderboard ---
+		const nomineeVoteMap = new Map<string, number>();
+		for (const v of voteList) {
+			nomineeVoteMap.set(
+				v.nomineeId,
+				(nomineeVoteMap.get(v.nomineeId) ?? 0) + v.voteCount,
+			);
+		}
 
-    const nomineeVoteMap = new Map<string, number>();
-    for (const v of votes) {
-      const nid = (v.nominee as any).id;
-      nomineeVoteMap.set(nid, (nomineeVoteMap.get(nid) ?? 0) + v.voteCount);
-    }
+		const topVotes = Math.max(...Array.from(nomineeVoteMap.values()), 1);
+		const leaderboard = event.nominees
+			.map((n) => ({ nominee: n, votes: nomineeVoteMap.get(n.id) ?? 0 }))
+			.sort((a, b) => b.votes - a.votes)
+			.slice(0, 10)
+			.map(({ nominee, votes: nVotes }, i) => ({
+				rank: i + 1,
+				emoji: nominee.category?.emoji ?? "🏆",
+				name: nominee.name,
+				category: nominee.category?.name ?? "—",
+				votes: nVotes,
+				percentage: Math.round((nVotes / topVotes) * 100),
+			}));
 
-    const topVotes = Math.max(...Array.from(nomineeVoteMap.values()), 1);
-    const leaderboard = nominees
-      .map((n) => ({nominee: n, votes: nomineeVoteMap.get(n.id) ?? 0}))
-      .sort((a, b) => b.votes - a.votes)
-      .slice(0, 10)
-      .map(({nominee, votes}, i) => ({
-        rank: i + 1,
-        emoji: (nominee.category as any)?.emoji ?? "🏆",
-        name: nominee.name,
-        category: (nominee.category as any)?.name ?? "—",
-        votes,
-        percentage: Math.round((votes / topVotes) * 100),
-      }));
+		// --- Closing date / days remaining ---
+		const closeAt = moment(event.votingCloseAt);
+		const daysRemaining = Math.max(0, closeAt.diff(moment(), "days"));
 
-    // --- Closing date / days remaining ---
-    const closeAt = moment(event.votingCloseAt);
-    const daysRemaining = Math.max(0, closeAt.diff(moment(), "days"));
+		// --- Paid votes detection ---
+		const hasPaidVotes = event.categories.some(
+			(c) => c.voteType === VoteTypeEnum.PAID,
+		);
+		const pricePerVote = event.categories.find(
+			(c) => c.voteType === VoteTypeEnum.PAID,
+		)?.pricePerVote;
 
-    // --- Paid votes detection ---
-    const hasPaidVotes = categories.some((c) => c.voteType === VoteTypeEnum.PAID);
-    const pricePerVote = categories.find((c) => c.voteType === VoteTypeEnum.PAID)?.pricePerVote;
+		// --- Full nominees for edit form ---
+		const nomineesForEdit = event.nominees.map((n) => ({
+			id: String(n.id),
+			categoryId: String(n.categoryId),
+			name: n.name,
+			bio: n.bio ?? "",
+			photoUrl: n.photoUrl ?? "",
+			active: n.isActive,
+		}));
 
-    // --- Full nominees for edit form ---
-    const nomineesForEdit = nominees.map((n) => ({
-      id: String(n.id),
-      categoryId: String((n.category as any).id),
-      name: n.name,
-      bio: n.bio ?? "",
-      photoUrl: n.photoUrl ?? "",
-      active: n.isActive,
-    }));
-
-    return {
-      event: {
-        id: event.id,
-        name: event.name,
-        description: event.description ?? "",
-        emoji: event.emoji,
-        status: statusToUI(event.status),
-        slug: event.slug,
-        location: event.location ?? "",
-        nominees: nominees.length,
-        closingDate: closeAt.format("D MMM"),
-        votingOpenAt: moment(event.votingOpenAt).format("YYYY-MM-DD"),
-        votingCloseAt: moment(event.votingCloseAt).format("YYYY-MM-DD"),
-        ceremonyAt: event.ceremonyAt ? moment(event.ceremonyAt).format("YYYY-MM-DD") : "",
-        categories: categories.length,
-        daysRemaining,
-        votes: {total: totalVotes, todayIncrease: votesToday},
-        revenue: {net: revenueNet, trend: "up" as const},
-        categoriesActive: activeCategories,
-        categoriesTotal: categories.length,
-        settings: {
-          paidVotes: hasPaidVotes,
-          pricePerVote,
-          publicResults: event.allowPublicResults,
-          jury: event.juryEnabled,
-          requireAccount: event.requireAccount,
-          juryWeight: event.juryWeight,
-        },
-      },
-      categories: categoriesData,
-      leaderboard,
-      nomineesForEdit,
-    };
-  });
-
+		return {
+			event: {
+				id: event.id,
+				name: event.name,
+				description: event.description ?? "",
+				emoji: event.emoji,
+				status: statusToUI(event.status),
+				slug: event.slug,
+				location: event.location ?? "",
+				nominees: event.nominees.length,
+				closingDate: closeAt.format("D MMM"),
+				votingOpenAt: moment(event.votingOpenAt).format("YYYY-MM-DD"),
+				votingCloseAt: moment(event.votingCloseAt).format("YYYY-MM-DD"),
+				ceremonyAt: event.ceremonyAt
+					? moment(event.ceremonyAt).format("YYYY-MM-DD")
+					: "",
+				categories: event.categories.length,
+				daysRemaining,
+				votes: { total: totalVotes, todayIncrease: votesToday },
+				revenue: { net: revenueNet, trend: "up" as const },
+				categoriesActive: activeCategories,
+				categoriesTotal: event.categories.length,
+				settings: {
+					paidVotes: hasPaidVotes,
+					pricePerVote: pricePerVote ?? undefined,
+					publicResults: event.allowPublicResults,
+					jury: event.juryEnabled,
+					requireAccount: event.requireAccount,
+					juryWeight: event.juryWeight,
+				},
+			},
+			categories: categoriesData,
+			leaderboard,
+			nomineesForEdit,
+		};
+	});
 
 /**
  * Check if a slug is available (not taken by another event)
  */
-export const checkSlugAvailability = createServerFn({method: "POST"})
-  .inputValidator(z.object({slug: z.string(), excludeEventId: z.string().optional()}))
-  .handler(async ({data}) => {
-    const em = await getEm();
-    const existing = await em.findOne(Event, {slug: data.slug});
-    const available = !existing || (!!data.excludeEventId && existing.id === data.excludeEventId);
-    return {available};
-  });
+export const checkSlugAvailability = createServerFn({ method: "POST" })
+	.validator(
+		z.object({ slug: z.string(), excludeEventId: z.string().optional() }),
+	)
+	.handler(async ({ data }) => {
+		const existing = await db.query.events.findFirst({
+			where: eq(events.slug, data.slug),
+		});
+		const available =
+			!existing ||
+			(!!data.excludeEventId && existing.id === data.excludeEventId);
+		return { available };
+	});
 
 /**
  * Publish a draft event (draft → active)
  */
-export const publishEvent = createServerFn({method: "POST"})
-  .inputValidator(z.object({eventId: z.string()}))
-  .handler(async ({data}) => {
-    const {user} = await ensureSession();
-    const em = await getEm();
+export const publishEvent = createServerFn({ method: "POST" })
+	.validator(z.object({ eventId: z.string() }))
+	.handler(async ({ data }) => {
+		const { user } = await ensureSession();
 
-    const event = await em.findOneOrFail(Event, data.eventId);
-    if ((event.organizer as any).id !== user.id) throw new Error("Accès refusé.");
-    if (event.status !== EventStatusEnum.DRAFT) throw new Error("Seuls les événements en brouillon peuvent être publiés.");
+		const event = await db.query.events.findFirst({
+			where: eq(events.id, data.eventId),
+		});
+		if (!event) throw new Error("Événement introuvable.");
+		if (event.organizerId !== user.id) throw new Error("Accès refusé.");
+		if (event.status !== EventStatusEnum.DRAFT)
+			throw new Error(
+				"Seuls les événements en brouillon peuvent être publiés.",
+			);
 
-    event.status = EventStatusEnum.ACTIVE;
-    await em.flush();
-    return {success: true};
-  });
+		await db
+			.update(events)
+			.set({ status: EventStatusEnum.ACTIVE })
+			.where(eq(events.id, data.eventId));
+
+		return { success: true };
+	});
 
 /**
  * Unpublish a live event (active → draft)
  */
-export const unpublishEvent = createServerFn({method: "POST"})
-  .inputValidator(z.object({eventId: z.string()}))
-  .handler(async ({data}) => {
-    const {user} = await ensureSession();
-    const em = await getEm();
+export const unpublishEvent = createServerFn({ method: "POST" })
+	.validator(z.object({ eventId: z.string() }))
+	.handler(async ({ data }) => {
+		const { user } = await ensureSession();
 
-    const event = await em.findOneOrFail(Event, data.eventId);
-    if ((event.organizer as any).id !== user.id) throw new Error("Accès refusé.");
-    if (event.status !== EventStatusEnum.ACTIVE) throw new Error("Seuls les événements en ligne peuvent être repassés en brouillon.");
+		const event = await db.query.events.findFirst({
+			where: eq(events.id, data.eventId),
+		});
+		if (!event) throw new Error("Événement introuvable.");
+		if (event.organizerId !== user.id) throw new Error("Accès refusé.");
+		if (event.status !== EventStatusEnum.ACTIVE)
+			throw new Error(
+				"Seuls les événements en ligne peuvent être repassés en brouillon.",
+			);
 
-    event.status = EventStatusEnum.DRAFT;
-    await em.flush();
-    return {success: true};
-  });
+		await db
+			.update(events)
+			.set({ status: EventStatusEnum.DRAFT })
+			.where(eq(events.id, data.eventId));
+
+		return { success: true };
+	});
 
 /**
  * Update basic info of an existing event (organizer must own it)
  */
-export const updateEvent = createServerFn({method: "POST"})
-  .inputValidator(
-    z.object({
-      eventId: z.string(),
-      name: z.string().min(2),
-      description: z.string().optional(),
-      slug: z.string().min(2).regex(/^[a-z0-9-]+$/),
-      votingOpenAt: z.string(),
-      votingCloseAt: z.string(),
-      ceremonyAt: z.string().optional(),
-      allowPublicResults: z.boolean(),
-    }),
-  )
-  .handler(async ({data}) => {
-    const {user} = await ensureSession();
-    const em = await getEm();
+export const updateEvent = createServerFn({ method: "POST" })
+	.validator(
+		z.object({
+			eventId: z.string(),
+			name: z.string().min(2),
+			description: z.string().optional(),
+			slug: z
+				.string()
+				.min(2)
+				.regex(/^[a-z0-9-]+$/),
+			votingOpenAt: z.string(),
+			votingCloseAt: z.string(),
+			ceremonyAt: z.string().optional(),
+			allowPublicResults: z.boolean(),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const { user } = await ensureSession();
 
-    const event = await em.findOneOrFail(Event, data.eventId);
-    if ((event.organizer as any).id !== user.id) throw new Error("Accès refusé.");
+		const event = await db.query.events.findFirst({
+			where: eq(events.id, data.eventId),
+		});
+		if (!event) throw new Error("Événement introuvable.");
+		if (event.organizerId !== user.id) throw new Error("Accès refusé.");
 
-    event.name = data.name.trim();
-    if (data.description !== undefined) event.description = data.description;
-    event.slug = data.slug;
-    event.votingOpenAt = new Date(data.votingOpenAt);
-    event.votingCloseAt = new Date(data.votingCloseAt);
-    event.ceremonyAt = data.ceremonyAt ? new Date(data.ceremonyAt) : undefined;
-    event.allowPublicResults = data.allowPublicResults;
+		await db
+			.update(events)
+			.set({
+				name: data.name.trim(),
+				description: data.description,
+				slug: data.slug,
+				votingOpenAt: new Date(data.votingOpenAt),
+				votingCloseAt: new Date(data.votingCloseAt),
+				ceremonyAt: data.ceremonyAt
+					? new Date(data.ceremonyAt)
+					: undefined,
+				allowPublicResults: data.allowPublicResults,
+			})
+			.where(eq(events.id, data.eventId));
 
-    await em.flush();
-    return {success: true};
-  });
+		return { success: true };
+	});
 
 /**
  * Create a new event with categories and nominees, deduct credits from organizer
  */
-export const createEvent = createServerFn({method: "POST"})
-  .inputValidator(newEventValidator)
-  .handler(async ({data}) => {
-    const {user} = await ensureSession();
-    const em = await getEm();
+export const createEvent = createServerFn({ method: "POST" })
+	.validator(newEventValidator)
+	.handler(async ({ data }) => {
+		const { user } = await ensureSession();
 
-    const organizer = await em.findOneOrFail(User, user.id);
+		const baseCost = 10;
+		const paidVotesCost = data.step4.voteType === VoteTypeEnum.PAID ? 5 : 0;
+		const juryCost = data.step4.juryEnabled ? 3 : 0;
+		const totalCost = baseCost + paidVotesCost + juryCost;
 
-    const baseCost = 10;
-    const paidVotesCost = data.step4.voteType === VoteTypeEnum.PAID ? 5 : 0;
-    const juryCost = data.step4.juryEnabled ? 3 : 0;
-    const totalCost = baseCost + paidVotesCost + juryCost;
+		return await db.transaction(async (tx) => {
+			const organizer = await tx.query.users.findFirst({
+				where: eq(users.id, user.id),
+			});
+			if (!organizer) throw new Error("Organisateur introuvable.");
 
-    if (organizer.creditBalance < totalCost) {
-      throw new Error(
-        `Crédits insuffisants. Requis : ${totalCost}, disponible : ${organizer.creditBalance}.`,
-      );
-    }
+			if (organizer.creditBalance < totalCost) {
+				throw new Error(
+					`Crédits insuffisants. Requis : ${totalCost}, disponible : ${organizer.creditBalance}.`,
+				);
+			}
 
-    const event = em.create(Event, {
-      organizer,
-      name: data.step1.name,
-      description: data.step1.description,
-      slug: data.step1.slug,
-      emoji: data.step1.emoji,
-      location: data.step1.location,
-      votingOpenAt: new Date(data.step1.votingOpenAt),
-      votingCloseAt: new Date(data.step1.votingCloseAt),
-      ceremonyAt: data.step1.ceremonyAt ? new Date(data.step1.ceremonyAt) : undefined,
-      status: EventStatusEnum.DRAFT,
-      allowPublicResults: data.step4.publicResults,
-      requireAccount: data.step4.requireAccount,
-      juryEnabled: data.step4.juryEnabled,
-      juryWeight: data.step4.juryWeight,
-      creditsCost: totalCost,
-    });
+			const [newEvent] = await tx
+				.insert(events)
+				.values({
+					organizerId: organizer.id,
+					name: data.step1.name,
+					description: data.step1.description,
+					slug: data.step1.slug,
+					emoji: data.step1.emoji,
+					location: data.step1.location,
+					votingOpenAt: new Date(data.step1.votingOpenAt),
+					votingCloseAt: new Date(data.step1.votingCloseAt),
+					ceremonyAt: data.step1.ceremonyAt
+						? new Date(data.step1.ceremonyAt)
+						: undefined,
+					status: EventStatusEnum.DRAFT,
+					allowPublicResults: data.step4.publicResults,
+					requireAccount: data.step4.requireAccount,
+					juryEnabled: data.step4.juryEnabled,
+					juryWeight: data.step4.juryWeight,
+					creditsCost: totalCost,
+				})
+				.returning();
 
-    // Create categories and map temp form IDs to real entities
-    const categoryMap = new Map<string, ReturnType<typeof em.create<Category>>>();
-    for (let i = 0; i < data.step2.categories.length; i++) {
-      const cat = data.step2.categories[i];
-      const category = em.create(Category, {
-        event,
-        name: cat.name,
-        description: cat.description,
-        emoji: cat.emoji,
-        isActive: cat.active,
-        order: cat.order ?? i,
-        voteType: data.step4.voteType === VoteTypeEnum.PAID ? VoteTypeEnum.PAID : VoteTypeEnum.FREE,
-        pricePerVote: data.step4.voteType === VoteTypeEnum.PAID ? data.step4.pricePerVote : undefined,
-      });
-      categoryMap.set(cat.id, category);
-    }
+			const categoryIdMap = new Map<string, string>(); // formId -> realId
 
-    // Create nominees linked to their real category entity
-    if (data.step3.nominees && data.step3.nominees.length > 0) {
-      for (const nom of data.step3.nominees) {
-        const category = categoryMap.get(nom.categoryId);
-        if (!category) continue;
-        em.create(Nominee, {
-          event,
-          category,
-          name: nom.name,
-          bio: nom.bio,
-          photoUrl: nom.photoUrl,
-          isActive: nom.active,
-        });
-      }
-    }
+			for (let i = 0; i < data.step2.categories.length; i++) {
+				const cat = data.step2.categories[i];
+				const [newCat] = await tx
+					.insert(categories)
+					.values({
+						eventId: newEvent.id,
+						name: cat.name,
+						description: cat.description,
+						emoji: cat.emoji,
+						isActive: cat.active,
+						order: cat.order ?? i,
+						voteType:
+							data.step4.voteType === VoteTypeEnum.PAID
+								? VoteTypeEnum.PAID
+								: VoteTypeEnum.FREE,
+						pricePerVote:
+							data.step4.voteType === VoteTypeEnum.PAID
+								? data.step4.pricePerVote
+								: undefined,
+					})
+					.returning();
+				categoryIdMap.set(cat.id, newCat.id);
+			}
 
-    // Deduct credits and record the transaction
-    organizer.creditBalance -= totalCost;
-    em.create(CreditTransaction, {
-      organizer,
-      amount: 0,
-      creditCount: -totalCost,
-      type: CreditTransactionTypeEnum.DEDUCTION,
-      description: `Création événement : ${data.step1.name}`,
-    });
+			if (data.step3.nominees && data.step3.nominees.length > 0) {
+				for (const nom of data.step3.nominees) {
+					const realCategoryId = categoryIdMap.get(nom.categoryId);
+					if (!realCategoryId) continue;
+					await tx.insert(nominees).values({
+						eventId: newEvent.id,
+						categoryId: realCategoryId,
+						name: nom.name,
+						bio: nom.bio,
+						photoUrl: nom.photoUrl,
+						isActive: nom.active,
+					});
+				}
+			}
 
-    await em.flush();
+			// Deduct credits and record the transaction
+			await tx
+				.update(users)
+				.set({ creditBalance: organizer.creditBalance - totalCost })
+				.where(eq(users.id, organizer.id));
 
-    return {success: true, eventId: event.id, slug: event.slug};
-  });
+			await tx.insert(creditTransactions).values({
+				organizerId: organizer.id,
+				amount: 0,
+				creditCount: -totalCost,
+				type: CreditTransactionTypeEnum.DEDUCTION,
+				description: `Création événement : ${data.step1.name}`,
+			});
+
+			return { success: true, eventId: newEvent.id, slug: newEvent.slug };
+		});
+	});
 
 /**
  * Full update of an existing event: base info + categories upsert + nominees upsert (no credit deduction)
  */
-export const updateEventFull = createServerFn({method: "POST"})
-  .inputValidator(
-    z.object({
-      eventId: z.string(),
-      step1: z.object({
-        name: z.string().min(2),
-        description: z.string().optional(),
-        slug: z.string().min(2).regex(/^[a-z0-9-]+$/),
-        emoji: z.string().optional(),
-        location: z.string().optional(),
-        votingOpenAt: z.string(),
-        votingCloseAt: z.string(),
-        ceremonyAt: z.string().optional(),
-      }),
-      step2: z.object({
-        categories: z.array(
-          z.object({
-            id: z.string(),
-            name: z.string().min(1),
-            description: z.string().optional(),
-            emoji: z.string(),
-            active: z.boolean(),
-            order: z.number().optional(),
-          }),
-        ),
-      }),
-      step3: z.object({
-        nominees: z
-          .array(
-            z.object({
-              id: z.string(),
-              categoryId: z.string(),
-              name: z.string().min(1),
-              bio: z.string().optional(),
-              photoUrl: z.string().optional(),
-              active: z.boolean(),
-            }),
-          )
-          .optional(),
-      }),
-      step4: z.object({
-        voteType: z.string(),
-        pricePerVote: z.number().optional(),
-        requireAccount: z.boolean(),
-        identificationMethod: z.string().optional(),
-        juryEnabled: z.boolean(),
-        juryWeight: z.number(),
-        publicResults: z.boolean(),
-      }),
-    }),
-  )
-  .handler(async ({data}) => {
-    const {user} = await ensureSession();
-    const em = await getEm();
+export const updateEventFull = createServerFn({ method: "POST" })
+	.validator(
+		z.object({
+			eventId: z.string(),
+			step1: z.object({
+				name: z.string().min(2),
+				description: z.string().optional(),
+				slug: z
+					.string()
+					.min(2)
+					.regex(/^[a-z0-9-]+$/),
+				emoji: z.string().optional(),
+				location: z.string().optional(),
+				votingOpenAt: z.string(),
+				votingCloseAt: z.string(),
+				ceremonyAt: z.string().optional(),
+			}),
+			step2: z.object({
+				categories: z.array(
+					z.object({
+						id: z.string(),
+						name: z.string().min(1),
+						description: z.string().optional(),
+						emoji: z.string(),
+						active: z.boolean(),
+						order: z.number().optional(),
+					}),
+				),
+			}),
+			step3: z.object({
+				nominees: z
+					.array(
+						z.object({
+							id: z.string(),
+							categoryId: z.string(),
+							name: z.string().min(1),
+							bio: z.string().optional(),
+							photoUrl: z.string().optional(),
+							active: z.boolean(),
+						}),
+					)
+					.optional(),
+			}),
+			step4: z.object({
+				voteType: z.string(),
+				pricePerVote: z.number().optional(),
+				requireAccount: z.boolean(),
+				identificationMethod: z.string().optional(),
+				juryEnabled: z.boolean(),
+				juryWeight: z.number(),
+				publicResults: z.boolean(),
+			}),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const { user } = await ensureSession();
 
-    const event = await em.findOneOrFail(Event, data.eventId);
-    if ((event.organizer as any).id !== user.id) throw new Error("Accès refusé.");
+		return await db.transaction(async (tx) => {
+			const event = await tx.query.events.findFirst({
+				where: eq(events.id, data.eventId),
+			});
+			if (!event) throw new Error("Événement introuvable.");
+			if (event.organizerId !== user.id)
+				throw new Error("Accès refusé.");
 
-    // Update event base fields
-    event.name = data.step1.name.trim();
-    if (data.step1.description !== undefined) event.description = data.step1.description;
-    event.slug = data.step1.slug;
-    if (data.step1.emoji) event.emoji = data.step1.emoji;
-    if (data.step1.location !== undefined) event.location = data.step1.location;
-    event.votingOpenAt = new Date(data.step1.votingOpenAt);
-    event.votingCloseAt = new Date(data.step1.votingCloseAt);
-    event.ceremonyAt = data.step1.ceremonyAt ? new Date(data.step1.ceremonyAt) : undefined;
-    event.allowPublicResults = data.step4.publicResults;
-    event.requireAccount = data.step4.requireAccount;
-    event.juryEnabled = data.step4.juryEnabled;
-    event.juryWeight = data.step4.juryWeight;
+			// Update event base fields
+			await tx
+				.update(events)
+				.set({
+					name: data.step1.name.trim(),
+					description: data.step1.description,
+					slug: data.step1.slug,
+					emoji: data.step1.emoji ?? "🎉",
+					location: data.step1.location,
+					votingOpenAt: new Date(data.step1.votingOpenAt),
+					votingCloseAt: new Date(data.step1.votingCloseAt),
+					ceremonyAt: data.step1.ceremonyAt
+						? new Date(data.step1.ceremonyAt)
+						: undefined,
+					allowPublicResults: data.step4.publicResults,
+					requireAccount: data.step4.requireAccount,
+					juryEnabled: data.step4.juryEnabled,
+					juryWeight: data.step4.juryWeight,
+				})
+				.where(eq(events.id, data.eventId));
 
-    const existingCategories = await em.find(Category, {event});
-    const existingNominees = await em.find(Nominee, {event});
+			const existingCategories = await tx.query.categories.findMany({
+				where: eq(categories.eventId, data.eventId),
+			});
+			const existingNominees = await tx.query.nominees.findMany({
+				where: eq(nominees.eventId, data.eventId),
+			});
 
-    const existingCategoryIds = new Set(existingCategories.map((c) => c.id));
-    const keepCategoryIds = new Set<string>();
-    const categoryIdMap = new Map<string, Category>(); // formId -> entity
+			const existingCategoryIds = new Set(
+				existingCategories.map((c) => c.id),
+			);
+			const keepCategoryIds = new Set<string>();
+			const categoryIdMap = new Map<string, string>(); // formId -> realId
 
-    for (let i = 0; i < data.step2.categories.length; i++) {
-      const catData = data.step2.categories[i];
-      const isPaid = data.step4.voteType === VoteTypeEnum.PAID;
+			for (let i = 0; i < data.step2.categories.length; i++) {
+				const catData = data.step2.categories[i];
+				const isPaid = data.step4.voteType === VoteTypeEnum.PAID;
 
-      if (existingCategoryIds.has(catData.id)) {
-        // Existing category — update it
-        const existing = existingCategories.find((c) => c.id === catData.id)!;
-        existing.name = catData.name;
-        existing.description = catData.description;
-        existing.emoji = catData.emoji;
-        existing.isActive = catData.active;
-        existing.order = catData.order ?? i;
-        existing.voteType = isPaid ? VoteTypeEnum.PAID : VoteTypeEnum.FREE;
-        existing.pricePerVote = isPaid ? data.step4.pricePerVote : undefined;
-        keepCategoryIds.add(catData.id);
-        categoryIdMap.set(catData.id, existing);
-      } else {
-        // New category — create it
-        const newCat = em.create(Category, {
-          event,
-          name: catData.name,
-          description: catData.description,
-          emoji: catData.emoji,
-          isActive: catData.active,
-          order: catData.order ?? i,
-          voteType: isPaid ? VoteTypeEnum.PAID : VoteTypeEnum.FREE,
-          pricePerVote: isPaid ? data.step4.pricePerVote : undefined,
-        });
-        categoryIdMap.set(catData.id, newCat);
-      }
-    }
+				if (existingCategoryIds.has(catData.id)) {
+					// Existing category — update it
+					await tx
+						.update(categories)
+						.set({
+							name: catData.name,
+							description: catData.description,
+							emoji: catData.emoji,
+							isActive: catData.active,
+							order: catData.order ?? i,
+							voteType: isPaid
+								? VoteTypeEnum.PAID
+								: VoteTypeEnum.FREE,
+							pricePerVote: isPaid
+								? data.step4.pricePerVote
+								: undefined,
+						})
+						.where(eq(categories.id, catData.id));
+					keepCategoryIds.add(catData.id);
+					categoryIdMap.set(catData.id, catData.id);
+				} else {
+					// New category — create it
+					const [newCat] = await tx
+						.insert(categories)
+						.values({
+							eventId: data.eventId,
+							name: catData.name,
+							description: catData.description,
+							emoji: catData.emoji,
+							isActive: catData.active,
+							order: catData.order ?? i,
+							voteType: isPaid
+								? VoteTypeEnum.PAID
+								: VoteTypeEnum.FREE,
+							pricePerVote: isPaid
+								? data.step4.pricePerVote
+								: undefined,
+						})
+						.returning();
+					keepCategoryIds.add(newCat.id);
+					categoryIdMap.set(catData.id, newCat.id);
+				}
+			}
 
-    // Track which category IDs are being deleted
-    const deletedCategoryIds = new Set<string>(
-      existingCategories.filter((c) => !keepCategoryIds.has(c.id)).map((c) => c.id),
-    );
+			// Delete categories that are no longer kept
+			const deletedCategoryIds = existingCategories
+				.filter((c) => !keepCategoryIds.has(c.id))
+				.map((c) => c.id);
 
-    // Remove nominees belonging to deleted categories
-    for (const nom of existingNominees) {
-      if (deletedCategoryIds.has((nom.category as any).id)) {
-        em.remove(nom);
-      }
-    }
+			if (deletedCategoryIds.length > 0) {
+				await tx
+					.delete(nominees)
+					.where(inArray(nominees.categoryId, deletedCategoryIds));
+				await tx
+					.delete(categories)
+					.where(inArray(categories.id, deletedCategoryIds));
+			}
 
-    // Remove deleted categories
-    for (const cat of existingCategories) {
-      if (deletedCategoryIds.has(cat.id)) {
-        em.remove(cat);
-      }
-    }
+			// Upsert nominees
+			const existingNomineeIds = new Set(
+				existingNominees.map((n) => n.id),
+			);
+			const keepNomineeIds = new Set<string>();
 
-    // Upsert nominees
-    const existingNomineeIds = new Set(existingNominees.map((n) => n.id));
-    const keepNomineeIds = new Set<string>();
-    for (const nomData of data.step3?.nominees ?? []) {
-      const targetCategory = categoryIdMap.get(nomData.categoryId);
-      if (!targetCategory) continue;
+			for (const nomData of data.step3?.nominees ?? []) {
+				const realCategoryId = categoryIdMap.get(nomData.categoryId);
+				if (!realCategoryId) continue;
 
-      if (existingNomineeIds.has(nomData.id)) {
-        // Existing nominee — update it
-        const existing = existingNominees.find((n) => n.id === nomData.id)!;
-        if (!deletedCategoryIds.has((existing.category as any).id)) {
-          existing.name = nomData.name;
-          existing.bio = nomData.bio;
-          existing.photoUrl = nomData.photoUrl;
-          existing.isActive = nomData.active;
-          existing.category = targetCategory;
-          keepNomineeIds.add(nomData.id);
-        }
-      } else {
-        // New nominee — create it
-        em.create(Nominee, {
-          event,
-          category: targetCategory,
-          name: nomData.name,
-          bio: nomData.bio,
-          photoUrl: nomData.photoUrl,
-          isActive: nomData.active,
-        });
-      }
-    }
+				if (existingNomineeIds.has(nomData.id)) {
+					if (!deletedCategoryIds.includes(realCategoryId)) {
+						await tx
+							.update(nominees)
+							.set({
+								name: nomData.name,
+								bio: nomData.bio,
+								photoUrl: nomData.photoUrl,
+								isActive: nomData.active,
+								categoryId: realCategoryId,
+							})
+							.where(eq(nominees.id, nomData.id));
+						keepNomineeIds.add(nomData.id);
+					}
+				} else {
+					const [newNom] = await tx
+						.insert(nominees)
+						.values({
+							eventId: data.eventId,
+							categoryId: realCategoryId,
+							name: nomData.name,
+							bio: nomData.bio,
+							photoUrl: nomData.photoUrl,
+							isActive: nomData.active,
+						})
+						.returning();
+					keepNomineeIds.add(newNom.id);
+				}
+			}
 
-    // Remove nominees not in submitted list (and not already removed via category deletion)
-    for (const nom of existingNominees) {
-      if (!deletedCategoryIds.has((nom.category as any).id) && !keepNomineeIds.has(nom.id)) {
-        em.remove(nom);
-      }
-    }
+			// Delete nominees not kept (that were for this event)
+			const nomineesToDelete = existingNominees
+				.filter(
+					(n) =>
+						!deletedCategoryIds.includes(n.categoryId) &&
+						!keepNomineeIds.has(n.id),
+				)
+				.map((n) => n.id);
 
-    await em.flush();
-    return {success: true};
-  });
+			if (nomineesToDelete.length > 0) {
+				await tx
+					.delete(nominees)
+					.where(inArray(nominees.id, nomineesToDelete));
+			}
+
+			return { success: true };
+		});
+	});

@@ -1,118 +1,108 @@
-import {createServerFn} from "@tanstack/react-start";
-import {VoteTypeEnum} from "#/enums/user.enum.ts";
-import {getEm, Vote} from "#/lib/db";
+import { VoteTypeEnum } from "#/enums/user.enum.ts";
+import { db, votes } from "#/lib/db";
+import { createServerFn } from "@tanstack/react-start";
+import { desc } from "drizzle-orm";
 import z from "zod";
 
 /**
  * Server function to get votes list with stats
  * Supports server-side pagination, search, and filtering
  */
-export const getAdminVotes = createServerFn({method: "POST"})
-  .inputValidator(
-    z.object({
-      page: z.number().optional().default(1),
-      limit: z.number().optional().default(10),
-      search: z.string().optional().default(""),
-      type: z.enum(VoteTypeEnum).optional().default(VoteTypeEnum.ALL),
-    })
-  )
-  .handler(async ({data}) => {
-    const em = await getEm();
+export const getAdminVotes = createServerFn({ method: "POST" })
+	.validator(
+		z.object({
+			page: z.number().optional().default(1),
+			limit: z.number().optional().default(10),
+			search: z.string().optional().default(""),
+			type: z.enum(VoteTypeEnum).optional().default(VoteTypeEnum.ALL),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const page = data?.page || 1;
+		const limit = data?.limit || 10;
+		const search = data?.search || "";
+		const type = data?.type || "all";
+		const offset = (page - 1) * limit;
 
-    // Parse and validate input with defaults
-    const page = data?.page || 1;
-    const limit = data?.limit || 10;
-    const search = data?.search || "";
-    const type = data?.type || "all";
+		try {
+			const allVotes = await db.query.votes.findMany({
+				with: {
+					nominee: true,
+					category: true,
+					event: true,
+					transaction: true,
+				},
+				orderBy: [desc(votes.createdAt)],
+			});
 
-    try {
-      // Build filter conditions
-      const where: Record<string, any> = {};
+			let filteredVotes = allVotes;
+			if (type === VoteTypeEnum.FREE) {
+				filteredVotes = filteredVotes.filter((v) => !v.isPaid);
+			} else if (type === VoteTypeEnum.PAID) {
+				filteredVotes = filteredVotes.filter((v) => v.isPaid);
+			}
 
-      // Filter by vote type (free/paid)
-      if (type === VoteTypeEnum.FREE) {
-        where.isPaid = false;
-      } else if (type === VoteTypeEnum.PAID) {
-        where.isPaid = true;
-      }
+			if (search) {
+				const lowerSearch = search.toLowerCase();
+				filteredVotes = filteredVotes.filter(
+					(v) =>
+						v.nominee.name.toLowerCase().includes(lowerSearch) ||
+						v.event.name.toLowerCase().includes(lowerSearch) ||
+						(v.voterEmail &&
+							v.voterEmail.toLowerCase().includes(lowerSearch)),
+				);
+			}
 
-      // Filter by search (nominee name or event name)
-      if (search) {
-        where.$or = [
-          {nominee: {name: {$ilike: `%${search}%`}}},
-          {event: {name: {$ilike: `%${search}%`}}},
-          {voterEmail: {$ilike: `%${search}%`}},
-        ];
-      }
+			const totalCount = filteredVotes.length;
+			const paginatedVotes = filteredVotes.slice(offset, offset + limit);
 
-      // Calculate pagination
-      const offset = (page - 1) * limit;
+			const votesData = paginatedVotes.map((vote) => ({
+				id: vote.id,
+				nominee: vote.nominee.name,
+				nomineePhoto: vote.nominee.photoUrl,
+				category: vote.category.name,
+				event: vote.event.name,
+				eventSlug: vote.event.slug,
+				voteCount: vote.voteCount,
+				isPaid: vote.isPaid,
+				voterEmail: vote.voterEmail,
+				voterPhone: vote.voterPhone,
+				totalAmount: vote.transaction?.totalAmount || 0,
+				votedAt: vote.createdAt.toLocaleDateString("fr-FR", {
+					day: "numeric",
+					month: "short",
+					year: "numeric",
+					hour: "2-digit",
+					minute: "2-digit",
+				}),
+			}));
 
-      // Get votes with count (server-side pagination)
-      const [votes, totalCount] = await em.findAndCount(Vote, where, {
-        populate: ["nominee", "category", "event", "transaction"],
-        orderBy: {createdAt: "DESC"},
-        limit,
-        offset,
-      });
+			const allFreeCount = allVotes.filter((v) => !v.isPaid).length;
+			const allPaidCount = allVotes.filter((v) => v.isPaid).length;
+			const allTotalCount = allVotes.length;
 
-      const votesData = votes.map((vote) => ({
-        id: vote.id,
-        nominee: vote.nominee.name,
-        nomineePhoto: vote.nominee.photoUrl,
-        category: vote.category.name,
-        event: vote.event.name,
-        eventSlug: vote.event.slug,
-        voteCount: vote.voteCount,
-        isPaid: vote.isPaid,
-        voterEmail: vote.voterEmail,
-        voterPhone: vote.voterPhone,
-        totalAmount: vote.transaction?.totalAmount || 0,
-        votedAt: vote.createdAt.toLocaleDateString("fr-FR", {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      }));
+			const totalRevenue = allVotes
+				.filter((v) => v.isPaid)
+				.reduce((sum, v) => sum + (v.transaction?.totalAmount || 0), 0);
 
-      // Calculate total stats (across all votes, not just current page)
-      const allFreeCount = await em.count(Vote, {isPaid: false});
-      const allPaidCount = await em.count(Vote, {isPaid: true});
-      const allTotalCount = await em.count(Vote);
+			const stats = {
+				total: allTotalCount,
+				free: allFreeCount,
+				paid: allPaidCount,
+				revenue: totalRevenue,
+			};
 
-      // Calculate total revenue from paid votes
-      const paidVotes = await em.find(
-        Vote,
-        {isPaid: true},
-        {
-          populate: ["transaction"],
-        }
-      );
-      const totalRevenue = paidVotes.reduce(
-        (sum, v) => sum + (v.transaction?.totalAmount || 0),
-        0
-      );
-
-      const stats = {
-        total: allTotalCount,
-        free: allFreeCount,
-        paid: allPaidCount,
-        revenue: totalRevenue,
-      };
-
-      return {
-        data: votesData,
-        stats,
-        pagination: {
-          page,
-          limit,
-          totalCount,
-          totalPages: Math.ceil(totalCount / limit),
-        },
-      };
-    } catch (error) {
-      throw error;
-    }
-  });
+			return {
+				data: votesData,
+				stats,
+				pagination: {
+					page,
+					limit,
+					totalCount,
+					totalPages: Math.ceil(totalCount / limit),
+				},
+			};
+		} catch (error) {
+			throw error;
+		}
+	});

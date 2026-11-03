@@ -2,7 +2,9 @@
 import type {PlatformSettingData} from "#/types/entities.ts";
 import {PlatformSettingsEnum} from "#/enums/settings.enum.ts";
 
-export const DEFAULT_EVENT_SETTINGS: Array<Pick<PlatformSettingData,"key"|"value"|"label"|"description"|"valueType"|"isDisabled">
+export const DEFAULT_EVENT_SETTINGS: Array<
+  Pick<PlatformSettingData, "key" | "value"> &
+  Partial<Pick<PlatformSettingData, "label" | "description" | "valueType" | "isDisabled">>
 > = [
   {
     key: PlatformSettingsEnum.commission_rate,

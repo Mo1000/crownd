@@ -9,74 +9,50 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
-import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
-import { Route as AccountSuspendedRouteImport } from './routes/account-suspended'
-import { Route as AccountPendingRouteImport } from './routes/account-pending'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as AuthedRouteImport } from './routes/_authed'
-import { Route as EventSlugRouteImport } from './routes/$eventSlug'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EventSlugRouteImport } from './routes/$eventSlug'
+import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AccountPendingRouteImport } from './routes/account-pending'
+import { Route as AccountSuspendedRouteImport } from './routes/account-suspended'
+import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
+import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
+import { Route as AuthedAdminRouteImport } from './routes/_authed/admin'
+import { Route as AuthedOrganizerRouteImport } from './routes/_authed/organizer'
+import { Route as ApiHelloRouteImport } from './routes/api/hello'
+import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as AuthRegisterRouteImport } from './routes/auth/register'
+import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
-import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
-import { Route as AuthRegisterRouteImport } from './routes/auth/register'
-import { Route as AuthLoginRouteImport } from './routes/auth/login'
-import { Route as ApiHelloRouteImport } from './routes/api/hello'
-import { Route as AuthedOrganizerRouteImport } from './routes/_authed/organizer'
-import { Route as AuthedAdminRouteImport } from './routes/_authed/admin'
-import { Route as AuthedOrganizerIndexRouteImport } from './routes/_authed/organizer/index'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as AuthedOrganizerSettingsRouteImport } from './routes/_authed/organizer/settings'
-import { Route as AuthedOrganizerRevenueRouteImport } from './routes/_authed/organizer/revenue'
-import { Route as AuthedOrganizerDashboardRouteImport } from './routes/_authed/organizer/dashboard'
-import { Route as AuthedOrganizerCreditsRouteImport } from './routes/_authed/organizer/credits'
-import { Route as AuthedAdminVotesRouteImport } from './routes/_authed/admin/votes'
-import { Route as AuthedAdminSettingsRouteImport } from './routes/_authed/admin/settings'
-import { Route as AuthedAdminRevenueRouteImport } from './routes/_authed/admin/revenue'
-import { Route as AuthedAdminReportsRouteImport } from './routes/_authed/admin/reports'
-import { Route as AuthedAdminPricingRouteImport } from './routes/_authed/admin/pricing'
-import { Route as AuthedAdminDashboardRouteImport } from './routes/_authed/admin/dashboard'
-import { Route as AuthedAdminCreditsRouteImport } from './routes/_authed/admin/credits'
-import { Route as AuthedAdminComplaintsRouteImport } from './routes/_authed/admin/complaints'
-import { Route as AuthedAdminCommissionsRouteImport } from './routes/_authed/admin/commissions'
-import { Route as AuthedAdminAuditLogsRouteImport } from './routes/_authed/admin/audit-logs'
 import { Route as AuthedAdminAdminsRouteImport } from './routes/_authed/admin/admins'
-import { Route as AuthedOrganizerEventsIndexRouteImport } from './routes/_authed/organizer/events/index'
-import { Route as AuthedAdminOrganizersIndexRouteImport } from './routes/_authed/admin/organizers/index'
+import { Route as AuthedAdminAuditLogsRouteImport } from './routes/_authed/admin/audit-logs'
+import { Route as AuthedAdminCommissionsRouteImport } from './routes/_authed/admin/commissions'
+import { Route as AuthedAdminComplaintsRouteImport } from './routes/_authed/admin/complaints'
+import { Route as AuthedAdminCreditsRouteImport } from './routes/_authed/admin/credits'
+import { Route as AuthedAdminDashboardRouteImport } from './routes/_authed/admin/dashboard'
+import { Route as AuthedAdminPricingRouteImport } from './routes/_authed/admin/pricing'
+import { Route as AuthedAdminReportsRouteImport } from './routes/_authed/admin/reports'
+import { Route as AuthedAdminRevenueRouteImport } from './routes/_authed/admin/revenue'
+import { Route as AuthedAdminSettingsRouteImport } from './routes/_authed/admin/settings'
+import { Route as AuthedAdminVotesRouteImport } from './routes/_authed/admin/votes'
+import { Route as AuthedOrganizerIndexRouteImport } from './routes/_authed/organizer/index'
+import { Route as AuthedOrganizerCreditsRouteImport } from './routes/_authed/organizer/credits'
+import { Route as AuthedOrganizerDashboardRouteImport } from './routes/_authed/organizer/dashboard'
+import { Route as AuthedOrganizerRevenueRouteImport } from './routes/_authed/organizer/revenue'
+import { Route as AuthedOrganizerSettingsRouteImport } from './routes/_authed/organizer/settings'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthedAdminEventsIndexRouteImport } from './routes/_authed/admin/events/index'
-import { Route as AuthedOrganizerEventsNewRouteImport } from './routes/_authed/organizer/events/new'
+import { Route as AuthedAdminOrganizersIndexRouteImport } from './routes/_authed/admin/organizers/index'
 import { Route as AuthedAdminOrganizersOrganizerIdRouteImport } from './routes/_authed/admin/organizers/$organizerId'
-import { Route as AuthedOrganizerEventsEditEventIdRouteImport } from './routes/_authed/organizer/events/edit/$eventId'
+import { Route as AuthedOrganizerEventsIndexRouteImport } from './routes/_authed/organizer/events/index'
+import { Route as AuthedOrganizerEventsNewRouteImport } from './routes/_authed/organizer/events/new'
 import { Route as AuthedOrganizerEventsDetailsEventIdRouteImport } from './routes/_authed/organizer/events/details/$eventId'
+import { Route as AuthedOrganizerEventsEditEventIdRouteImport } from './routes/_authed/organizer/events/edit/$eventId'
 
-const UnauthorizedRoute = UnauthorizedRouteImport.update({
-  id: '/unauthorized',
-  path: '/unauthorized',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RssDotxmlRoute = RssDotxmlRouteImport.update({
-  id: '/rss.xml',
-  path: '/rss.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AccountSuspendedRoute = AccountSuspendedRouteImport.update({
-  id: '/account-suspended',
-  path: '/account-suspended',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AccountPendingRoute = AccountPendingRouteImport.update({
-  id: '/account-pending',
-  path: '/account-pending',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthedRoute = AuthedRouteImport.update({
-  id: '/_authed',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventSlugRoute = EventSlugRouteImport.update({
@@ -84,9 +60,63 @@ const EventSlugRoute = EventSlugRouteImport.update({
   path: '/$eventSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthedRoute = AuthedRouteImport.update({
+  id: '/_authed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountPendingRoute = AccountPendingRouteImport.update({
+  id: '/account-pending',
+  path: '/account-pending',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountSuspendedRoute = AccountSuspendedRouteImport.update({
+  id: '/account-suspended',
+  path: '/account-suspended',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RssDotxmlRoute = RssDotxmlRouteImport.update({
+  id: '/rss.xml',
+  path: '/rss.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnauthorizedRoute = UnauthorizedRouteImport.update({
+  id: '/unauthorized',
+  path: '/unauthorized',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthedAdminRoute = AuthedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedOrganizerRoute = AuthedOrganizerRouteImport.update({
+  id: '/organizer',
+  path: '/organizer',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const ApiHelloRoute = ApiHelloRouteImport.update({
+  id: '/api/hello',
+  path: '/api/hello',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRegisterRoute = AuthRegisterRouteImport.update({
+  id: '/auth/register',
+  path: '/auth/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/auth/reset-password',
+  path: '/auth/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -99,54 +129,69 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
-  id: '/auth/reset-password',
-  path: '/auth/reset-password',
-  getParentRoute: () => rootRouteImport,
+const AuthedAdminAdminsRoute = AuthedAdminAdminsRouteImport.update({
+  id: '/admins',
+  path: '/admins',
+  getParentRoute: () => AuthedAdminRoute,
 } as any)
-const AuthRegisterRoute = AuthRegisterRouteImport.update({
-  id: '/auth/register',
-  path: '/auth/register',
-  getParentRoute: () => rootRouteImport,
+const AuthedAdminAuditLogsRoute = AuthedAdminAuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
+  getParentRoute: () => AuthedAdminRoute,
 } as any)
-const AuthLoginRoute = AuthLoginRouteImport.update({
-  id: '/auth/login',
-  path: '/auth/login',
-  getParentRoute: () => rootRouteImport,
+const AuthedAdminCommissionsRoute = AuthedAdminCommissionsRouteImport.update({
+  id: '/commissions',
+  path: '/commissions',
+  getParentRoute: () => AuthedAdminRoute,
 } as any)
-const ApiHelloRoute = ApiHelloRouteImport.update({
-  id: '/api/hello',
-  path: '/api/hello',
-  getParentRoute: () => rootRouteImport,
+const AuthedAdminComplaintsRoute = AuthedAdminComplaintsRouteImport.update({
+  id: '/complaints',
+  path: '/complaints',
+  getParentRoute: () => AuthedAdminRoute,
 } as any)
-const AuthedOrganizerRoute = AuthedOrganizerRouteImport.update({
-  id: '/organizer',
-  path: '/organizer',
-  getParentRoute: () => AuthedRoute,
+const AuthedAdminCreditsRoute = AuthedAdminCreditsRouteImport.update({
+  id: '/credits',
+  path: '/credits',
+  getParentRoute: () => AuthedAdminRoute,
 } as any)
-const AuthedAdminRoute = AuthedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthedRoute,
+const AuthedAdminDashboardRoute = AuthedAdminDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminPricingRoute = AuthedAdminPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminReportsRoute = AuthedAdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminRevenueRoute = AuthedAdminRevenueRouteImport.update({
+  id: '/revenue',
+  path: '/revenue',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminSettingsRoute = AuthedAdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminVotesRoute = AuthedAdminVotesRouteImport.update({
+  id: '/votes',
+  path: '/votes',
+  getParentRoute: () => AuthedAdminRoute,
 } as any)
 const AuthedOrganizerIndexRoute = AuthedOrganizerIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthedOrganizerRoute,
 } as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthedOrganizerSettingsRoute = AuthedOrganizerSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AuthedOrganizerRoute,
-} as any)
-const AuthedOrganizerRevenueRoute = AuthedOrganizerRevenueRouteImport.update({
-  id: '/revenue',
-  path: '/revenue',
+const AuthedOrganizerCreditsRoute = AuthedOrganizerCreditsRouteImport.update({
+  id: '/credits',
+  path: '/credits',
   getParentRoute: () => AuthedOrganizerRoute,
 } as any)
 const AuthedOrganizerDashboardRoute =
@@ -155,88 +200,31 @@ const AuthedOrganizerDashboardRoute =
     path: '/dashboard',
     getParentRoute: () => AuthedOrganizerRoute,
   } as any)
-const AuthedOrganizerCreditsRoute = AuthedOrganizerCreditsRouteImport.update({
-  id: '/credits',
-  path: '/credits',
-  getParentRoute: () => AuthedOrganizerRoute,
-} as any)
-const AuthedAdminVotesRoute = AuthedAdminVotesRouteImport.update({
-  id: '/votes',
-  path: '/votes',
-  getParentRoute: () => AuthedAdminRoute,
-} as any)
-const AuthedAdminSettingsRoute = AuthedAdminSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AuthedAdminRoute,
-} as any)
-const AuthedAdminRevenueRoute = AuthedAdminRevenueRouteImport.update({
+const AuthedOrganizerRevenueRoute = AuthedOrganizerRevenueRouteImport.update({
   id: '/revenue',
   path: '/revenue',
-  getParentRoute: () => AuthedAdminRoute,
+  getParentRoute: () => AuthedOrganizerRoute,
 } as any)
-const AuthedAdminReportsRoute = AuthedAdminReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
-  getParentRoute: () => AuthedAdminRoute,
+const AuthedOrganizerSettingsRoute = AuthedOrganizerSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthedOrganizerRoute,
 } as any)
-const AuthedAdminPricingRoute = AuthedAdminPricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
-  getParentRoute: () => AuthedAdminRoute,
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthedAdminDashboardRoute = AuthedAdminDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AuthedAdminRoute,
-} as any)
-const AuthedAdminCreditsRoute = AuthedAdminCreditsRouteImport.update({
-  id: '/credits',
-  path: '/credits',
-  getParentRoute: () => AuthedAdminRoute,
-} as any)
-const AuthedAdminComplaintsRoute = AuthedAdminComplaintsRouteImport.update({
-  id: '/complaints',
-  path: '/complaints',
-  getParentRoute: () => AuthedAdminRoute,
-} as any)
-const AuthedAdminCommissionsRoute = AuthedAdminCommissionsRouteImport.update({
-  id: '/commissions',
-  path: '/commissions',
-  getParentRoute: () => AuthedAdminRoute,
-} as any)
-const AuthedAdminAuditLogsRoute = AuthedAdminAuditLogsRouteImport.update({
-  id: '/audit-logs',
-  path: '/audit-logs',
-  getParentRoute: () => AuthedAdminRoute,
-} as any)
-const AuthedAdminAdminsRoute = AuthedAdminAdminsRouteImport.update({
-  id: '/admins',
-  path: '/admins',
-  getParentRoute: () => AuthedAdminRoute,
-} as any)
-const AuthedOrganizerEventsIndexRoute =
-  AuthedOrganizerEventsIndexRouteImport.update({
-    id: '/events/',
-    path: '/events/',
-    getParentRoute: () => AuthedOrganizerRoute,
-  } as any)
-const AuthedAdminOrganizersIndexRoute =
-  AuthedAdminOrganizersIndexRouteImport.update({
-    id: '/organizers/',
-    path: '/organizers/',
-    getParentRoute: () => AuthedAdminRoute,
-  } as any)
 const AuthedAdminEventsIndexRoute = AuthedAdminEventsIndexRouteImport.update({
   id: '/events/',
   path: '/events/',
   getParentRoute: () => AuthedAdminRoute,
 } as any)
-const AuthedOrganizerEventsNewRoute =
-  AuthedOrganizerEventsNewRouteImport.update({
-    id: '/events/new',
-    path: '/events/new',
-    getParentRoute: () => AuthedOrganizerRoute,
+const AuthedAdminOrganizersIndexRoute =
+  AuthedAdminOrganizersIndexRouteImport.update({
+    id: '/organizers/',
+    path: '/organizers/',
+    getParentRoute: () => AuthedAdminRoute,
   } as any)
 const AuthedAdminOrganizersOrganizerIdRoute =
   AuthedAdminOrganizersOrganizerIdRouteImport.update({
@@ -244,16 +232,28 @@ const AuthedAdminOrganizersOrganizerIdRoute =
     path: '/organizers/$organizerId',
     getParentRoute: () => AuthedAdminRoute,
   } as any)
-const AuthedOrganizerEventsEditEventIdRoute =
-  AuthedOrganizerEventsEditEventIdRouteImport.update({
-    id: '/events/edit/$eventId',
-    path: '/events/edit/$eventId',
+const AuthedOrganizerEventsIndexRoute =
+  AuthedOrganizerEventsIndexRouteImport.update({
+    id: '/events/',
+    path: '/events/',
+    getParentRoute: () => AuthedOrganizerRoute,
+  } as any)
+const AuthedOrganizerEventsNewRoute =
+  AuthedOrganizerEventsNewRouteImport.update({
+    id: '/events/new',
+    path: '/events/new',
     getParentRoute: () => AuthedOrganizerRoute,
   } as any)
 const AuthedOrganizerEventsDetailsEventIdRoute =
   AuthedOrganizerEventsDetailsEventIdRouteImport.update({
     id: '/events/details/$eventId',
     path: '/events/details/$eventId',
+    getParentRoute: () => AuthedOrganizerRoute,
+  } as any)
+const AuthedOrganizerEventsEditEventIdRoute =
+  AuthedOrganizerEventsEditEventIdRouteImport.update({
+    id: '/events/edit/$eventId',
+    path: '/events/edit/$eventId',
     getParentRoute: () => AuthedOrganizerRoute,
   } as any)
 
@@ -527,46 +527,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/unauthorized': {
-      id: '/unauthorized'
-      path: '/unauthorized'
-      fullPath: '/unauthorized'
-      preLoaderRoute: typeof UnauthorizedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rss.xml': {
-      id: '/rss.xml'
-      path: '/rss.xml'
-      fullPath: '/rss.xml'
-      preLoaderRoute: typeof RssDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/account-suspended': {
-      id: '/account-suspended'
-      path: '/account-suspended'
-      fullPath: '/account-suspended'
-      preLoaderRoute: typeof AccountSuspendedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/account-pending': {
-      id: '/account-pending'
-      path: '/account-pending'
-      fullPath: '/account-pending'
-      preLoaderRoute: typeof AccountPendingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authed': {
-      id: '/_authed'
-      path: ''
+    '/': {
+      id: '/'
+      path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof AuthedRouteImport
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$eventSlug': {
@@ -576,11 +541,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
+    '/_authed': {
+      id: '/_authed'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AuthedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account-pending': {
+      id: '/account-pending'
+      path: '/account-pending'
+      fullPath: '/account-pending'
+      preLoaderRoute: typeof AccountPendingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account-suspended': {
+      id: '/account-suspended'
+      path: '/account-suspended'
+      fullPath: '/account-suspended'
+      preLoaderRoute: typeof AccountSuspendedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rss.xml': {
+      id: '/rss.xml'
+      path: '/rss.xml'
+      fullPath: '/rss.xml'
+      preLoaderRoute: typeof RssDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unauthorized': {
+      id: '/unauthorized'
+      path: '/unauthorized'
+      fullPath: '/unauthorized'
+      preLoaderRoute: typeof UnauthorizedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authed/admin': {
+      id: '/_authed/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthedAdminRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/organizer': {
+      id: '/_authed/organizer'
+      path: '/organizer'
+      fullPath: '/organizer'
+      preLoaderRoute: typeof AuthedOrganizerRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/api/hello': {
+      id: '/api/hello'
+      path: '/api/hello'
+      fullPath: '/api/hello'
+      preLoaderRoute: typeof ApiHelloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/register': {
+      id: '/auth/register'
+      path: '/auth/register'
+      fullPath: '/auth/register'
+      preLoaderRoute: typeof AuthRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/reset-password': {
+      id: '/auth/reset-password'
+      path: '/auth/reset-password'
+      fullPath: '/auth/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/': {
@@ -597,151 +639,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/reset-password': {
-      id: '/auth/reset-password'
-      path: '/auth/reset-password'
-      fullPath: '/auth/reset-password'
-      preLoaderRoute: typeof AuthResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/register': {
-      id: '/auth/register'
-      path: '/auth/register'
-      fullPath: '/auth/register'
-      preLoaderRoute: typeof AuthRegisterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/login': {
-      id: '/auth/login'
-      path: '/auth/login'
-      fullPath: '/auth/login'
-      preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/hello': {
-      id: '/api/hello'
-      path: '/api/hello'
-      fullPath: '/api/hello'
-      preLoaderRoute: typeof ApiHelloRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authed/organizer': {
-      id: '/_authed/organizer'
-      path: '/organizer'
-      fullPath: '/organizer'
-      preLoaderRoute: typeof AuthedOrganizerRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/admin': {
-      id: '/_authed/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthedAdminRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/organizer/': {
-      id: '/_authed/organizer/'
-      path: '/'
-      fullPath: '/organizer/'
-      preLoaderRoute: typeof AuthedOrganizerIndexRouteImport
-      parentRoute: typeof AuthedOrganizerRoute
-    }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authed/organizer/settings': {
-      id: '/_authed/organizer/settings'
-      path: '/settings'
-      fullPath: '/organizer/settings'
-      preLoaderRoute: typeof AuthedOrganizerSettingsRouteImport
-      parentRoute: typeof AuthedOrganizerRoute
-    }
-    '/_authed/organizer/revenue': {
-      id: '/_authed/organizer/revenue'
-      path: '/revenue'
-      fullPath: '/organizer/revenue'
-      preLoaderRoute: typeof AuthedOrganizerRevenueRouteImport
-      parentRoute: typeof AuthedOrganizerRoute
-    }
-    '/_authed/organizer/dashboard': {
-      id: '/_authed/organizer/dashboard'
-      path: '/dashboard'
-      fullPath: '/organizer/dashboard'
-      preLoaderRoute: typeof AuthedOrganizerDashboardRouteImport
-      parentRoute: typeof AuthedOrganizerRoute
-    }
-    '/_authed/organizer/credits': {
-      id: '/_authed/organizer/credits'
-      path: '/credits'
-      fullPath: '/organizer/credits'
-      preLoaderRoute: typeof AuthedOrganizerCreditsRouteImport
-      parentRoute: typeof AuthedOrganizerRoute
-    }
-    '/_authed/admin/votes': {
-      id: '/_authed/admin/votes'
-      path: '/votes'
-      fullPath: '/admin/votes'
-      preLoaderRoute: typeof AuthedAdminVotesRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
-    '/_authed/admin/settings': {
-      id: '/_authed/admin/settings'
-      path: '/settings'
-      fullPath: '/admin/settings'
-      preLoaderRoute: typeof AuthedAdminSettingsRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
-    '/_authed/admin/revenue': {
-      id: '/_authed/admin/revenue'
-      path: '/revenue'
-      fullPath: '/admin/revenue'
-      preLoaderRoute: typeof AuthedAdminRevenueRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
-    '/_authed/admin/reports': {
-      id: '/_authed/admin/reports'
-      path: '/reports'
-      fullPath: '/admin/reports'
-      preLoaderRoute: typeof AuthedAdminReportsRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
-    '/_authed/admin/pricing': {
-      id: '/_authed/admin/pricing'
-      path: '/pricing'
-      fullPath: '/admin/pricing'
-      preLoaderRoute: typeof AuthedAdminPricingRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
-    '/_authed/admin/dashboard': {
-      id: '/_authed/admin/dashboard'
-      path: '/dashboard'
-      fullPath: '/admin/dashboard'
-      preLoaderRoute: typeof AuthedAdminDashboardRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
-    '/_authed/admin/credits': {
-      id: '/_authed/admin/credits'
-      path: '/credits'
-      fullPath: '/admin/credits'
-      preLoaderRoute: typeof AuthedAdminCreditsRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
-    '/_authed/admin/complaints': {
-      id: '/_authed/admin/complaints'
-      path: '/complaints'
-      fullPath: '/admin/complaints'
-      preLoaderRoute: typeof AuthedAdminComplaintsRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
-    '/_authed/admin/commissions': {
-      id: '/_authed/admin/commissions'
-      path: '/commissions'
-      fullPath: '/admin/commissions'
-      preLoaderRoute: typeof AuthedAdminCommissionsRouteImport
+    '/_authed/admin/admins': {
+      id: '/_authed/admin/admins'
+      path: '/admins'
+      fullPath: '/admin/admins'
+      preLoaderRoute: typeof AuthedAdminAdminsRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
     '/_authed/admin/audit-logs': {
@@ -751,11 +653,130 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminAuditLogsRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
-    '/_authed/admin/admins': {
-      id: '/_authed/admin/admins'
-      path: '/admins'
-      fullPath: '/admin/admins'
-      preLoaderRoute: typeof AuthedAdminAdminsRouteImport
+    '/_authed/admin/commissions': {
+      id: '/_authed/admin/commissions'
+      path: '/commissions'
+      fullPath: '/admin/commissions'
+      preLoaderRoute: typeof AuthedAdminCommissionsRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/complaints': {
+      id: '/_authed/admin/complaints'
+      path: '/complaints'
+      fullPath: '/admin/complaints'
+      preLoaderRoute: typeof AuthedAdminComplaintsRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/credits': {
+      id: '/_authed/admin/credits'
+      path: '/credits'
+      fullPath: '/admin/credits'
+      preLoaderRoute: typeof AuthedAdminCreditsRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/dashboard': {
+      id: '/_authed/admin/dashboard'
+      path: '/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AuthedAdminDashboardRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/pricing': {
+      id: '/_authed/admin/pricing'
+      path: '/pricing'
+      fullPath: '/admin/pricing'
+      preLoaderRoute: typeof AuthedAdminPricingRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/reports': {
+      id: '/_authed/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AuthedAdminReportsRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/revenue': {
+      id: '/_authed/admin/revenue'
+      path: '/revenue'
+      fullPath: '/admin/revenue'
+      preLoaderRoute: typeof AuthedAdminRevenueRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/settings': {
+      id: '/_authed/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AuthedAdminSettingsRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/votes': {
+      id: '/_authed/admin/votes'
+      path: '/votes'
+      fullPath: '/admin/votes'
+      preLoaderRoute: typeof AuthedAdminVotesRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/organizer/': {
+      id: '/_authed/organizer/'
+      path: '/'
+      fullPath: '/organizer/'
+      preLoaderRoute: typeof AuthedOrganizerIndexRouteImport
+      parentRoute: typeof AuthedOrganizerRoute
+    }
+    '/_authed/organizer/credits': {
+      id: '/_authed/organizer/credits'
+      path: '/credits'
+      fullPath: '/organizer/credits'
+      preLoaderRoute: typeof AuthedOrganizerCreditsRouteImport
+      parentRoute: typeof AuthedOrganizerRoute
+    }
+    '/_authed/organizer/dashboard': {
+      id: '/_authed/organizer/dashboard'
+      path: '/dashboard'
+      fullPath: '/organizer/dashboard'
+      preLoaderRoute: typeof AuthedOrganizerDashboardRouteImport
+      parentRoute: typeof AuthedOrganizerRoute
+    }
+    '/_authed/organizer/revenue': {
+      id: '/_authed/organizer/revenue'
+      path: '/revenue'
+      fullPath: '/organizer/revenue'
+      preLoaderRoute: typeof AuthedOrganizerRevenueRouteImport
+      parentRoute: typeof AuthedOrganizerRoute
+    }
+    '/_authed/organizer/settings': {
+      id: '/_authed/organizer/settings'
+      path: '/settings'
+      fullPath: '/organizer/settings'
+      preLoaderRoute: typeof AuthedOrganizerSettingsRouteImport
+      parentRoute: typeof AuthedOrganizerRoute
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authed/admin/events/': {
+      id: '/_authed/admin/events/'
+      path: '/events'
+      fullPath: '/admin/events/'
+      preLoaderRoute: typeof AuthedAdminEventsIndexRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/organizers/': {
+      id: '/_authed/admin/organizers/'
+      path: '/organizers'
+      fullPath: '/admin/organizers/'
+      preLoaderRoute: typeof AuthedAdminOrganizersIndexRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/organizers/$organizerId': {
+      id: '/_authed/admin/organizers/$organizerId'
+      path: '/organizers/$organizerId'
+      fullPath: '/admin/organizers/$organizerId'
+      preLoaderRoute: typeof AuthedAdminOrganizersOrganizerIdRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
     '/_authed/organizer/events/': {
@@ -765,20 +786,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedOrganizerEventsIndexRouteImport
       parentRoute: typeof AuthedOrganizerRoute
     }
-    '/_authed/admin/organizers/': {
-      id: '/_authed/admin/organizers/'
-      path: '/organizers'
-      fullPath: '/admin/organizers/'
-      preLoaderRoute: typeof AuthedAdminOrganizersIndexRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
-    '/_authed/admin/events/': {
-      id: '/_authed/admin/events/'
-      path: '/events'
-      fullPath: '/admin/events/'
-      preLoaderRoute: typeof AuthedAdminEventsIndexRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
     '/_authed/organizer/events/new': {
       id: '/_authed/organizer/events/new'
       path: '/events/new'
@@ -786,25 +793,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedOrganizerEventsNewRouteImport
       parentRoute: typeof AuthedOrganizerRoute
     }
-    '/_authed/admin/organizers/$organizerId': {
-      id: '/_authed/admin/organizers/$organizerId'
-      path: '/organizers/$organizerId'
-      fullPath: '/admin/organizers/$organizerId'
-      preLoaderRoute: typeof AuthedAdminOrganizersOrganizerIdRouteImport
-      parentRoute: typeof AuthedAdminRoute
+    '/_authed/organizer/events/details/$eventId': {
+      id: '/_authed/organizer/events/details/$eventId'
+      path: '/events/details/$eventId'
+      fullPath: '/organizer/events/details/$eventId'
+      preLoaderRoute: typeof AuthedOrganizerEventsDetailsEventIdRouteImport
+      parentRoute: typeof AuthedOrganizerRoute
     }
     '/_authed/organizer/events/edit/$eventId': {
       id: '/_authed/organizer/events/edit/$eventId'
       path: '/events/edit/$eventId'
       fullPath: '/organizer/events/edit/$eventId'
       preLoaderRoute: typeof AuthedOrganizerEventsEditEventIdRouteImport
-      parentRoute: typeof AuthedOrganizerRoute
-    }
-    '/_authed/organizer/events/details/$eventId': {
-      id: '/_authed/organizer/events/details/$eventId'
-      path: '/events/details/$eventId'
-      fullPath: '/organizer/events/details/$eventId'
-      preLoaderRoute: typeof AuthedOrganizerEventsDetailsEventIdRouteImport
       parentRoute: typeof AuthedOrganizerRoute
     }
   }

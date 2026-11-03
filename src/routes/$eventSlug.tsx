@@ -1,12 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "#/lib/query-keys";
 import { getPublicEventBySlug } from "#/services/public/event.public.api";
+import { castFreeVote } from "#/services/public/vote.public.api";
 import { ErrorState, LoadingState } from "#/components/states";
-import { ArrowLeft, Check, Crown, Share2 } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, Crown, Loader2, Share2 } from "lucide-react";
 import * as React from "react";
 import moment from "moment";
-import "moment/locale/fr";
 
 moment.locale("fr");
 
@@ -488,13 +488,58 @@ function NomineesView({
 	daysRemaining: number;
 	onBack: () => void;
 }) {
-	const [selectedNominee, setSelectedNominee] = React.useState<Nominee | null>(
-		null,
-	);
+	const [selectedNominee, setSelectedNominee] = React.useState<Nominee | null>(null);
 	const [sheetOpen, setSheetOpen] = React.useState(false);
 	const [selectedPack, setSelectedPack] = React.useState<number>(10);
 	const [customPackInput, setCustomPackInput] = React.useState<string>("");
 	const [paymentMethod, setPaymentMethod] = React.useState<"mtn" | "moov">("mtn");
+
+	// Voting flow state
+	const [voterEmail, setVoterEmail] = React.useState("");
+	const [voteStep, setVoteStep] = React.useState<"pack" | "email" | "success">("pack");
+	const [voteError, setVoteError] = React.useState<string | null>(null);
+
+	const queryClient = useQueryClient();
+	const castVote = useMutation({
+		mutationFn: () =>
+			castFreeVote({
+				data: {
+					nomineeId: selectedNominee!.id,
+					categoryId: category.id,
+					eventId: event.id,
+					voterEmail,
+				},
+			}),
+		onSuccess: () => {
+			setVoteStep("success");
+			setVoteError(null);
+			queryClient.invalidateQueries({ queryKey: queryKeys.public.eventBySlug(event.slug) });
+		},
+		onError: (err: Error) => {
+			if (err.message.includes("ALREADY_VOTED")) {
+				setVoteError("Vous avez déjà voté dans cette catégorie avec cet email.");
+			} else if (err.message.includes("EVENT_NOT_ACTIVE")) {
+				setVoteError("Les votes ne sont plus ouverts pour cet événement.");
+			} else {
+				setVoteError("Une erreur est survenue. Veuillez réessayer.");
+			}
+		},
+	});
+
+	const handleOpenVoteSheet = () => {
+		setVoteStep(isPaid ? "pack" : "email");
+		setVoteError(null);
+		setVoterEmail("");
+		setSheetOpen(true);
+	};
+
+	const handleCloseSheet = () => {
+		setSheetOpen(false);
+		if (voteStep === "success") {
+			setVoteStep(isPaid ? "pack" : "email");
+			setSelectedNominee(null);
+		}
+	};
 
 	const activePack = customPackInput !== "" ? (Number(customPackInput) || 0) : selectedPack;
 
@@ -729,7 +774,7 @@ function NomineesView({
 									</div>
 									{event.allowPublicResults && (
 										<div className="text-[15px] font-extrabold text-[#1A6BFF]">
-											{selectedNominee.voteCount.toLocaleString("fr-FR")}
+											{selectedNominee.voteCount.toLocaleString()}
 										</div>
 									)}
 								</div>
@@ -940,12 +985,18 @@ function NomineesView({
 				<button
 					type="button"
 					disabled={!selectedNominee}
-					onClick={() => setSheetOpen(true)}
+					onClick={selectedNominee ? handleOpenVoteSheet : undefined}
 					className="w-full py-3.5 rounded-lg text-[14px] font-bold text-white flex items-center justify-center gap-2 transition-all disabled:opacity-40"
 					style={{ background: "#1A6BFF" }}
 				>
-					👑{" "}
-					{selectedNominee ? `Voter pour ${selectedNominee.name} →` : "Choisissez un nominé"}
+					{castVote.isPending ? (
+						<Loader2 className="w-4 h-4 animate-spin" />
+					) : (
+						<>
+							👑{" "}
+							{selectedNominee ? `Voter pour ${selectedNominee.name} →` : "Choisissez un nominé"}
+						</>
+					)}
 				</button>
 			</div>
 
@@ -1082,7 +1133,82 @@ function NomineesView({
 								</>
 							)}
 
-							{/* Payment method */}
+							{voteStep === "success" ? (
+							/* ── Success state ── */
+							<div className="flex flex-col items-center py-6 text-center">
+								<div
+									className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
+									style={{ background: "rgba(34,197,94,.12)", border: "1px solid rgba(34,197,94,.25)" }}
+								>
+									<CheckCircle2 className="w-8 h-8" style={{ color: "#22C55E" }} />
+								</div>
+								<p
+									className="text-[22px] font-semibold mb-1.5"
+									style={{ fontFamily: "'Cormorant Garamond', serif", color: "#0A0A0A" }}
+								>
+									Vote enregistré !
+								</p>
+								<p className="text-[13px] mb-1" style={{ color: "#555" }}>
+									Votre vote pour{" "}
+									<span className="font-bold text-[#0A0A0A]">{selectedNominee.name}</span>{" "}
+									a bien été pris en compte.
+								</p>
+								<p className="text-[11px] mb-6" style={{ color: "#999" }}>
+									1 vote gratuit par catégorie et par email.
+								</p>
+								<button
+									type="button"
+									onClick={handleCloseSheet}
+									className="w-full py-3.5 rounded-xl text-[14px] font-bold text-white"
+									style={{ background: "#1A6BFF" }}
+								>
+									Continuer →
+								</button>
+							</div>
+						) : voteStep === "email" ? (
+							/* ── Email collection (free vote) ── */
+							<>
+								<p className="text-[11px] font-semibold mb-2" style={{ color: "#999" }}>
+									Votre adresse email
+								</p>
+								<input
+									type="email"
+									inputMode="email"
+									placeholder="votre@email.com"
+									value={voterEmail}
+									onChange={(e) => { setVoterEmail(e.target.value); setVoteError(null); }}
+									className="w-full px-4 py-3 rounded-xl text-[14px] outline-none mb-3"
+									style={{
+										border: voteError ? "1.5px solid #EF4444" : "1.5px solid rgba(26,107,255,.35)",
+										background: "#F7F7F5",
+										color: "#0A0A0A",
+									}}
+								/>
+								{voteError && (
+									<p className="text-[12px] mb-3" style={{ color: "#EF4444" }}>
+										{voteError}
+									</p>
+								)}
+								<p className="text-[10px] mb-5" style={{ color: "#999" }}>
+									1 vote gratuit par catégorie. Votre email ne sera jamais partagé.
+								</p>
+								<button
+									type="button"
+									disabled={!voterEmail.includes("@") || castVote.isPending}
+									onClick={() => castVote.mutate()}
+									className="w-full py-4 rounded-xl text-[15px] font-bold text-white flex items-center justify-center gap-2 disabled:opacity-40 transition-opacity"
+									style={{ background: "#1A6BFF" }}
+								>
+									{castVote.isPending ? (
+										<Loader2 className="w-5 h-5 animate-spin" />
+									) : (
+										<>👑 Confirmer mon vote</>
+									)}
+								</button>
+							</>
+						) : (
+							/* ── Paid: payment method + pay ── */
+							<>
 							<p className="text-[11px] font-semibold mb-2" style={{ color: "#999" }}>
 								Mode de paiement
 							</p>
@@ -1120,20 +1246,19 @@ function NomineesView({
 								))}
 							</div>
 
-							{/* Confirm button */}
 							<button
 								type="button"
-								disabled={isPaid && activePack <= 0}
+								disabled={activePack <= 0}
 								className="w-full py-4 rounded-xl text-[15px] font-bold text-white flex items-center justify-center gap-2 disabled:opacity-40"
 								style={{ background: "#1A6BFF" }}
 							>
 								👑{" "}
-								{isPaid
-									? activePack > 0
-										? `Payer ${(activePack * price).toLocaleString("fr-FR")} FCFA`
-										: "Entrez une quantité"
-									: `Voter pour ${selectedNominee.name}`}
+								{activePack > 0
+									? `Payer ${(activePack * price).toLocaleString("fr-FR")} FCFA`
+									: "Entrez une quantité"}
 							</button>
+							</>
+						)}
 						</div>
 					</div>
 				</>

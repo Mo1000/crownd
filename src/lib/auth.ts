@@ -1,20 +1,16 @@
-import { MikroORM } from "@mikro-orm/core";
-import { betterAuth } from "better-auth";
-import { mikroOrmAdapter } from "better-auth-mikro-orm";
-import "dotenv/config";
-import { jwt } from "better-auth/plugins";
-import mikroOrmConfig from "./db/mikro-orm.config";
+import { OrganizerStatusEnum } from "#/enums/user.enum.ts";
 import { env } from "#/lib/env";
+import { afterVerificationEmail } from "#/lib/servers/auth/better-auth.ts";
 import {
-	sendVerifyEmailToOrganizer,
-	sendResetPasswordEmail,
+  sendResetPasswordEmail,
+  sendVerifyEmailToOrganizer,
 } from "#/services/mail/mail.service";
-import {afterVerificationEmail} from "#/lib/servers/auth/better-auth.ts";
-import {OrganizerStatusEnum} from "#/enums/user.enum.ts";
-// import { tanstackStartCookies } from "better-auth/tanstack-start";
-
-// Initialize MikroORM synchronously for Better Auth (separate from server ORM)
-const orm = MikroORM.initSync(mikroOrmConfig);
+import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { betterAuth } from "better-auth";
+import { jwt } from "better-auth/plugins";
+import "dotenv/config";
+import { db } from "./db";
+import * as authSchema from "./db/auth.schema";
 
 export const auth = betterAuth({
   secret: env.auth.secret,
@@ -37,15 +33,23 @@ export const auth = betterAuth({
         verifyUrl: url,
       });
     },
-    async afterEmailVerification(user, ) {
-       afterVerificationEmail({data:{userId: user.id, }})
+    async afterEmailVerification(user) {
+      afterVerificationEmail({ data: { userId: user.id } });
     },
     sendOnSignUp: true,
-
   },
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 days
     updateAge: 60 * 60 * 24, // 1 day,
+  },
+  account: {
+    additionalFields: {
+      isActive: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+      },
+    },
   },
 
   user: {
@@ -89,10 +93,13 @@ export const auth = betterAuth({
     "https://app.crownd.io",
     "https://admin.crownd.io",
   ],
-  database: mikroOrmAdapter(orm),
+  database: drizzleAdapter(db, {
+    provider: "pg",
+    schema: {
+      ...authSchema,
+      user: authSchema.users,
+    },
+  }),
 
-  plugins: [
-    // tanstackStartCookies(),
-    jwt(),
-  ],
+  plugins: [jwt()],
 });

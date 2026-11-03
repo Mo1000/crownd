@@ -1,37 +1,29 @@
-import {createServerFn} from "@tanstack/react-start";
-import {Account, getEm, User} from "#/lib/db";
-import {z} from "zod";
-import {OrganizerStatusEnum} from "#/enums/user.enum.ts";
+import { OrganizerStatusEnum } from "#/enums/user.enum.ts";
+import { account, db, users } from "#/lib/db";
+import { createServerFn } from "@tanstack/react-start";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
 
-export const afterVerificationEmail = createServerFn({method: "POST"})
-  .inputValidator(z.object({
-    userId: z.string(),
-  }))
+export const afterVerificationEmail = createServerFn({ method: "POST" })
+	.validator(
+		z.object({
+			userId: z.string(),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const { userId } = data;
 
-  .handler(async ({data}) => {
-    const {userId} = data;
-    const em = await getEm()
+		await db
+			.update(users)
+			.set({ status: OrganizerStatusEnum.ACTIVE })
+			.where(eq(users.id, userId));
 
-    const isSuccessUser = await em.nativeUpdate(User, {id: userId}, {
-      status: OrganizerStatusEnum.ACTIVE
-    })
-    const isSuccessAccount = await em.nativeUpdate(Account, {
-      accountId: userId
-    }, {
-      isActive: true
-    })
+		await db
+			.update(account)
+			.set({ isActive: true })
+			.where(eq(account.accountId, userId));
 
-    const isSuccess = isSuccessUser === 1 && isSuccessAccount === 1
-
-    if (isSuccess) {
-      return {
-        success: true,
-      }
-    } else {
-      throw {
-        success: false,
-      }
-    }
-
-
-  });
+		return {
+			success: true,
+		};
+	});

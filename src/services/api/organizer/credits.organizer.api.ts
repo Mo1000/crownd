@@ -1,25 +1,29 @@
 import { createServerFn } from "@tanstack/react-start";
-import { CreditPack, CreditTransaction, getEm, User } from "#/lib/db";
-import { QueryOrder } from "@mikro-orm/core";
+import { creditPacks, creditTransactions, db, users } from "#/lib/db";
 import { ensureSession } from "#/lib/servers/auth/auth";
+import { asc, desc, eq } from "drizzle-orm";
 
-export const getOrganizerCreditsPage = createServerFn({ method: "GET" }).handler(async () => {
+export const getOrganizerCreditsPage = createServerFn({
+	method: "GET",
+}).handler(async () => {
 	const { user } = await ensureSession();
-	const em = await getEm();
 
-	const organizer = await em.findOneOrFail(User, { id: user.id });
+	const organizer = await db.query.users.findFirst({
+		where: eq(users.id, user.id),
+	});
 
-	const transactions = await em.find(
-		CreditTransaction,
-		{ organizer: { id: user.id } },
-		{ orderBy: { createdAt: QueryOrder.DESC }, limit: 50 },
-	);
+	if (!organizer) throw new Error("Organizer not found");
 
-	const packs = await em.find(
-		CreditPack,
-		{ isActive: true },
-		{ orderBy: { order: QueryOrder.ASC } },
-	);
+	const transactions = await db.query.creditTransactions.findMany({
+		where: eq(creditTransactions.organizerId, user.id),
+		orderBy: [desc(creditTransactions.createdAt)],
+		limit: 50,
+	});
+
+	const packs = await db.query.creditPacks.findMany({
+		where: eq(creditPacks.isActive, true),
+		orderBy: [asc(creditPacks.order)],
+	});
 
 	return {
 		balance: organizer.creditBalance,
