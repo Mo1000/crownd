@@ -1,5 +1,4 @@
 import { OrganizerStatusEnum } from "#/enums/user.enum";
-import { account, db } from "#/lib/db";
 import {
 	addSessionToContextFromServer,
 	userRequiredMiddleware,
@@ -8,7 +7,6 @@ import { auth } from "@/lib/auth";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import { eq } from "drizzle-orm";
 
 export const getUser = createServerFn({ method: "GET" })
 	.middleware([userRequiredMiddleware])
@@ -41,13 +39,9 @@ export const ensureSession = createServerFn({ method: "POST" })
 			throw redirect({ to: "/auth/login" });
 		}
 
-		const userAccount = await db.query.account.findFirst({
-			where: eq(account.accountId, user.id),
-		});
+		const status = (user as any).status as string | undefined;
 
-		if (!userAccount?.isActive) {
-			const status = (user as any).status as string | undefined;
-
+		if (status !== OrganizerStatusEnum.ACTIVE) {
 			if (status === OrganizerStatusEnum.SUSPENDED) {
 				throw redirect({ to: "/account-suspended" });
 			}
