@@ -16,6 +16,7 @@
     "deploy": "pnpm run build && wrangler deploy",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs",
+    "db:seed": "tsx scripts/seed.ts",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "db:auth:generate": "pnpm dlx auth@latest generate --config src/lib/auth.ts --output src/lib/db/auth.schema.ts",

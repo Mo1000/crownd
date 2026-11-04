@@ -134,10 +134,10 @@ export const useLogout = () => {
   return useMutation({
     mutationFn: async () => {
       await authClient.signOut();
-      clearSession();
     },
     onSuccess: () => {
       // Clear all queries on logout
+      clearSession();
       queryClient.clear();
       navigate({ to: "/auth/login" });
     },
