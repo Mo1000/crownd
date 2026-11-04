@@ -32,6 +32,9 @@ export const env = {
 	NODE_ENV: (optional("NODE_ENV", "development") as "development" | "production" | "test"),
 	isDev: process.env.NODE_ENV !== "production",
 	isProd: process.env.NODE_ENV === "production",
+	get adminSeedSecret() {
+		return optional("ADMIN_SEED_SECRET");
+	},
 
 	// ── Better Auth (server-only, lazy) ───────────────────────────────────────
 	get auth() {

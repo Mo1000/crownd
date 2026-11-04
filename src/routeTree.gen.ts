@@ -41,6 +41,7 @@ import { Route as AuthedOrganizerCreditsRouteImport } from './routes/_authed/org
 import { Route as AuthedOrganizerDashboardRouteImport } from './routes/_authed/organizer/dashboard'
 import { Route as AuthedOrganizerRevenueRouteImport } from './routes/_authed/organizer/revenue'
 import { Route as AuthedOrganizerSettingsRouteImport } from './routes/_authed/organizer/settings'
+import { Route as ApiAdminSeedRouteImport } from './routes/api/admin/seed'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthedAdminEventsIndexRouteImport } from './routes/_authed/admin/events/index'
 import { Route as AuthedAdminOrganizersIndexRouteImport } from './routes/_authed/admin/organizers/index'
@@ -210,6 +211,11 @@ const AuthedOrganizerSettingsRoute = AuthedOrganizerSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthedOrganizerRoute,
 } as any)
+const ApiAdminSeedRoute = ApiAdminSeedRouteImport.update({
+  id: '/api/admin/seed',
+  path: '/api/admin/seed',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -288,6 +294,7 @@ export interface FileRoutesByFullPath {
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
   '/organizer/revenue': typeof AuthedOrganizerRevenueRoute
   '/organizer/settings': typeof AuthedOrganizerSettingsRoute
+  '/api/admin/seed': typeof ApiAdminSeedRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/organizer/': typeof AuthedOrganizerIndexRoute
   '/admin/organizers/$organizerId': typeof AuthedAdminOrganizersOrganizerIdRoute
@@ -328,6 +335,7 @@ export interface FileRoutesByTo {
   '/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
   '/organizer/revenue': typeof AuthedOrganizerRevenueRoute
   '/organizer/settings': typeof AuthedOrganizerSettingsRoute
+  '/api/admin/seed': typeof ApiAdminSeedRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/organizer': typeof AuthedOrganizerIndexRoute
   '/admin/organizers/$organizerId': typeof AuthedAdminOrganizersOrganizerIdRoute
@@ -371,6 +379,7 @@ export interface FileRoutesById {
   '/_authed/organizer/dashboard': typeof AuthedOrganizerDashboardRoute
   '/_authed/organizer/revenue': typeof AuthedOrganizerRevenueRoute
   '/_authed/organizer/settings': typeof AuthedOrganizerSettingsRoute
+  '/api/admin/seed': typeof ApiAdminSeedRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_authed/organizer/': typeof AuthedOrganizerIndexRoute
   '/_authed/admin/organizers/$organizerId': typeof AuthedAdminOrganizersOrganizerIdRoute
@@ -414,6 +423,7 @@ export interface FileRouteTypes {
     | '/organizer/dashboard'
     | '/organizer/revenue'
     | '/organizer/settings'
+    | '/api/admin/seed'
     | '/api/auth/$'
     | '/organizer/'
     | '/admin/organizers/$organizerId'
@@ -454,6 +464,7 @@ export interface FileRouteTypes {
     | '/organizer/dashboard'
     | '/organizer/revenue'
     | '/organizer/settings'
+    | '/api/admin/seed'
     | '/api/auth/$'
     | '/organizer'
     | '/admin/organizers/$organizerId'
@@ -496,6 +507,7 @@ export interface FileRouteTypes {
     | '/_authed/organizer/dashboard'
     | '/_authed/organizer/revenue'
     | '/_authed/organizer/settings'
+    | '/api/admin/seed'
     | '/api/auth/$'
     | '/_authed/organizer/'
     | '/_authed/admin/organizers/$organizerId'
@@ -522,6 +534,7 @@ export interface RootRouteChildren {
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  ApiAdminSeedRoute: typeof ApiAdminSeedRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -751,6 +764,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedOrganizerSettingsRouteImport
       parentRoute: typeof AuthedOrganizerRoute
     }
+    '/api/admin/seed': {
+      id: '/api/admin/seed'
+      path: '/api/admin/seed'
+      fullPath: '/api/admin/seed'
+      preLoaderRoute: typeof ApiAdminSeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -905,6 +925,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthResetPasswordRoute: AuthResetPasswordRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
+  ApiAdminSeedRoute: ApiAdminSeedRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
