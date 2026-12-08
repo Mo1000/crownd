@@ -1,247 +1,168 @@
-Welcome to your new TanStack Start app! 
+# Crownd
 
-# Getting Started
+Online voting and awards management platform (cultural events, beauty pageants, festivals, tech trophies, and competitions) built for West Africa.
 
-To run this application:
+---
+
+## Context & Purpose
+
+Organizing awards ceremonies, talent shows, and public competitions often relies on fragmented tools for registrations, voting, Mobile Money payments, and result verification. **Crownd** centralizes the entire lifecycle in one platform:
+
+- **Public Voting Experience**: Dedicated public event pages (`/$eventSlug`) with category browsing, nominee profiles, and both **free** and **paid** voting (MTN Mobile Money & Moov Money).
+- **Organizer Workspace (`/organizer`)**: Create and configure events, manage categories and nominees, customize event branding, purchase credit packs, monitor real-time votes and revenue, and optionally configure jury weights.
+- **Admin Backoffice (`/admin`)**: Oversee organizers, events, commissions, credit packs, complaints, audit logs, reports, and platform settings, as well as invite additional admins.
+- **Built-in Email Workflow**: Transactional emails (verification, password reset, admin credentials) captured locally with **MailDev** during development.
+
+---
+
+## Tech Stack
+
+- **Framework**: [TanStack Start](https://tanstack.com/start) (React 19, TanStack Router, TanStack Query)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS v4, Radix UI, Lucide Icons
+- **Database & ORM**: PostgreSQL + [Drizzle ORM](https://orm.drizzle.team/) (`postgres.js`)
+- **Authentication**: [Better Auth](https://www.better-auth.com/) with `@better-auth/drizzle-adapter`
+- **Email**: Nodemailer + MailDev (local SMTP dev server)
+- **Tooling**: Vite, Biome (lint/format), Vitest
+
+---
+
+## Prerequisites
+
+- **Node.js** `>= 20`
+- **pnpm**
+- **PostgreSQL** (local instance or Docker container)
+
+---
+
+## Getting Started
+
+### 1. Install dependencies
 
 ```bash
 pnpm install
+```
+
+### 2. Configure environment variables
+
+Copy `.env.example` to `.env` and fill in your values:
+
+```bash
+cp .env.example .env
+```
+
+Minimum required variables:
+
+```env
+# Database
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/crownd
+
+# Better Auth
+BETTER_AUTH_SECRET=your-secret-key-here-min-32-chars
+BETTER_AUTH_URL=http://localhost:3000
+VITE_BETTER_AUTH_URL=http://localhost:3000
+
+# Environment
+NODE_ENV=development
+
+# Admin Bootstrap Secret (used by POST /api/admin/seed)
+ADMIN_SEED_SECRET=your-admin-seed-secret
+```
+
+> You can generate a Better Auth secret with `pnpm dlx @better-auth/cli secret`.
+
+### 3. Run database migrations
+
+Apply the Drizzle migrations to your PostgreSQL database:
+
+```bash
+pnpm db:migrate
+```
+
+*(Alternatively, during rapid local prototyping, you can push the schema directly with `pnpm db:push`.)*
+
+### 4. Seed sample data (optional)
+
+Populate the database with default platform settings, credit packs, an admin, sample organizers, active/draft/closed events, categories, nominees, and sample votes:
+
+```bash
+pnpm db:seed
+```
+
+Default seeded test credentials:
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@crownd.io` | `Admin123!@#` |
+| **Organizer** | `organizer@crownd.io` | `Password123!` |
+| **Organizer** | `fatou.diop@crownd.io` | `Password123!` |
+| **Organizer** | `kofi.mensah@crownd.io` | `Password123!` |
+
+### 5. Bootstrap the first Admin via API (without seeding)
+
+If you start from an empty database without running `pnpm db:seed`, you can create the first admin account via `POST /api/admin/seed` using your `ADMIN_SEED_SECRET`:
+
+```bash
+curl -X POST http://localhost:3000/api/admin/seed \
+  -H "Content-Type: application/json" \
+  -H "x-admin-seed-secret: <ADMIN_SEED_SECRET>" \
+  -d '{
+    "name": "Super Admin",
+    "email": "admin@crownd.io",
+    "password": "yourStrongPassword123"
+  }'
+```
+
+### 6. Start the development server
+
+```bash
 pnpm dev
 ```
 
-# Building For Production
+This starts both services concurrently:
+- **App**: `http://localhost:3000`
+- **MailDev Web UI** (local email inbox): `http://localhost:1080` (SMTP on port `1025`)
 
-To build this application for production:
+---
 
-```bash
-pnpm build
+## Available Scripts
+
+| Command | Description |
+| :--- | :--- |
+| `pnpm dev` | Start MailDev SMTP server and Vite dev server on port `3000` |
+| `pnpm build` | Build the application for production |
+| `pnpm preview` | Preview the production build locally |
+| `pnpm test` | Run tests with Vitest |
+| `pnpm check` | Run Biome lint + format checks |
+| `pnpm lint` | Run Biome linter |
+| `pnpm format` | Run Biome formatter |
+| `pnpm db:generate` | Generate Drizzle SQL migration files |
+| `pnpm db:migrate` | Run Drizzle migrations (`scripts/migrate.mjs`) |
+| `pnpm db:push` | Push Drizzle schema directly to PostgreSQL |
+| `pnpm db:seed` | Seed database with sample data (`scripts/seed.ts`) |
+| `pnpm db:studio` | Open Drizzle Studio to browse database tables |
+| `pnpm db:auth:generate` | Regenerate Better Auth Drizzle schema |
+
+---
+
+## Project Structure
+
+```text
+├── drizzle/                # Generated SQL migrations
+├── emails/                 # Email templates and local MailDev server
+├── scripts/                # Database migration & seed scripts
+├── src/
+│   ├── components/         # UI & feature components
+│   ├── constants/          # Default platform settings & constants
+│   ├── enums/              # Domain enums (roles, event status, payments, etc.)
+│   ├── lib/
+│   │   ├── auth.ts         # Better Auth configuration
+│   │   ├── db/             # Drizzle client, schema.ts, auth.schema.ts
+│   │   ├── env.ts          # Typed environment configuration
+│   │   └── mailer.ts       # Nodemailer wrapper
+│   ├── routes/             # TanStack Router file-based routes & API endpoints
+│   ├── services/           # Server functions & React Query hooks
+│   └── types/              # Shared TypeScript types
+├── drizzle.config.ts
+└── vite.config.ts
 ```
-
-## Testing
-
-This project uses [Vitest](https://vitest.dev/) for testing. You can run the tests with:
-
-```bash
-pnpm test
-```
-
-## Styling
-
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Uninstall the packages: `pnpm add @tailwindcss/vite tailwindcss --dev`
-
-## Linting & Formatting
-
-This project uses [Biome](https://biomejs.dev/) for linting and formatting. The following scripts are available:
-
-
-```bash
-pnpm lint
-pnpm format
-pnpm check
-```
-
-
-## Setting up Better Auth
-
-1. Generate and set the `BETTER_AUTH_SECRET` environment variable in your `.env.local`:
-
-   ```bash
-   pnpm dlx @better-auth/cli secret
-   ```
-
-2. Visit the [Better Auth documentation](https://www.better-auth.com) to unlock the full potential of authentication in your app.
-
-### Adding a Database (Optional)
-
-Better Auth can work in stateless mode, but to persist user data, add a database:
-
-```typescript
-// src/lib/auth.ts
-import { betterAuth } from "better-auth";
-import { Pool } from "pg";
-
-export const auth = betterAuth({
-  database: new Pool({
-    connectionString: process.env.DATABASE_URL,
-  }),
-  // ... rest of config
-});
-```
-
-Then run migrations:
-
-```bash
-pnpm dlx @better-auth/cli migrate
-```
-
-
-## Shadcn
-
-Add components using the latest version of [Shadcn](https://ui.shadcn.com/).
-
-```bash
-pnpm dlx shadcn@latest add button
-```
-
-
-
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-# Demo files
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
